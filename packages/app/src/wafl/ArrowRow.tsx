@@ -59,18 +59,25 @@ function ArrowRowBase({
       className={cn(
         // `UnitCard` (`REF7-10`, `DISENO.md` §4.13). La activa lleva 2px de borde en el verde que se
         // lee, con un pixel menos de relleno para que la tarjeta no salte al elegirla.
-        'grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 rounded-[var(--radius-lg)] bg-[var(--surface)]',
+        // `relative`: es el ancla del overlay que extiende el botón de selección a toda la tarjeta.
+        'relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 rounded-[var(--radius-lg)] bg-[var(--surface)]',
         seleccionado
           ? 'border-2 border-[var(--nock-text)] px-[15px] py-[11px]'
           : 'border px-4 py-3',
       )}
       data-testid={`fila-${lastName}`}
     >
+      {/*
+        Toda la tarjeta elige al arquero, no sólo el encabezado: el dedo va a los casilleros, que
+        son lo más grande. El `::after` del botón cubre la tarjeta entera y un toque ahí es un toque
+        al botón; sigue habiendo un solo control para el lector de pantalla. El foco se dibuja en
+        el overlay para marcar lo que de verdad se toca.
+      */}
       <button
         type="button"
         onClick={onSelect}
         aria-pressed={seleccionado}
-        className="col-span-2 grid grid-cols-[1fr_auto] items-center gap-3 text-left min-h-[44px]"
+        className="col-span-2 grid grid-cols-[1fr_auto] items-center gap-3 text-left min-h-[44px] after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-[3px] focus-visible:after:outline-offset-2 focus-visible:after:outline-(color:--focus-ring)"
       >
         <span className="flex flex-col gap-1 min-w-0">
           <span className="text-h3 truncate">
@@ -133,7 +140,8 @@ function ArrowRowBase({
             type="button"
             onClick={onBorrarUltima}
             aria-label={`Borrar la última de ${lastName}`}
-            className="min-h-[44px] min-w-[44px] px-3 rounded-[var(--radius-md)] text-sm text-[var(--ink-muted)] border border-[var(--line-strong)] hover:bg-[var(--surface-2)]"
+            // `relative z-10`: por encima del overlay de selección, para que el toque llegue acá.
+            className="relative z-10 min-h-[44px] min-w-[44px] px-3 rounded-[var(--radius-md)] text-sm text-[var(--ink-muted)] border border-[var(--line-strong)] hover:bg-[var(--surface-2)]"
           >
             Borrar
           </button>
