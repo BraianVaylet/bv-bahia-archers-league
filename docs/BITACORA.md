@@ -14,6 +14,20 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-27 · Fix — WAFL: toda la tarjeta del arquero lo elige
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `fix/wafl-seleccion-tarjeta`. Sin ID en `ACTION_PLAN.md`: lo reportó el usuario probando la app.
+
+En la página de blanco, sólo el encabezado de la tarjeta (nombre y total) elegía al arquero. Los casilleros de flechas, que son lo más grande y adonde va el dedo, y el relleno de la tarjeta no respondían, y el líder no tenía forma de saber por qué.
+
+**Decisión:** *stretched button*. El `::after` del botón de selección cubre la tarjeta entera; «Borrar» queda encima con `relative z-10`. Se descartó poner un `onClick` en el `<div>` más `stopPropagation` en «Borrar», porque un `div` clickeable no es accesible y depender de que el evento no burbujee es frágil. También se descartó convertir la tarjeta entera en `<button>`: quedaría un botón dentro de otro, que es HTML inválido. Para el lector de pantalla sigue habiendo un solo control, con el mismo nombre y `aria-pressed`. El anillo de foco (`--focus-ring`, 3 px) se dibuja en el overlay, así marca lo que de verdad se toca.
+
+**Sin cambio de comportamiento:** tocar «Borrar» en una tarjeta no elegida borra y **no** cambia de arquero, igual que antes.
+
+**Tests:** caso nuevo en `objetivos-tactiles.spec.ts`. Toca por coordenadas un casillero vacío y el relleno de la tarjeta, y verifica que «Borrar» no mueva la selección. Se lo vio fallar por la razón correcta (`aria-pressed` quedaba en `false`). Verde en Chromium, Pixel 7 e iPhone 14 junto con el resto del spec (27/27). jsdom no hace layout, así que no hay test unitario posible. Los 133 tests de `src/wafl` siguen en verde.
+
+---
+
 ## 2026-11-18 · `TEST-5` — E2E de la Fase 10
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `test/e2e-fase-10`.

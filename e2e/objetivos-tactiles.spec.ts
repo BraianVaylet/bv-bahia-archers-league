@@ -356,3 +356,64 @@ for (const tema of ['light', 'dark'] as const) {
     expect(flojos, `hay texto del scoring por debajo de AAA (7:1) en tema ${tema}`).toEqual([]);
   });
 }
+
+/**
+ * **Toda la tarjeta del arquero elige al arquero.**
+ *
+ * Antes sólo respondía el encabezado (nombre y total). Los casilleros de flechas, que
+ * son lo más grande de la tarjeta y adonde va el dedo, no hacían nada: el líder tocaba
+ * y la app no le explicaba por qué no cambiaba de arquero.
+ *
+ * Se toca **por coordenadas** (`page.mouse`) y no con `locator.click()`: el overlay que
+ * extiende el botón tapa a los casilleros a propósito, y Playwright se negaría a hacer
+ * click en un elemento cubierto. Es lo que hace el dedo: tocar un punto de la pantalla.
+ *
+ * Y «Borrar» sigue siendo sólo «Borrar»: no cambia de arquero ni lo tapa el overlay.
+ */
+test('tocar en cualquier parte de la tarjeta elige al arquero', async ({ page, request }) => {
+  const api = await adminApi(request);
+  const { tournamentId, patrols } = await torneoIniciado(api, { nombre: 'tarjeta tocable' });
+
+  const lider = patrols[0];
+  if (!lider) throw new Error('el torneo no dejó patrullas');
+
+  await page.setViewportSize(CELULAR);
+  await entrarComoLider(page, tournamentId, 'tarjeta tocable', lider.username, lider.pin);
+  await page.getByTestId('numero-blanco').first().click();
+
+  const filas = page.locator('[data-testid^="fila-"]');
+  await expect(filas).toHaveCount(2);
+  const [primera, segunda] = [filas.nth(0), filas.nth(1)];
+  const elegir = (fila: typeof primera) => fila.getByRole('button', { name: /Unidad [AB]/ });
+
+  const tocar = async (objetivo: import('@playwright/test').Locator, dx?: number, dy?: number) => {
+    const caja = await objetivo.boundingBox();
+    if (!caja) throw new Error('el objetivo no está en pantalla');
+    await page.mouse.click(caja.x + (dx ?? caja.width / 2), caja.y + (dy ?? caja.height / 2));
+  };
+
+  // El primero arranca elegido. Se le carga una flecha para que tenga «Borrar».
+  await expect(elegir(primera)).toHaveAttribute('aria-pressed', 'true');
+  await page
+    .getByRole('button', { name: /^Puntaje / })
+    .first()
+    .click();
+  await expect(primera.locator('[data-casillero]').first()).not.toHaveText('');
+
+  // Un casillero vacío de la segunda tarjeta.
+  await tocar(segunda.locator('[data-casillero]').last());
+  await expect(elegir(segunda)).toHaveAttribute('aria-pressed', 'true');
+  await expect(elegir(primera)).toHaveAttribute('aria-pressed', 'false');
+
+  // El relleno de la tarjeta, abajo a la izquierda, fuera de todo contenido.
+  const alto = (await primera.boundingBox())?.height ?? 0;
+  await tocar(primera, 6, alto - 4);
+  await expect(elegir(primera)).toHaveAttribute('aria-pressed', 'true');
+
+  // «Borrar» en la tarjeta no elegida: borra y no cambia de arquero.
+  await tocar(segunda.locator('[data-casillero]').first());
+  await expect(elegir(segunda)).toHaveAttribute('aria-pressed', 'true');
+  await tocar(primera.getByRole('button', { name: /^Borrar la última/ }));
+  await expect(primera.locator('[data-casillero]').first()).toHaveText('');
+  await expect(elegir(segunda)).toHaveAttribute('aria-pressed', 'true');
+});
