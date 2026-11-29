@@ -1173,7 +1173,8 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 
 ### Hilo D — Cierre
 
-### `[ ] TEST-6` · E2E de la fase
+### `[x] TEST-6` · E2E de la fase
+_(Hecho: `e2e/fase-11.spec.ts`, un caso en tres pasos, verde en local (Chromium) y en el CI. Ver `docs/TESTING.md` y `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `e2e/fase-11.spec.ts`
 1. Torneo multitarget publicado: la tabla muestra 1er anillo, 2do anillo y `X` con la nota; la leyenda abre y explica cada modalidad.
 2. Tarjeta de ese arquero: sección «Por modalidad» y gráfico con un punto por blanco tirado, en orden de tiro.
