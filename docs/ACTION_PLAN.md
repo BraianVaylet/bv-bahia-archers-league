@@ -1164,7 +1164,8 @@ _(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 
 ### Hilo C — WAFL y WAFA
 
-### `[ ] FE-54` · Los mismos rótulos en WAFL y WAFA · P2
+### `[x] FE-54` · Los mismos rótulos en WAFL y WAFA · P2
+_(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba para ordenar, y eso ya lo resolvió `SH-14`. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/app/src/wafl/ResultsPage.tsx`, pantallas de podio y resultados de WAFA que muestren `X`/`10`
 **Depende de:** `SH-13`, `SH-14`.
 - «inner» y «dieces» pasan a «1er anillo» y «2do anillo». En WAFL se calculan **desde las flechas guardadas** con `validateTargetScore`: no se agregan campos al esquema de IndexedDB ni se toca el outbox (reglas 4 y 6).

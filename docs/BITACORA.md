@@ -14,6 +14,18 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-29 · `FE-54` — Los mismos rótulos en WAFL y WAFA
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `app/fe-54-anillos`.
+
+En la pantalla de resultados de WAFL, «Inner» y «10» pasan a «1er anillo» y «2do anillo», como en la landing. Los anillos se derivan **de las flechas guardadas** con `validateTargetScore`, con la modalidad de cada blanco del bundle. No se agregó nada al esquema de IndexedDB ni se tocó el outbox (reglas 4 y 6): un puntaje anotado antes de la Fase 11 se cuenta igual que uno nuevo.
+
+**Decisiones:** WAFA no mostraba «X» ni «10» en ninguna pantalla; sólo los usaba para ordenar el podio, y eso ya lo cambió `SH-14`. Lo único que quedaba era que el detalle de admin seguía mandando `innerCount` y `tenCount`, y se sacaron.
+
+**Tests:** el caso de WAFL, que se vio fallar (`expected «Inner1…» to match /1er anillo1/`). Repo verde y presupuestos de WAFL (103,93) y WAFA (141,12) sin cambios.
+
+---
+
 ## 2026-11-29 · `SH-16`, `BE-34`, `BE-35`, `FE-52` y `FE-53` — Sección «Arqueros» y ficha histórica
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-53-arqueros` (sale de la de `FE-51`; el PR se abre cuando entren #145 y el de `FE-51`). Un solo PR para las cinco.
