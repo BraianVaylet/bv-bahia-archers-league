@@ -1155,7 +1155,7 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 **Archivos:** `packages/app/src/wafl/ResultsPage.tsx`, pantallas de podio y resultados de WAFA que muestren `X`/`10`
 **Depende de:** `SH-13`, `SH-14`.
 - «inner» y «dieces» pasan a «1er anillo» y «2do anillo». En WAFL se calculan **desde las flechas guardadas** con `validateTargetScore`: no se agregan campos al esquema de IndexedDB ni se toca el outbox (reglas 4 y 6).
-**DoD:** tests de UI; la versión de la base de IndexedDB no cambia; presupuestos de WAFL (125) y WAFA (140) verdes.
+**DoD:** tests de UI; la versión de la base de IndexedDB no cambia; presupuestos de WAFL (125) y WAFA (145) verdes.
 
 ### Hilo D — Cierre
 
