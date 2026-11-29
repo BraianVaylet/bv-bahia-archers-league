@@ -494,3 +494,32 @@ Explícito, para que nadie pierda tiempo:
 - Que el driver de MongoDB persista.
 - Estilos que no afecten la funcionalidad — **excepto** los tamaños de target táctil, que son un requisito funcional.
 - Configuración estática sin lógica.
+
+
+### Fase 11 — anillos, tarjeta por modalidad y «Arqueros» (`TEST-6`)
+
+```
+e2e/fase-11.spec.ts — un solo caso, en tres pasos, sobre un torneo publicado
+
+Preparación (por API, como lo mandaría WAFL):
+ Recorrido 3D (2) + 18 m (3) + campo (3), tres arqueros de raso.
+ Dos empatan en total (66) y en 1er anillo (6); uno tiene un 2do anillo y dos X, el otro
+ ninguno y tres X. El tercero, flojo.
+
+Paso 1 — el torneo (FE-50, FE-49, SH-14):
+ 1. «Blancos 3» y «Puntaje máximo 70» destacados, y la mezcla de modalidades
+ 2. Columnas #, Arquero, Puntaje, 1er anillo, 2do anillo, X, M, % y la X con su aclaración
+ 3. El del 2do anillo va primero, aunque tenga menos X y vaya después por apellido
+ 4. La leyenda abre y explica cada modalidad, con la nota de la X
+
+Paso 2 — la tarjeta (FE-51):
+ 1. «Por modalidad» con el recorrido y las tres modalidades
+ 2. El gráfico tiene un punto por blanco y arranca en el blanco de inicio de su patrulla
+ 3. Sin scroll horizontal a 360 px
+
+Paso 3 — «Arqueros» (FE-52, FE-53, BE-34, BE-35):
+ 1. Desde el encabezado; el buscador encuentra al arquero en minúsculas
+ 2. Un arquero dado de alta que nunca compitió no aparece
+ 3. La ficha muestra el oro, la tabla por modalidad y el torneo
+ 4. Ni el listado ni la ficha traen DNI, sexo, pago, firma ni patrulla
+```
