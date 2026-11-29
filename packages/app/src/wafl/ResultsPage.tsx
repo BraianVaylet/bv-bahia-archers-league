@@ -5,6 +5,7 @@
  * están guardados desde la primera flecha. Ver `docs/FUNCTIONAL.md` §7.5.
  */
 
+import { validateTargetScore } from '@bal/shared';
 import { useTituloDePagina } from '@bal/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Cargando } from '../components/Cargando.js';
@@ -60,13 +61,25 @@ export function ResultsPage({ bundle, onVolver, onCerrado }: ResultsPageProps) {
     firmas.filter((f) => f.syncState !== 'conflict').map((f) => f.participantId),
   );
 
+  /**
+   * 1er y 2do anillo (`FE-54`): se derivan **de las flechas guardadas**, con la modalidad de cada
+   * blanco del bundle. No se agregan campos a IndexedDB ni se toca el outbox: un puntaje anotado
+   * antes de la Fase 11 se cuenta igual que uno nuevo.
+   */
+  const modalidadDe = new Map(bundle.tournament.targets.map((t) => [t.index, t.modality]));
+  const anillos = (s: StoredScore) => {
+    const modalidad = modalidadDe.get(s.targetIndex);
+    const r = modalidad ? validateTargetScore(modalidad, s.arrows.length, s.arrows) : undefined;
+    return r?.ok ? r.value : { firstRingCount: 0, secondRingCount: 0 };
+  };
+
   const resumen = bundle.participants.map((p) => {
     const propios = scores.filter((s) => s.participantId === p.id);
     return {
       ...p,
       total: propios.reduce((n, s) => n + s.total, 0),
-      inner: propios.reduce((n, s) => n + s.innerCount, 0),
-      dieces: propios.reduce((n, s) => n + s.tenCount, 0),
+      primero: propios.reduce((n, s) => n + anillos(s).firstRingCount, 0),
+      segundo: propios.reduce((n, s) => n + anillos(s).secondRingCount, 0),
       emes: propios.reduce((n, s) => n + s.mCount, 0),
       firmado: firmados.has(p.id),
       porBlanco: propios.sort((a, b) => a.targetIndex - b.targetIndex),
@@ -170,12 +183,12 @@ export function ResultsPage({ bundle, onVolver, onCerrado }: ResultsPageProps) {
 
                 <dl className="flex gap-4 text-sm text-[var(--ink-muted)]">
                   <div className="flex gap-1">
-                    <dt>Inner</dt>
-                    <dd className="tabular-nums">{r.inner}</dd>
+                    <dt>1er anillo</dt>
+                    <dd className="tabular-nums">{r.primero}</dd>
                   </div>
                   <div className="flex gap-1">
-                    <dt>10</dt>
-                    <dd className="tabular-nums">{r.dieces}</dd>
+                    <dt>2do anillo</dt>
+                    <dd className="tabular-nums">{r.segundo}</dd>
                   </div>
                   <div className="flex gap-1">
                     <dt>M</dt>

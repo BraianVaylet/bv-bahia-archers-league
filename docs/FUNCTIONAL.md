@@ -239,12 +239,12 @@ La carga de puntaje:
 Un blanco se puede volver a editar mientras el circuito no esté cerrado.
 
 ### 7.4 Resultados (seguimiento)
-Accesible en cualquier momento durante el recorrido: puntaje acumulado de cada arquero, cantidad de `X`, `10` y `M`, y su puntaje blanco por blanco. Sirve para ir controlando.
+Accesible en cualquier momento durante el recorrido: puntaje acumulado de cada arquero, 1er anillo, 2do anillo y `M` (desde `FE-54`, 2026-11-29; antes «inner» y «10»), y su puntaje blanco por blanco. Sirve para ir controlando.
 
 ### 7.5 Cierre y firmas
 Cuando **todos los blancos del recorrido tienen puntaje de todos los arqueros**, se habilita **Resultados finales**.
 
-Ahí, para cada arquero: puntaje por blanco, total, `X`, `10`, `M`, y un botón **FIRMAR** que abre un canvas para firmar con el dedo en la pantalla.
+Ahí, para cada arquero: puntaje por blanco, total, 1er anillo, 2do anillo, `M`, y un botón **FIRMAR** que abre un canvas para firmar con el dedo en la pantalla.
 
 Con **todas** las firmas presentes, se habilita **Finalizar**. Al confirmarse:
 - El circuito de esa patrulla queda **cerrado**: los puntajes ya no se editan desde la WAFL.
