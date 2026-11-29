@@ -14,6 +14,29 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-29 · Fase 11 — Plan: anillos, tarjeta por modalidad y sección «Arqueros»
+
+**Autor:** Claude Opus 5.5 · **Estado:** planificado. Sin código.
+
+Se escribió la Fase 11 de [`ACTION_PLAN.md`](ACTION_PLAN.md) (`SH-13`..`BE-36`) a partir de un pedido del autor sobre la landing: blancos y máximo destacados en la página del torneo, columnas de anillos que sirvan para todas las modalidades, desglose por modalidad y gráfico en la tarjeta del arquero, y una sección pública «Arqueros» con la ficha histórica.
+
+**Decisiones de diseño (confirmadas por el autor el 2026-11-29):**
+1. **1er y 2do anillo por valor:** el valor máximo de la modalidad y el siguiente (18 m y aire libre: `X`/`10` y `9`; campo: `6` y `5`; 3D: `11` y `10`). La `X` se sigue contando aparte, sólo en 18 m y aire libre. La columna `10` desaparece.
+2. **El podio desempata por anillos:** total → 1er anillo → 2do anillo → menos `M`. **Cambia `DOMAIN_WA.md` §8** cuando se haga `SH-14`. En 18 m la `X` deja de desempatar antes que el `10`, y los podios ya publicados pueden reordenarse: hay que avisarle al club antes de deployar.
+3. «Arqueros» lista sólo a quien tenga un torneo publicado y no archivado.
+4. Una sola ficha histórica en `/arqueros/:id`, con una sección por temporada.
+
+Las decisiones 5 a 10 del plan (desempate de la liga, qué es un podio, ejes del gráfico, cuándo se ve la `X`, la leyenda y dónde viven los datos) quedaron **propuestas**; se confirman antes de la tarea que las usa.
+
+**Hallazgos del relevamiento:**
+- `participantStats` y `archerCareerStats` (`shared/src/stats.ts`) están escritas y testeadas, pero **ninguna pantalla ni servicio las usa**. `SH-15` y `SH-16` las retoman en vez de escribir otras.
+- `standings.totalX` acumula `innerCount` (`X` + `6` + `11`), no las `X`: el nombre engaña. `SH-14` lo corrige.
+- La landing está en ~115 de 120 KB gz: las dos páginas nuevas van con carga bajo demanda.
+
+**Deuda:** `innerCount` y `tenCount` quedan en la base hasta `BE-36`.
+
+---
+
 ## 2026-11-27 · Fix — WAFL: toda la tarjeta del arquero lo elige
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `fix/wafl-seleccion-tarjeta`. Sin ID en `ACTION_PLAN.md`: lo reportó el usuario probando la app.
