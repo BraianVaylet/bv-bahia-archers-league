@@ -28,6 +28,15 @@ Pedido del autor: al tocar «Actualizar» la barra desaparecía y la recarga lle
 **Presupuesto:** WAFA pasa de 139,8 a 140,58 KB gz (+0,78). **El tope sube de 140 a 141** (decisión del autor, 2026-11-29): son lógica y textos, no hay qué recortar sin perder el aviso. La pantalla de elegir rol pasa de 88,72 a 89,49 (tope 90): **queda 0,5 KB de margen** para lo próximo que entre al arranque.
 
 **Sin verificar:** la actualización real en un teléfono (dos deploys seguidos). Los tests cubren el flujo contra el doble de `virtual:pwa-register`.
+## 2026-11-29 · `SH-13` — 1er y 2do anillo por modalidad
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `shared/sh-13-anillos`.
+
+`valoresDeAnillo(modalidad)` devuelve `{ primero, segundo }` y `validateTargetScore` suma `firstRingCount` y `secondRingCount`, contados por valor (decisión 1 de la Fase 11). Nadie los guarda todavía: eso es `BE-32`.
+
+**Decisiones:** los valores se **derivan** de `SCORING[m].values` (el máximo distinto y el siguiente) en vez de agregarlos a `ModalityConfig`. Así una cara nueva o cambiada no puede quedar con anillos desincronizados. El conteo usa `if … else if`: una flecha nunca suma a los dos anillos.
+**Desvíos:** ninguno. `DOMAIN_WA.md` §1 suma una subsección con la tabla de anillos en vez de dos columnas más en la tabla de modalidades, que ya no entraba a lo ancho.
+**Tests:** 9 casos en `shared/tests/scoring.test.ts`. Se vieron fallar por la razón correcta los de `valoresDeAnillo` (no existía) y el de sala `X 10 9` (`expected undefined to be 2`). Los cuatro de aire libre, campo y 3D pasaron al primer intento: la implementación ya los generalizaba. Repo entero verde (2.604 tests).
 
 ---
 
