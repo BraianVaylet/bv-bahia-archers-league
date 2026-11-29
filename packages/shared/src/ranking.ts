@@ -23,10 +23,15 @@ export interface Rankable {
   /** Ausente en el padrón viejo. No se usa para ordenar: sólo viaja hasta `league.ts`. */
   readonly sex?: Sex;
   readonly total: number;
-  /** `X` + `6` (campo) + `11`, según los blancos tirados. */
-  readonly innerCount: number;
-  /** Flechas que valen 10. La `X` entra. Ver `docs/DOMAIN_WA.md` §8. */
-  readonly tenCount: number;
+  /** Flechas que valen el máximo de su blanco: `X`/`10`, `6` (campo) u `11`. Ver `valoresDeAnillo`. */
+  readonly firstRingCount: number;
+  /** Flechas que valen el valor siguiente: `9`, `5` (campo) o `10` (3D). */
+  readonly secondRingCount: number;
+  /**
+   * Flechas `X` (sólo 18 m y aire libre). **No ordena**: ya cuenta dentro del
+   * 1er anillo. Viaja hasta `league.ts` para el acumulado de la temporada.
+   */
+  readonly xCount: number;
   readonly mCount: number;
   /** Un participante `ausente` no puntúa ni entra al podio. */
   readonly status?: 'activo' | 'ausente';
@@ -41,14 +46,16 @@ export interface RankedEntry<T extends Rankable> {
 }
 
 /**
- * Compara dos participantes por los cuatro criterios del reglamento.
+ * Compara dos participantes por los cuatro criterios del reglamento del club:
+ * total → 1er anillo → 2do anillo → menos M (decisión 2 de la Fase 11). La `X`
+ * no desempata por separado: en 18 m el club se aparta de World Archery.
  * Devuelve 0 si empatan en los cuatro: eso es lo que produce el puesto compartido.
  */
 export function compareForRanking(a: Rankable, b: Rankable): number {
   return (
     b.total - a.total ||
-    b.innerCount - a.innerCount ||
-    b.tenCount - a.tenCount ||
+    b.firstRingCount - a.firstRingCount ||
+    b.secondRingCount - a.secondRingCount ||
     // Menos M es mejor: acá el orden se invierte.
     a.mCount - b.mCount
   );

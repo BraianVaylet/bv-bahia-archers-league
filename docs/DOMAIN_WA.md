@@ -315,15 +315,17 @@ Se calculan tres vistas: **general**, **por categoría** y **por estaca**.
 Orden de clasificación (mayor a menor):
 
 1. **Puntaje total** (desc).
-2. **Cantidad de inner** (desc): suma de `X` + `6` (campo) + `11` según los blancos tirados.
-3. **Cantidad de 10** (desc).
+2. **1er anillo** (desc): flechas que valen el máximo de su blanco — `X` o `10` (18 m y aire libre), `6` (campo), `11` (3D). Ver §1.
+3. **2do anillo** (desc): flechas que valen el valor siguiente — `9`, `5` (campo), `10` (3D).
 4. **Menor cantidad de `M`** (asc).
 
-> **Qué cuenta como "10".** `tenCount` cuenta las flechas **que valen 10**, así que la `X` entra (vale 10) y también el `10` del 3D. El juego de campo aporta 0, porque su máximo por flecha es 6 y no existe el token.
+> **Regla propia del club, desde el 2026-11-29** (decisión 2 de la Fase 11, `SH-14`). Hasta entonces el criterio 2 era el inner (`X` + `6` + `11`) y el 3 la cantidad de flechas que valen 10.
 >
-> Esto sigue la convención de World Archery, donde los 10 incluyen las X. Como el criterio 2 ya separó por inner, contar la X de nuevo en el criterio 3 no altera el orden entre dos arqueros con distinto conteo de X: solo desempata a los que empataron en inner.
+> **Se aparta de World Archery en 18 m y aire libre:** la `X` ya no desempata por su cuenta. Una `X` y un `10` pesan lo mismo, y entre dos arqueros empatados en total y en 1er anillo gana el de más `9`, aunque el otro tenga más `X`. La `X` se sigue contando y mostrando (`xCount`), pero no ordena.
 >
-> El criterio 2 usa el token inner **de cada modalidad**, así que en un recorrido multitarget se suman `X` (sala y aire libre), `6` (campo) y `11` (3D). Los tres representan lo mismo: la zona central del blanco.
+> Como los anillos se miden **por modalidad**, un recorrido multitarget suma peras con peras: un `6` de campo y un `11` de 3D son, los dos, el mejor tiro posible de su blanco. Con el criterio viejo el campo aportaba 0 al criterio 3; ahora sus `5` desempatan.
+>
+> El podio no está guardado: se calcula al leer. El cambio reordenó los podios de torneos ya publicados donde había un empate que los criterios nuevos resuelven distinto.
 
 Si persiste el empate → **puesto compartido**: ambos figuran en la misma posición y la siguiente posición se saltea (1, 2, 2, 4).
 
@@ -364,7 +366,7 @@ Con menos torneos que `N` publicados, el arquero aparece en el podio de cada tor
 
 ### 9.3 Desempate en la liga
 
-Mejor promedio de «mejor de N» → más inner totales (`X` + `6` de campo + `11`) → menos `M`.
+Mejor promedio de «mejor de N» → más 1er anillo acumulado en la temporada → más 2do anillo acumulado → menos `M`. Es el mismo criterio que el podio (§8), desde el 2026-11-29 (decisión 5 de la Fase 11). Antes desempataba por el inner acumulado, que se guardaba —con nombre engañoso— en `totalX`; ahora `totalX` guarda las `X` de verdad y no ordena.
 
 Si persiste, puesto compartido.
 
