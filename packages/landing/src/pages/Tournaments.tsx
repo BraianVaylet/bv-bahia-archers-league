@@ -78,6 +78,9 @@ interface Resultado {
   readonly xCount: number;
   readonly tenCount: number;
   readonly mCount: number;
+  /** Desempatan el podio (`SH-14`). */
+  readonly firstRingCount: number;
+  readonly secondRingCount: number;
 }
 
 interface TorneoDetalle {

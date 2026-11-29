@@ -37,8 +37,9 @@ const aRankable = (p: ParticipantDoc): Rankable => ({
   ...(p.sex ? { sex: p.sex } : {}),
   stake: p.stake,
   total: p.total,
-  innerCount: p.innerCount,
-  tenCount: p.tenCount,
+  firstRingCount: p.firstRingCount,
+  secondRingCount: p.secondRingCount,
+  xCount: p.xCount,
   mCount: p.mCount,
   status: p.status,
 });

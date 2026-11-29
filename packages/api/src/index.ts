@@ -8,11 +8,12 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { connect, disconnect } from './db/client.js';
 import { ensureIndexes } from './db/indexes.js';
-import { migrarCategoriaRazoARaso } from './db/migraciones.js';
+import { migrarAnillos, migrarCategoriaRazoARaso } from './db/migraciones.js';
 import { seed } from './db/seed.js';
 import { env } from './env.js';
 import { apagarOrdenadamente, PLAZO_DE_APAGADO_MS } from './lib/apagado.js';
 import { log } from './lib/logger.js';
+import { reconcileStandings } from './services/publishService.js';
 
 async function main(): Promise<void> {
   // `env()` valida la configuración y falla ruidosamente si algo no cierra.
@@ -26,6 +27,17 @@ async function main(): Promise<void> {
   const migracion = await migrarCategoriaRazoARaso(db);
   if (Object.values(migracion).some((n) => n > 0)) {
     log.info('migracion.categoria_raso', { ...migracion });
+  }
+  // Con el desempate por anillos (`SH-14`), un participante sin los campos rompe
+  // el podio en silencio. Se deriva desde las flechas antes de servir, y la liga
+  // se recalcula si quedaron acumulados de antes (`BE-32`).
+  const anillos = await migrarAnillos(db);
+  if (anillos.standingsSinAnillos > 0) {
+    const liga = await reconcileStandings();
+    log.info('migracion.anillos_liga', { ...liga });
+  }
+  if (anillos.scores > 0 || anillos.participants > 0) {
+    log.info('migracion.anillos', { ...anillos });
   }
   await ensureIndexes(db);
   await seed(db, cfg);

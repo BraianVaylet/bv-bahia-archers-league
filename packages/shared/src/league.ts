@@ -46,8 +46,12 @@ export interface ArcherStanding {
    */
   readonly topNPcts: readonly number[];
 
+  /** Flechas `X` de la temporada (sólo 18 m y aire libre). No desempata: es un dato para mostrar. */
   readonly totalX: number;
-  readonly totalTens: number;
+  /** 1er anillo acumulado. Ver `valoresDeAnillo`. */
+  readonly totalFirstRing: number;
+  /** 2do anillo acumulado. */
+  readonly totalSecondRing: number;
   readonly totalM: number;
 }
 
@@ -123,7 +127,8 @@ function nuevoStanding(p: Rankable): ArcherStanding {
     bestTournamentId: null,
     topNPcts: [],
     totalX: 0,
-    totalTens: 0,
+    totalFirstRing: 0,
+    totalSecondRing: 0,
     totalM: 0,
   };
 }
@@ -171,8 +176,9 @@ export function applyTournamentToStandings(
       bestRawScore: mejora ? entry.total : actual.bestRawScore,
       bestTournamentId: mejora ? tournament.tournamentId : actual.bestTournamentId,
       topNPcts: mejoresCon(actual.topNPcts, pct, bestN),
-      totalX: actual.totalX + entry.innerCount,
-      totalTens: actual.totalTens + entry.tenCount,
+      totalX: actual.totalX + entry.xCount,
+      totalFirstRing: actual.totalFirstRing + entry.firstRingCount,
+      totalSecondRing: actual.totalSecondRing + entry.secondRingCount,
       totalM: actual.totalM + entry.mCount,
     });
   }
@@ -180,8 +186,14 @@ export function applyTournamentToStandings(
   return [...acumulado.values()];
 }
 
+/** Mejor de N → 1er anillo → 2do anillo → menos M, igual que el podio. Ver `docs/DOMAIN_WA.md` §9.3. */
 function compararPorMejorDeN(a: ArcherStanding, b: ArcherStanding): number {
-  return bestNAvgPct(b) - bestNAvgPct(a) || b.totalX - a.totalX || a.totalM - b.totalM;
+  return (
+    bestNAvgPct(b) - bestNAvgPct(a) ||
+    b.totalFirstRing - a.totalFirstRing ||
+    b.totalSecondRing - a.totalSecondRing ||
+    a.totalM - b.totalM
+  );
 }
 
 /**

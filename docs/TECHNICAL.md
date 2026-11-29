@@ -203,6 +203,8 @@ Un arquero creado por el admin nace `registrationStatus: "aprobado"`. El autoreg
   xCount: 0,
   tenCount: 0,
   mCount: 0,
+  firstRingCount: 0,                    // 1er anillo: el máximo de cada blanco (DOMAIN_WA §1). Desempata el podio
+  secondRingCount: 0,                   // 2do anillo: el valor siguiente
   targetsCompleted: 0,
   normalizedPct: 0,                     // total / tournament.maxPossibleScore * 100
   byModality: { sala: 0, aire_libre: 0, campo: 0, "3d": 0 },
@@ -244,6 +246,8 @@ El índice `{ tournamentId, category, total: -1 }` resuelve los podios por categ
   xCount: 0,
   tenCount: 0,
   mCount: 1,
+  firstRingCount: 0,                    // derivados con validateTargetScore (BE-32)
+  secondRingCount: 1,
 
   clientUpdatedAt: Date,                // reloj del cliente — para LWW
   lastOpId: "uuid-v7",
@@ -291,7 +295,7 @@ Usar el `opId` del cliente como `_id` hace que la deduplicación sea un `insert`
 
   topNPcts: [82.1, 78.4, 71.0],         // los `bestN` mejores, de mayor a menor
 
-  totalX: 14, totalTens: 22, totalM: 3,
+  totalX: 14, totalFirstRing: 30, totalSecondRing: 22, totalM: 3,   // totalX: las X de verdad; no desempata
   updatedAt: Date
 }
 ```

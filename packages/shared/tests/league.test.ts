@@ -34,8 +34,9 @@ function arquero(overrides: Partial<Rankable> = {}): Rankable {
     category: 'raso',
     stake: 'azul',
     total: 0,
-    innerCount: 0,
-    tenCount: 0,
+    firstRingCount: 0,
+    secondRingCount: 0,
+    xCount: 0,
     mCount: 0,
     ...overrides,
   };
@@ -53,7 +54,8 @@ function standing(overrides: Partial<ArcherStanding> = {}): ArcherStanding {
     bestTournamentId: null,
     topNPcts: [],
     totalX: 0,
-    totalTens: 0,
+    totalFirstRing: 0,
+    totalSecondRing: 0,
     totalM: 0,
     ...overrides,
   };
@@ -129,8 +131,9 @@ describe('applyTournamentToStandings', () => {
         archerId: 'oro',
         lastName: 'Oro',
         total: 300,
-        tenCount: 20,
-        innerCount: 8,
+        firstRingCount: 8,
+        secondRingCount: 20,
+        xCount: 3,
         mCount: 1,
       }),
       arquero({ archerId: 'plata', lastName: 'Plata', total: 250 }),
@@ -152,9 +155,12 @@ describe('applyTournamentToStandings', () => {
     expect(oro?.bestTournamentId).toBe('t1');
   });
 
-  it('acumula X, 10 y M de la temporada', () => {
+  it('acumula 1er anillo, 2do anillo, X y M de la temporada', () => {
     const oro = applyTournamentToStandings([], torneo, BEST_N).find((s) => s.archerId === 'oro');
-    expect(oro?.totalTens).toBe(20);
+    expect(oro?.totalFirstRing).toBe(8);
+    expect(oro?.totalSecondRing).toBe(20);
+    // Las X de verdad: antes `totalX` acumulaba el inner (X + 6 + 11).
+    expect(oro?.totalX).toBe(3);
     expect(oro?.totalM).toBe(1);
   });
 
@@ -404,11 +410,33 @@ describe('sortStandings', () => {
     expect(r.ranked.map((s) => s.archerId)).toEqual(['regular', 'irregular']);
   });
 
-  it('a igual promedio, desempata por inner y después por menos M', () => {
+  it('a igual promedio, desempata por 1er anillo', () => {
     const r = sortStandings(
       [
-        conPcts([80, 80], { archerId: 'masM', totalX: 5, totalM: 4 }),
-        conPcts([80, 80], { archerId: 'menosM', totalX: 5, totalM: 1 }),
+        conPcts([80, 80], { archerId: 'menos', totalFirstRing: 4, totalX: 9 }),
+        conPcts([80, 80], { archerId: 'zz-mas', totalFirstRing: 5, totalX: 0 }),
+      ],
+      2,
+    );
+    expect(r.ranked.map((s) => s.archerId)).toEqual(['zz-mas', 'menos']);
+  });
+
+  it('a igual promedio y 1er anillo, desempata por 2do anillo', () => {
+    const r = sortStandings(
+      [
+        conPcts([80, 80], { archerId: 'menos', totalFirstRing: 5, totalSecondRing: 2 }),
+        conPcts([80, 80], { archerId: 'zz-mas', totalFirstRing: 5, totalSecondRing: 7 }),
+      ],
+      2,
+    );
+    expect(r.ranked.map((s) => s.archerId)).toEqual(['zz-mas', 'menos']);
+  });
+
+  it('a igual promedio y anillos, gana quien tiene menos M; la X no desempata', () => {
+    const r = sortStandings(
+      [
+        conPcts([80, 80], { archerId: 'masM', totalFirstRing: 5, totalX: 5, totalM: 4 }),
+        conPcts([80, 80], { archerId: 'menosM', totalFirstRing: 5, totalX: 0, totalM: 1 }),
       ],
       2,
     );
@@ -461,7 +489,7 @@ describe('sortStandings', () => {
     });
 
     it('con empate total asigna puesto compartido', () => {
-      const iguales = { topNPcts: [80, 80], totalX: 3, totalM: 0 };
+      const iguales = { topNPcts: [80, 80], totalFirstRing: 3, totalSecondRing: 1, totalM: 0 };
       const r = sortStandings(
         [
           conDosTorneos({ archerId: 'a', ...iguales }),

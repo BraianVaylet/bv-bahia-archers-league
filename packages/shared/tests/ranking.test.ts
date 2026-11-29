@@ -10,8 +10,8 @@ import {
 /**
  * Ranking dentro de un torneo (SH-4).
  *
- * Orden: total → inner → cantidad de 10 → menos M. Si persiste el empate,
- * PUESTO COMPARTIDO. Ver docs/DOMAIN_WA.md §8.
+ * Orden: total → 1er anillo → 2do anillo → menos M (SH-14). Si persiste el
+ * empate, PUESTO COMPARTIDO. Ver docs/DOMAIN_WA.md §8.
  */
 
 let n = 0;
@@ -26,8 +26,9 @@ function arquero(overrides: Partial<Rankable> = {}): Rankable {
     category: 'raso',
     stake: 'azul',
     total: 0,
-    innerCount: 0,
-    tenCount: 0,
+    firstRingCount: 0,
+    secondRingCount: 0,
+    xCount: 0,
     mCount: 0,
     ...overrides,
   };
@@ -44,26 +45,40 @@ describe('compareForRanking', () => {
     expect(compareForRanking(b, a)).toBeGreaterThan(0);
   });
 
-  it('a igual total, desempata por inner', () => {
-    const a = arquero({ total: 200, innerCount: 5 });
-    const b = arquero({ total: 200, innerCount: 3 });
+  it('a igual total, desempata por 1er anillo', () => {
+    const a = arquero({ total: 200, firstRingCount: 5 });
+    const b = arquero({ total: 200, firstRingCount: 3 });
     expect(compareForRanking(a, b)).toBeLessThan(0);
   });
 
-  it('a igual total e inner, desempata por cantidad de 10', () => {
-    const a = arquero({ total: 200, innerCount: 3, tenCount: 12 });
-    const b = arquero({ total: 200, innerCount: 3, tenCount: 9 });
+  it('a igual total y 1er anillo, desempata por 2do anillo', () => {
+    const a = arquero({ total: 200, firstRingCount: 3, secondRingCount: 12 });
+    const b = arquero({ total: 200, firstRingCount: 3, secondRingCount: 9 });
     expect(compareForRanking(a, b)).toBeLessThan(0);
   });
 
   it('a igual todo lo anterior, gana quien tiene MENOS M', () => {
-    const a = arquero({ total: 200, innerCount: 3, tenCount: 9, mCount: 1 });
-    const b = arquero({ total: 200, innerCount: 3, tenCount: 9, mCount: 4 });
+    const a = arquero({ total: 200, firstRingCount: 3, secondRingCount: 9, mCount: 1 });
+    const b = arquero({ total: 200, firstRingCount: 3, secondRingCount: 9, mCount: 4 });
     expect(compareForRanking(a, b)).toBeLessThan(0);
   });
 
+  it('la X no desempata: en 18 m gana el de más 9 aunque el otro tenga más X', () => {
+    // Con el criterio viejo (inner = X) ganaba `masX`. Decisión 2 de la Fase 11.
+    const masX = arquero({ total: 200, firstRingCount: 10, secondRingCount: 2, xCount: 6 });
+    const mas9 = arquero({ total: 200, firstRingCount: 10, secondRingCount: 4, xCount: 1 });
+    expect(compareForRanking(mas9, masX)).toBeLessThan(0);
+  });
+
+  it('devuelve 0 cuando empatan en los cuatro criterios, aunque difieran en X', () => {
+    const base = { total: 200, firstRingCount: 3, secondRingCount: 9, mCount: 1 };
+    expect(
+      compareForRanking(arquero({ ...base, xCount: 3 }), arquero({ ...base, xCount: 0 })),
+    ).toBe(0);
+  });
+
   it('devuelve 0 cuando empatan en los cuatro criterios', () => {
-    const base = { total: 200, innerCount: 3, tenCount: 9, mCount: 1 };
+    const base = { total: 200, firstRingCount: 3, secondRingCount: 9, mCount: 1 };
     expect(compareForRanking(arquero(base), arquero(base))).toBe(0);
   });
 });
@@ -83,7 +98,7 @@ describe('rankParticipants', () => {
 
   // La regla del reglamento: dos segundos, y el siguiente es CUARTO.
   it('con empate asigna puesto compartido y saltea la posición siguiente', () => {
-    const empate = { total: 200, innerCount: 3, tenCount: 9, mCount: 1 };
+    const empate = { total: 200, firstRingCount: 3, secondRingCount: 9, mCount: 1 };
     const r = rankParticipants([
       arquero({ participantId: 'primero', total: 300 }),
       arquero({ participantId: 'empateA', ...empate }),
@@ -96,7 +111,7 @@ describe('rankParticipants', () => {
   });
 
   it('con tres empatados en el primer puesto, el siguiente es cuarto', () => {
-    const empate = { total: 200, innerCount: 0, tenCount: 0, mCount: 0 };
+    const empate = { total: 200, firstRingCount: 0, secondRingCount: 0, mCount: 0 };
     const r = rankParticipants([
       arquero({ ...empate }),
       arquero({ ...empate }),
@@ -109,8 +124,20 @@ describe('rankParticipants', () => {
 
   it('el empate se rompe si difieren en cualquiera de los cuatro criterios', () => {
     const r = rankParticipants([
-      arquero({ participantId: 'menosM', total: 200, innerCount: 3, tenCount: 9, mCount: 0 }),
-      arquero({ participantId: 'masM', total: 200, innerCount: 3, tenCount: 9, mCount: 2 }),
+      arquero({
+        participantId: 'menosM',
+        total: 200,
+        firstRingCount: 3,
+        secondRingCount: 9,
+        mCount: 0,
+      }),
+      arquero({
+        participantId: 'masM',
+        total: 200,
+        firstRingCount: 3,
+        secondRingCount: 9,
+        mCount: 2,
+      }),
     ]);
 
     expect(ids(r)).toEqual(['menosM', 'masM']);
@@ -120,7 +147,7 @@ describe('rankParticipants', () => {
   });
 
   it('es determinista ante un empate total: ordena por apellido, nombre e id', () => {
-    const empate = { total: 100, innerCount: 0, tenCount: 0, mCount: 0 };
+    const empate = { total: 100, firstRingCount: 0, secondRingCount: 0, mCount: 0 };
     const entrada: Rankable[] = [
       { ...arquero(empate), participantId: 'z', lastName: 'Zapata', firstName: 'Ana' },
       { ...arquero(empate), participantId: 'a', lastName: 'Álvarez', firstName: 'Beto' },
@@ -134,7 +161,7 @@ describe('rankParticipants', () => {
   });
 
   it('con homónimos empatados, desempata por id para no depender del orden de entrada', () => {
-    const empate = { total: 100, innerCount: 0, tenCount: 0, mCount: 0 };
+    const empate = { total: 100, firstRingCount: 0, secondRingCount: 0, mCount: 0 };
     const entrada: Rankable[] = [
       { ...arquero(empate), participantId: 'zzz', lastName: 'Pérez', firstName: 'Ana' },
       { ...arquero(empate), participantId: 'aaa', lastName: 'Pérez', firstName: 'Ana' },

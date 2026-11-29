@@ -161,6 +161,9 @@ export async function detallePublico(id: ObjectId, ahora: Date = new Date()) {
           xCount: m.xCount,
           tenCount: m.tenCount,
           mCount: m.mCount,
+          // Desempatan el podio que arma la landing (`SH-14`).
+          firstRingCount: m.firstRingCount,
+          secondRingCount: m.secondRingCount,
         })),
     },
   };
@@ -294,8 +297,11 @@ export async function resultadosAdmin(id: ObjectId) {
       total: m.total,
       normalizedPct: m.normalizedPct,
       innerCount: m.innerCount,
+      xCount: m.xCount,
       tenCount: m.tenCount,
       mCount: m.mCount,
+      firstRingCount: m.firstRingCount,
+      secondRingCount: m.secondRingCount,
       targetsCompleted: m.targetsCompleted,
       status: m.status,
       signed: m.signature !== null,

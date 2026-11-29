@@ -17,6 +17,7 @@
     "db:reset": "tsx --env-file-if-exists=../../.env src/db/cli.ts reset",
     "db:reconcile": "tsx --env-file-if-exists=../../.env src/db/cli.ts reconcile",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/cli.ts migrate",
+    "db:podios-anillos": "tsx --env-file-if-exists=../../.env src/db/cli.ts podios-anillos",
     "bench:sync": "tsx bench/sync.ts",
     "mutacion": "stryker run"
   },

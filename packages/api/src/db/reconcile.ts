@@ -9,7 +9,7 @@
  * Ver `docs/ARCHITECTURE.md` §5, decisión 3.
  */
 
-import type { Modality } from '@bal/shared';
+import { type Modality, normalizedPct as porcentajeDelMaximo } from '@bal/shared';
 import type { Db, Filter, ObjectId } from 'mongodb';
 import { COLLECTIONS, type ParticipantDoc, type ScoreDoc, type TournamentDoc } from './types.js';
 
@@ -38,6 +38,8 @@ interface Rollups {
   xCount: number;
   tenCount: number;
   mCount: number;
+  firstRingCount: number;
+  secondRingCount: number;
   targetsCompleted: number;
   byModality: Record<Modality, number>;
 }
@@ -68,6 +70,8 @@ export async function reconcile(db: Db, tournamentId?: ObjectId): Promise<Reconc
       xCount: 0,
       tenCount: 0,
       mCount: 0,
+      firstRingCount: 0,
+      secondRingCount: 0,
       targetsCompleted: propios.length,
       byModality: { ...MODALIDADES_EN_CERO },
     };
@@ -78,6 +82,8 @@ export async function reconcile(db: Db, tournamentId?: ObjectId): Promise<Reconc
       calculado.xCount += s.xCount;
       calculado.tenCount += s.tenCount;
       calculado.mCount += s.mCount;
+      calculado.firstRingCount += s.firstRingCount;
+      calculado.secondRingCount += s.secondRingCount;
       calculado.byModality[s.modality] += s.total;
     }
 
@@ -89,7 +95,9 @@ export async function reconcile(db: Db, tournamentId?: ObjectId): Promise<Reconc
       maximos.set(clave, maximo);
     }
 
-    const normalizedPct = maximo > 0 ? (calculado.total / maximo) * 100 : 0;
+    // La misma cuenta que el camino del puntaje (`applyRollupDelta`), redondeada a dos
+    // decimales. Sin redondear, cada corrida «corregía» un 11,52 a 11,5151… que no era error.
+    const normalizedPct = porcentajeDelMaximo(calculado.total, maximo);
 
     const diferencias: [string, number, number][] = [
       ['total', participante.total, calculado.total],
@@ -97,6 +105,8 @@ export async function reconcile(db: Db, tournamentId?: ObjectId): Promise<Reconc
       ['xCount', participante.xCount, calculado.xCount],
       ['tenCount', participante.tenCount, calculado.tenCount],
       ['mCount', participante.mCount, calculado.mCount],
+      ['firstRingCount', participante.firstRingCount, calculado.firstRingCount],
+      ['secondRingCount', participante.secondRingCount, calculado.secondRingCount],
       ['targetsCompleted', participante.targetsCompleted, calculado.targetsCompleted],
       ['normalizedPct', participante.normalizedPct, normalizedPct],
     ].filter(([, antes, despues]) => antes !== despues) as [string, number, number][];
