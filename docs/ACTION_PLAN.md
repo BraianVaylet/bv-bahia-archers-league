@@ -996,6 +996,183 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 
 ---
 
+# Fase 11 — Anillos, tarjeta por modalidad y sección «Arqueros» · P1
+
+> Pedido del autor, 2026-11-29. Tres frentes de la landing: la página del torneo (blancos y máximo a la vista, columnas que sirvan para todas las modalidades), la tarjeta del arquero (desglose por modalidad y gráfico del recorrido) y una sección pública nueva con la ficha histórica de cada arquero. **Las decisiones 1 a 4 quedaron confirmadas el 2026-11-29; de la 5 a la 10 son propuestas que se confirman antes de arrancar la tarea que las usa.**
+
+### Qué ya existe (relevado el 2026-11-29)
+
+| Pedido | Estado hoy |
+|---|---|
+| Columnas `X` y `10` | Se leen de los rollups `xCount` y `tenCount` de `participants` (`Tournaments.tsx:207`, `Scorecard.tsx:165`). En campo las dos dan siempre 0, y en 3D la `X` también, así que en un torneo multitarget la columna no dice nada de esos blancos. |
+| «1er anillo» | **Casi existe**: `innerCount` cuenta `X` + `6` (campo) + `11` (3D), que es la zona central de cada cara. Pero en 18 m y aire libre deja afuera el `10`, y la decisión 1 lo suma. |
+| «2do anillo» | **No existe como dato.** `validateTargetScore` calcula `tiebreakCounts` (`[X,10]`, `[6,5]`, `[11,10]`) pero no se guarda en ningún lado. |
+| Desempate del podio | `compareForRanking` (`shared/src/ranking.ts:47`): total → `innerCount` → `tenCount` → menos `M`. El podio se calcula **al leer** (no está guardado), así que cambiar el criterio reordena solo los podios ya publicados. La liga sí está materializada (`standings`) y hay que recalcularla. |
+| Desempate de la liga | `sortStandings` (`shared/src/league.ts:184`): mejor de N → `totalX` → menos `M`. **`totalX` guarda en realidad `innerCount`** (`league.ts:174`): el nombre engaña. |
+| Desglose por modalidad y evolución de un participante | **Ya está escrito y nadie lo usa:** `participantStats` (`shared/src/stats.ts:228`) devuelve `byModality` con su distribución, mejor y peor blanco y `evolution` en el orden en que se tiró. Ningún servicio ni página lo llama. |
+| Tarjeta del arquero | `GET /api/public/tournaments/:id/participants/:pid` trae cada flecha de cada blanco (`armarTarjetaDePuntajes`). Alcanza para calcular todo el desglose y el gráfico **en el cliente**, sin endpoint nuevo. Falta el blanco de inicio de la patrulla para ordenar el gráfico como se tiró. |
+| Ficha histórica | **Ya está escrita y nadie la usa:** `archerCareerStats` (`stats.ts:464`). La ficha pública de hoy (`rankingService.fichaDeArquero`) la arma a mano desde `standings` (por temporada) más una serie de `normalizedPct`. Sin podios, sin modalidades, sin anillos. |
+| Gráfico | `GraficoDeEvolucion` (`@bal/ui`) dibuja una serie de `normalizedPct` con nombre. Es SVG propio, sin librería. |
+| Listado de arqueros | **No existe** endpoint público. `GET /api/public/archers/:id` da 404 si el arquero no tiene torneos publicados: el padrón no sale para afuera. |
+| Presupuesto de la landing | JS inicial ~115 de 120 KB gz (`BITACORA.md`, Fase 9). Dos páginas nuevas con gráficos no entran sin cargar bajo demanda. |
+| WAFL | `ResultsPage.tsx:68` muestra «inner» y «dieces» de la patrulla, calculados desde IndexedDB. |
+
+### Decisiones
+
+| # | Pregunta | Decisión |
+|---|---|---|
+| 1 | ¿Qué es el 1er y el 2do anillo? | **Por valor.** 1er anillo: las flechas que valen el máximo de la modalidad. 2do anillo: las que valen el valor siguiente. 18 m y aire libre: `X` o `10` / `9`. Campo: `6` / `5`. 3D: `11` / `10`. **La `X` se sigue contando aparte**, con la aclaración de que sólo existe en 18 m y aire libre. La columna `10` desaparece. Confirmada 2026-11-29. |
+| 2 | ¿Cambia el desempate del podio? | **Sí:** total → 1er anillo → 2do anillo → menos `M`. Reemplaza `DOMAIN_WA.md` §8. **Consecuencias aceptadas:** en 18 m la `X` deja de desempatar antes que el `10` (el club se aparta de World Archery), y los podios de torneos ya publicados pueden reordenarse. Confirmada 2026-11-29. |
+| 3 | ¿Quién aparece en «Arqueros»? | Sólo quien tenga **al menos un torneo publicado y no archivado**. Se mantiene la regla de no sacar el padrón para afuera. Confirmada 2026-11-29. |
+| 4 | ¿Qué pasa con la ficha de temporada? | **Una sola ficha histórica** en `/arqueros/:id`, con una sección «Por temporada» que conserva lo que se ve hoy. El ranking enlaza a la misma página. Confirmada 2026-11-29. |
+| 5 | Desempate de la **liga** (§9.3) | _Propuesta:_ alinearlo con la decisión 2: mejor de N → 1er anillo acumulado → 2do anillo acumulado → menos `M`. Si no, el podio y la liga desempatan con criterios distintos. |
+| 6 | ¿Qué cuenta como «podio» en la ficha? | _Propuesta:_ puesto 1, 2 o 3 **en su categoría** de un torneo publicado, que es el podio con medalla. Los puestos compartidos cuentan (dos segundos son dos podios). Se muestran por medalla: 🥇 N · 🥈 N · 🥉 N. |
+| 7 | Gráfico de la tarjeta: ¿qué ejes? | _Propuesta:_ eje X, los blancos **en el orden en que los tiró** (desde su blanco de inicio), rotulados con el número de blanco. Eje Y, el `%` de cada blanco (puntaje / máximo del blanco) y una segunda línea con el `%` acumulado. Si el torneo es multitarget, el punto lleva la modalidad en el tooltip y en la tabla alternativa. |
+| 8 | ¿Cuándo se ve la columna `X`? | _Propuesta:_ sólo si el torneo tiene al menos un blanco de 18 m o aire libre. El encabezado lleva la nota «sólo 18 m y aire libre» cuando el torneo además tiene blancos de campo o 3D. |
+| 9 | ¿Cómo se explican los términos? | _Propuesta:_ un componente `LeyendaDeAnillos` que se arma **desde `SCORING`** (el texto nunca se separa del dominio) con una fila por modalidad del torneo: «1er anillo», «2do anillo», «X». Se muestra plegado (`<details>`) debajo de cada tabla de resultados, de la tarjeta y de la ficha. Los encabezados llevan `<abbr title>`. |
+| 10 | ¿Dónde viven los datos nuevos? | _Propuesta:_ rollups nuevos `firstRingCount` y `secondRingCount` en `scores` y `participants`, calculados por el servidor como el resto (regla 1), con backfill desde las flechas (`db/reconcile.ts`). En `standings`: `totalFirstRing`, `totalSecondRing`, y `totalX` pasa a guardar **de verdad** las `X`. `innerCount` y `tenCount` se conservan hasta `BE-36`. El desglose por modalidad de la ficha histórica se calcula **al leer**, agrupando `scores` en el repositorio. |
+
+### Antes de deployar la fase
+
+- **Avisarle al club** que los podios ya publicados pueden cambiar de orden por el desempate nuevo (decisión 2), y cuáles cambian: `BE-32` deja un script que lo lista **antes** de aplicar nada.
+- **Backup de Atlas** (`INF-6`) antes de correr el backfill de `BE-32` en producción.
+- **No deployar un día de torneo.** El backfill y el recálculo de la liga se corren con ningún torneo `en_proceso`.
+
+### Hilo A — Dominio y datos
+
+### `[ ] SH-13` · Dominio: 1er y 2do anillo por modalidad · **TDD**
+**Archivos:** `packages/shared/src/constants.ts`, `scoring.ts`, `scoring.test.ts`
+**Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §1, §7 · decisión 1
+- `valoresDeAnillo(modalidad)`: `{ primero, segundo }` **derivados** de `SCORING[m].values` (el máximo y el valor siguiente), no escritos a mano: si algún día cambia una cara, no se desincroniza.
+- `validateTargetScore` devuelve además `firstRingCount` y `secondRingCount`. `xCount` sigue igual.
+- `DOMAIN_WA.md` §1 suma las columnas «1er anillo» y «2do anillo» a la tabla de modalidades; §7 documenta los campos nuevos.
+**DoD:** tests vistos fallar primero: sala `X 10 9` → 1er 2, 2do 1, X 1; aire libre con `M` → no suma a ninguno; campo `6 5 5` → 1 y 2; 3D `11 10` → 1 y 1; 3D `8` no suma a ninguno; los valores salen de `SCORING` (un test que recorre las cuatro modalidades).
+
+### `[ ] SH-14` · Dominio: desempate por anillos en el podio y en la liga · **TDD**
+**Archivos:** `packages/shared/src/ranking.ts`, `league.ts` y sus tests
+**Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §8, §9.3 · decisiones 2 y 5
+**Depende de:** `SH-13`. **Confirmar la decisión 5 antes de tocar `league.ts`.**
+- `Rankable` cambia `innerCount`/`tenCount` por `firstRingCount`/`secondRingCount`. `compareForRanking`: total → 1er anillo → 2do anillo → menos `M`.
+- `ArcherStanding` suma `totalFirstRing` y `totalSecondRing`; `applyTournamentToStandings` acumula las `X` reales en `totalX` (hoy acumula `innerCount`). `sortStandings` según la decisión 5.
+- `DOMAIN_WA.md` §8 reescrito (incluye la consecuencia de la `X` en 18 m) y §9.3.
+**DoD:** tests vistos fallar primero: dos arqueros empatados en total y 1er anillo los separa el 2do; el caso que **cambia** respecto del criterio viejo (18 m: uno con más `X`, el otro con más `9`); un `5` de campo ahora desempata (antes aportaba 0); puesto compartido intacto; liga con el mismo caso.
+
+### `[ ] BE-32` · Rollups de anillos, backfill y recálculo de la liga · P1 ⭐
+**Archivos:** `packages/api/src/db/types.ts`, `services/escrituraDePuntaje.ts`, `syncService.ts`, `correccionService.ts`, `publishService.ts`, `repositories/scoreRepo.ts`, `participantRepo.ts`, `standingRepo.ts`, `db/reconcile.ts`, `scripts/`
+**Referencia:** [`OFFLINE_SYNC.md`](OFFLINE_SYNC.md) §6 · [`ARCHITECTURE.md`](ARCHITECTURE.md) §5, decisión 3 · decisión 10
+**Depende de:** `SH-13`, `SH-14`.
+- `firstRingCount` y `secondRingCount` en `ScoreDoc` y `ParticipantDoc`, por delta en la **misma transacción** que el puntaje (sync y corrección del admin). El cliente sigue mandando sólo tokens (regla 1).
+- `reconcile.ts` recalcula los campos nuevos desde las flechas. Un script de una sola vez (`pnpm --filter @bal/api backfill-anillos`) que: (1) **en modo `--dry-run` lista los podios publicados que cambiarían de orden**; (2) sin `--dry-run`, corre el reconcile y recalcula `standings` de todas las temporadas con `replaceSeason`. Idempotente.
+- `standings`: `totalFirstRing`, `totalSecondRing`, `totalX` con las `X` reales.
+**DoD:** tests de servicio: anotar, corregir y reanotar un blanco dejan los rollups iguales a recalcularlos desde cero; el sync no cambia de forma (los tests de `BE-10` verdes sin tocarlos); el script dos veces seguidas no cambia nada la segunda; `--dry-run` no escribe; `docs/TECHNICAL.md` (modelo de datos) actualizado; `/security-review`.
+
+### `[ ] BE-33` · Detalle y tarjeta públicos con los anillos · P1
+**Archivos:** `packages/api/src/services/tournamentQueryService.ts`, `tarjetaService.ts`, `routes/publico.ts`
+**Depende de:** `BE-32`.
+- Cada fila de resultados lleva `firstRingCount`, `secondRingCount`, `xCount` y `mCount`; **sale** `tenCount`. El detalle suma `modalidades`: cuántos blancos de cada una (para el encabezado de `FE-50` y la decisión 8).
+- La tarjeta suma el blanco de inicio de la patrulla (`startTargetIndex`), para el orden del gráfico (decisión 7). Ya es público desde la decisión 1 de la Fase 10.
+**DoD:** tests de servicio de la lista blanca (siguen sin salir DNI, PIN, usuario ni `archerId`); test de que `modalidades` cuenta bien un torneo multitarget; `FUNCTIONAL.md` §5.3 actualizado.
+
+### `[ ] SH-15` · Dominio: resumen de la tarjeta por modalidad y evolución · **TDD**
+**Archivos:** `packages/shared/src/stats.ts`, `stats.test.ts`
+**Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §10 · decisión 7
+**Depende de:** `SH-13`.
+- Retomar `participantStats` (hoy sin uso) en vez de escribir otra: `resumenDeTarjeta(filas, blancoDeInicio)` devuelve `general` y una entrada por modalidad con `total`, `maxPossible`, `pct`, `firstRingCount`, `secondRingCount`, `xCount` (sólo 18 m y aire libre; `null` en las otras), `mCount`; y `evolucion` en el orden en que se tiró: `{ index, modality, pct, pctAcumulado }`.
+- Los blancos sin tirar no entran a la evolución ni al `pct` (mismo criterio que hoy: un recorrido a medias no rinde de menos).
+**DoD:** tests vistos fallar primero: torneo de una sola modalidad → una entrada; multitarget → una por modalidad, y la suma de las modalidades da el general; arrancar en el blanco 5 de 8 → la evolución va 5, 6, 7, 8, 1, 2, 3, 4; `pctAcumulado` del último punto = `pct` general.
+
+### `[ ] SH-16` · Dominio: ficha histórica del arquero · **TDD**
+**Archivos:** `packages/shared/src/stats.ts`, `stats.test.ts`
+**Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §10 · decisiones 4 y 6
+**Depende de:** `SH-13`.
+- Retomar `archerCareerStats` (hoy sin uso). Entrada: por torneo publicado, `{ torneo, fecha, temporada, categoría, puesto en la categoría, total, maxPossibleScore, conteos, porModalidad: { total, max, conteos } }`.
+- Salida: temporadas y torneos disputados; podios por medalla (decisión 6); mejor puntaje bruto y mejor `%` con su torneo; por modalidad: blancos tirados, `%` acumulado, mejor `%` en un torneo y conteos; totales de 1er anillo, 2do anillo, `X` y `M`; evolución general (`%` por torneo) y por modalidad (`%` de esa modalidad en cada torneo donde la tiró).
+**DoD:** tests vistos fallar primero: puesto compartido 2 y 2 → dos 🥈; una modalidad que el arquero nunca tiró no aparece; el mejor se mide en `%`, no en bruto (§9); orden por fecha estable ante dos torneos el mismo día; `DOMAIN_WA.md` §10 «Por arquero» reescrito.
+
+### `[ ] BE-34` · Listado público de arqueros · P1
+**Archivos:** `packages/api/src/routes/publico.ts`, `services/archerService.ts` (o `rankingService.ts`), `repositories/tournamentRepo.ts`
+**Referencia:** [`SECURITY.md`](SECURITY.md) §15 · decisión 3
+- `GET /api/public/archers`: sólo arqueros con al menos un torneo **visible** (publicado y no archivado, `resultadosVisibles`). Por cada uno: `id`, nombre, apellido, categoría de su última participación, torneos disputados, fecha del último. **Nunca** DNI, sexo, estado de alta ni datos de contacto. Datos del snapshot de `participants`, no del padrón.
+- Caché pública de 60 s, como el ranking. Sin paginar: el padrón del club es chico; se revisa si pasa de 500.
+**DoD:** test de servicio: un arquero sólo con torneos sin publicar o archivados no aparece; un aprobado sin torneos no aparece; la respuesta no trae campos fuera de la lista blanca; `SECURITY.md` §15 actualizado; `/security-review`.
+
+### `[ ] BE-35` · Ficha histórica pública · P1
+**Archivos:** `packages/api/src/services/rankingService.ts` (`fichaDeArquero`), `repositories/scoreRepo.ts`, `participantRepo.ts`, `tournamentRepo.ts`
+**Depende de:** `SH-16`, `BE-32`.
+- `GET /api/public/archers/:id` arma la entrada de `SH-16`: participaciones visibles, el puesto en su categoría (`rankByCategory` sobre los participantes de cada torneo), y los conteos por modalidad agrupando `scores` en el repositorio (`$group` por torneo y modalidad, regla 3). El máximo por modalidad sale de los blancos del torneo.
+- Conserva `seasons` (decisión 4) para la sección «Por temporada».
+- Se calcula al leer. Medir con el padrón real: si el p95 pasa de 300 ms, se materializa el puesto al publicar (tarea aparte).
+**DoD:** tests de servicio: podios y modalidades contra un fixture de tres torneos (uno multitarget, uno con puesto compartido, uno archivado que no cuenta); sigue el 404 sin torneos visibles; la respuesta no trae DNI ni sexo; `/security-review`.
+
+### Hilo B — Landing
+
+### `[ ] FE-49` · Leyenda de anillos · P1
+**Archivos:** `packages/landing/src/components/LeyendaDeAnillos.tsx`
+**Referencia:** decisión 9
+**Depende de:** `SH-13`.
+- Recibe las modalidades presentes y arma, desde `SCORING`, una fila por modalidad: «1er anillo: X o 10», «2do anillo: 9», y la nota «La X sólo existe en 18 m y aire libre». Plegada por defecto, con `<details>`/`<summary>` («¿Qué es el 1er anillo?»).
+- Ningún color de estaca (regla 8). El `summary` llega a 44 px (regla 9).
+**DoD:** test de componente: con campo y 3D no muestra la nota de la `X`; con 18 m la muestra; el texto cambia si cambia `SCORING` (sin strings de valores escritos a mano).
+
+### `[ ] FE-50` · Página del torneo: blancos y máximo a la vista, columnas nuevas · P1
+**Archivos:** `packages/landing/src/pages/Tournaments.tsx`
+**Depende de:** `BE-33`, `FE-49`.
+- El encabezado deja de decir «20 blancos · máximo 540» en una línea gris y pasa a dos datos destacados («Blancos 20», «Puntaje máximo 540»), más la mezcla de modalidades si es multitarget («8 de 3D · 6 de campo · 6 de 18 m»).
+- Tablas: `Puntaje · 1er anillo · 2do anillo · X · M · %`, con la `X` según la decisión 8. Encabezados con `<abbr>`; si a 320 px no entran, «1er» / «2do» con el título completo en el `abbr`. La leyenda debajo de la primera tabla.
+**DoD:** tests de página: torneo sólo de 3D → sin columna `X`; multitarget → columna `X` con la nota; los dos datos destacados; sin scroll horizontal del cuerpo a 320 px (la tabla en su contenedor con `overflow-x: auto`); captura a 360 y 1280 px en claro y oscuro; `web-design-guidelines`.
+
+### `[ ] FE-51` · Tarjeta del arquero: anillos, desglose por modalidad y gráfico · P1
+**Archivos:** `packages/landing/src/pages/Scorecard.tsx`, `packages/ui/src/GraficoDeEvolucion.tsx` (o uno nuevo `GraficoDelRecorrido.tsx`)
+**Depende de:** `BE-33`, `SH-15`, `FE-49`.
+- Las cajas `X` y `10` pasan a «1er anillo», «2do anillo», `X` (si corresponde) y `M`.
+- **Multitarget:** una sección «Por modalidad» con puntaje, `%`, 1er anillo, 2do anillo, `X` (sólo en 18 m y aire libre) y `M`, para el recorrido entero y para cada modalidad. En el celular, una tarjeta por modalidad; en escritorio, una tabla.
+- **Gráfico del recorrido** arriba de «Flechas por blanco» (decisión 7). Generalizar `GraficoDeEvolucion` a dos series si queda limpio; si no, componente nuevo en `@bal/ui`. `role="img"` con `aria-label` que resume, y la tabla de datos en un `<details>` para lector de pantalla y para quien no lee gráficos.
+**DoD:** tests de página: una sola modalidad → sin sección «Por modalidad»; multitarget → una fila por modalidad más la general; el gráfico tiene tantos puntos como blancos tirados, en orden de tiro; captura a 360 y 1280 px en claro y oscuro; presupuesto de la landing verde.
+
+### `[ ] FE-52` · Sección «Arqueros» en el header y listado · P1
+**Archivos:** `packages/landing/src/components/ui.tsx` (navegación), `packages/ui/src/Footer.tsx`, `packages/landing/src/App.tsx`, `pages/Archers.tsx` (nuevo)
+**Depende de:** `BE-34`.
+- «Arqueros» en el header (entre «Torneos» y «Ranking») y en el pie. Ruta `/arqueros`.
+- Buscador por nombre (sin distinguir acentos: `normalizeText` de `shared/text.ts`) y filtro por categoría. Cada arquero, una tarjeta que lleva a `/arqueros/:id` con categoría, torneos disputados y último torneo.
+- **Carga bajo demanda** (`React.lazy`) junto con `FE-53`: son páginas nuevas, así que esta vez sí bajan el inicial.
+**DoD:** test de página: busca «Pérez» y encuentra «Perez»; filtro por categoría; lista vacía con mensaje; header sin desbordar a 320 px con cuatro secciones; foco visible; presupuesto de la landing verde.
+
+### `[ ] FE-53` · Ficha histórica del arquero · P1
+**Archivos:** `packages/landing/src/pages/Archer.tsx`
+**Referencia:** decisiones 4 y 6
+**Depende de:** `BE-35`, `FE-49`.
+- Arriba: nombre, categoría actual y datos destacados: temporadas, torneos, podios (🥇 · 🥈 · 🥉 con `medallaDe`), mejor puntaje y mejor `%` con el torneo donde salieron.
+- **Evolución:** el gráfico general de `%` por torneo y, debajo, uno por modalidad (selector de modalidad con las que tiró; 44 px).
+- **Por modalidad:** tabla con blancos tirados, `%` acumulado, mejor `%`, 1er anillo, 2do anillo, `X` y `M`.
+- **Torneos:** fecha, torneo, categoría, puesto, puntaje, `%`; cada fila lleva a su tarjeta (`/torneos/:id/participantes/:pid`).
+- **Por temporada:** lo que muestra la ficha de hoy (mejor de N, mejor `%`), sin cambios.
+- La leyenda de anillos al pie. El ranking sigue enlazando acá.
+**DoD:** tests de página contra el fixture de `BE-35`; un arquero de una sola modalidad no muestra el selector; captura a 360 y 1280 px en claro y oscuro; `web-design-guidelines`; presupuesto de la landing verde.
+
+### Hilo C — WAFL y WAFA
+
+### `[ ] FE-54` · Los mismos rótulos en WAFL y WAFA · P2
+**Archivos:** `packages/app/src/wafl/ResultsPage.tsx`, pantallas de podio y resultados de WAFA que muestren `X`/`10`
+**Depende de:** `SH-13`, `SH-14`.
+- «inner» y «dieces» pasan a «1er anillo» y «2do anillo». En WAFL se calculan **desde las flechas guardadas** con `validateTargetScore`: no se agregan campos al esquema de IndexedDB ni se toca el outbox (reglas 4 y 6).
+**DoD:** tests de UI; la versión de la base de IndexedDB no cambia; presupuestos de WAFL (125) y WAFA (140) verdes.
+
+### Hilo D — Cierre
+
+### `[ ] TEST-6` · E2E de la fase
+**Archivos:** `e2e/fase-11.spec.ts`
+1. Torneo multitarget publicado: la tabla muestra 1er anillo, 2do anillo y `X` con la nota; la leyenda abre y explica cada modalidad.
+2. Tarjeta de ese arquero: sección «Por modalidad» y gráfico con un punto por blanco tirado, en orden de tiro.
+3. Dos arqueros empatados en total y 1er anillo: el podio los ordena por 2do anillo.
+4. `/arqueros` desde el header: el arquero con torneos publicados aparece, el que no tiene no; la ficha muestra podios y evolución; la API no trae DNI ni sexo.
+
+### `[ ] BE-36` · Limpieza: retirar `innerCount` y `tenCount` · P2
+**Depende de:** todo lo anterior, deployado y con un torneo jugado encima.
+- Quitar los dos rollups de `scores`, `participants`, `reconcile.ts` y de las respuestas que los sigan trayendo. En WAFL quedan en IndexedDB hasta la próxima migración de su esquema; no se fuerza una sólo por esto.
+**DoD:** `grep` sin usos fuera de IndexedDB; tests verdes.
+
+---
+
 ## Orden recomendado de ejecución
 
 **Camino crítico** — lo que sostiene todo lo demás:
@@ -1022,6 +1199,12 @@ INF-1 → INF-2 → SH-1 → SH-2 → SH-3 → BE-1 → BE-2 → BE-5 → BE-8 �
   - Landing: `FE-41` → `FE-42` → `BE-29` → `FE-43`. `BE-29` actualiza `FUNCTIONAL.md` §5.3 y §8 (decisión 1).
   - Patrullas: `FE-46` (suelta) · `BE-30` → `FE-47` · `SH-12` → `BE-31` → `FE-48`.
   - `TEST-5` al final.
+
+- Fase 11 (`SH-13`..`BE-36`) — decisiones 1-4 confirmadas el 2026-11-29; 5-10 se confirman antes de la tarea que las usa. **Los datos van primero:** sin el backfill, las columnas nuevas muestran ceros.
+  - Datos: `SH-13` → `SH-14` → `BE-32` (⭐: toca la transacción del puntaje; correr el backfill con backup y fuera de un día de torneo) → `BE-33`.
+  - Tarjeta: `SH-15` (en paralelo con `SH-14`) → `FE-49` → `FE-50` → `FE-51`.
+  - Arqueros: `SH-16` → `BE-34` → `BE-35` → `FE-52` → `FE-53`.
+  - `FE-54` cuando esté `SH-14`. `TEST-6` al final. `BE-36` después de un torneo jugado con todo esto en producción.
 
 **Cuatro tareas mandan sobre el resto:** `SH-3` (patrullas), `BE-10` (sync), `FE-2` (offline) y `FE-6` (teclado). Son las que definen si la app funciona el día del torneo. Se les da el tiempo que pidan y se cubren con tests antes de construir nada encima.
 
