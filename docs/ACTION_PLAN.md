@@ -1155,7 +1155,7 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 **Archivos:** `packages/app/src/wafl/ResultsPage.tsx`, pantallas de podio y resultados de WAFA que muestren `X`/`10`
 **Depende de:** `SH-13`, `SH-14`.
 - «inner» y «dieces» pasan a «1er anillo» y «2do anillo». En WAFL se calculan **desde las flechas guardadas** con `validateTargetScore`: no se agregan campos al esquema de IndexedDB ni se toca el outbox (reglas 4 y 6).
-**DoD:** tests de UI; la versión de la base de IndexedDB no cambia; presupuestos de WAFL (125) y WAFA (140) verdes.
+**DoD:** tests de UI; la versión de la base de IndexedDB no cambia; presupuestos de WAFL (125) y WAFA (141) verdes.
 
 ### Hilo D — Cierre
 
@@ -1170,6 +1170,21 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 **Depende de:** todo lo anterior, deployado y con un torneo jugado encima.
 - Quitar los dos rollups de `scores`, `participants`, `reconcile.ts` y de las respuestas que los sigan trayendo. En WAFL quedan en IndexedDB hasta la próxima migración de su esquema; no se fuerza una sólo por esto.
 **DoD:** `grep` sin usos fuera de IndexedDB; tests verdes.
+
+---
+
+## Sueltas
+
+### `[x] FE-55` · Actualizar la app: progreso a la vista y confirmación al volver · P1
+**Archivos:** `packages/app/src/components/AvisoDeVersion.tsx`, `registroDeVersion.tsx`, `progresoDeActualizacion.ts` (nuevo), `version.test.tsx`
+**Referencia:** [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) §8 · regla 7
+**Por qué:** al tocar «Actualizar» la barra desaparece y la recarga llega en menos de un segundo (o no llega). El usuario inexperto no sabe si se actualizó.
+- La barra sigue siendo barra (`role="status"`, `z-10`, nunca un modal). Tras «Actualizar» los botones se reemplazan por un `role="progressbar"` de 0 a 100 % con el número a la vista, en ~2,5 s. Texto: «Instalando la versión nueva… Tus puntajes quedan guardados».
+- **`updateServiceWorker(true)` se llama al llegar a 100 %, no antes.** El service worker nuevo ya está instalado en `waiting` cuando aparece el aviso: la barra cubre la activación y nunca queda cortada por la recarga.
+- Antes de recargar se deja una marca en `sessionStorage`; al arrancar se lee, se borra y la barra dice «App actualizada» unos segundos. Es la respuesta real a «¿se actualizó?».
+- Si a los 8 s de pedirlo no recargó: «No se pudo terminar» y «Reintentar» (`location.reload()`).
+- `prefers-reduced-motion`: sin transición, el número avanza igual. El lector anuncia el inicio y el final, no cada %. El relleno usa el acento, nunca un color de estaca (regla 8).
+**DoD:** tests con reloj falso: no actualiza antes de 100 % y después lo hace una sola vez con `true`; el progreso nunca baja ni pasa de 100; «Reintentar» a los 8 s; la marca muestra «App actualizada» y se borra; `sessionStorage` que tira no rompe nada; los tests actuales del aviso siguen verdes; presupuesto de WAFA (141) verde.
 
 ---
 

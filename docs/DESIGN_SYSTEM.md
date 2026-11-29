@@ -353,6 +353,7 @@ Contenido y con propósito. La app se usa con prisa; una animación de más es u
 | Cambio de estado del `SyncBadge` | 240 ms | `ease-in-out` |
 | Relleno del `CircuitRing` al completar un blanco | 400 ms | `ease-out` |
 | Latido del punto de «En curso» (`BadgeEstado`, `ref-7`) | 1.6 s, `infinite` | `ease-out` |
+| Barra de «Actualizar» (`AvisoDeVersion`, `FE-55`): 0 → 100 % simulado | 2.5 s en pasos de 100 ms | *ease-out* cúbica en el número; `linear` entre pasos |
 
 El relleno del anillo es la única animación con algo de gracia, y se la ganó: marca el momento en que el blanco quedó cargado. Es la recompensa del recorrido.
 

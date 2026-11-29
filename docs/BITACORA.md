@@ -14,6 +14,23 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-29 · `FE-55` — Actualizar la app: progreso a la vista y confirmación al volver
+
+**Autor:** Claude Opus 5.5 · **Estado:** hecho.
+
+Pedido del autor: al tocar «Actualizar» la barra desaparecía y la recarga llegaba en menos de un segundo, sin nada en el medio; un usuario inexperto no sabía si se había actualizado. Ahora la barra muestra un progreso de 0 a 100 % (simulado, ~2,5 s), avisa «Reiniciando…» y, al volver, confirma «App actualizada».
+
+**Decisiones:**
+- **La recarga se pide al llegar a 100 %, no al tocar.** El service worker nuevo ya está instalado cuando aparece el aviso (`needRefresh` se enciende con el SW en `waiting`); pedirla al tocar cortaba la barra a la mitad. El progreso es simulado; lo instalado no.
+- **La confirmación no miente:** antes de recargar se guarda en `sessionStorage` el `src` del script de entrada (lleva el hash del build). Al volver se dice «App actualizada» sólo si el `src` cambió; si es el mismo, se vuelve a ofrecer.
+- Si a los 8 s no recargó: «No se pudo terminar» y «Reintentar». Sigue siendo barra (`role="status"`, `z-10`), nunca modal (regla 7). Relleno en `--nock` (regla 8). El porcentaje en texto va `aria-hidden`: lo anuncia el `progressbar`, no la región.
+
+**Presupuesto:** WAFA pasa de 139,8 a 140,58 KB gz (+0,78). **El tope sube de 140 a 141** (decisión del autor, 2026-11-29): son lógica y textos, no hay qué recortar sin perder el aviso. La pantalla de elegir rol pasa de 88,72 a 89,49 (tope 90): **queda 0,5 KB de margen** para lo próximo que entre al arranque.
+
+**Sin verificar:** la actualización real en un teléfono (dos deploys seguidos). Los tests cubren el flujo contra el doble de `virtual:pwa-register`.
+
+---
+
 ## 2026-11-29 · Fase 11 — Plan: anillos, tarjeta por modalidad y sección «Arqueros»
 
 **Autor:** Claude Opus 5.5 · **Estado:** planificado. Sin código.
