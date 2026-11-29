@@ -143,6 +143,16 @@ describe('CerrarSesion', () => {
 
 // ── El ícono del header ──────────────────────────────────────────────────────
 
+function ConHeader({ onCerrar }: { readonly onCerrar: () => void }) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <Encabezado titulo="Prueba" onCerrarSesion={() => setAbierto(true)} />
+      <CerrarSesion onCerrar={onCerrar} abierto={abierto} onAbiertoChange={setAbierto} />
+    </>
+  );
+}
+
 describe('cerrar sesión desde el header', () => {
   /**
    * **Hay dos controles con el mismo nombre, y está bien.**
@@ -153,16 +163,6 @@ describe('cerrar sesión desde el header', () => {
    * El primero en el DOM es el del header.
    */
   const iconoDelHeader = () => screen.getAllByRole('button', { name: 'Cerrar sesión' })[0];
-
-  function ConHeader({ onCerrar }: { readonly onCerrar: () => void }) {
-    const [abierto, setAbierto] = useState(false);
-    return (
-      <>
-        <Encabezado titulo="Prueba" onCerrarSesion={() => setAbierto(true)} />
-        <CerrarSesion onCerrar={onCerrar} abierto={abierto} onAbiertoChange={setAbierto} />
-      </>
-    );
-  }
 
   /**
    * **El ícono abre la confirmación, no cierra la sesión.**

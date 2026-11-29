@@ -70,6 +70,14 @@ describe('BarraDeModalidades', () => {
 
 // ── RotuloDeSeccion (SectionHeader, §4.7) ────────────────────────────────────
 
+function EnlaceDePrueba(p: { href: string; className?: string; children: ReactNode }) {
+  return (
+    <a data-propio href={p.href} className={p.className}>
+      {p.children}
+    </a>
+  );
+}
+
 describe('RotuloDeSeccion', () => {
   it('es un encabezado, con la cantidad adentro', () => {
     render(<RotuloDeSeccion titulo="En curso" cantidad={3} />);
@@ -109,13 +117,6 @@ describe('RotuloDeSeccion', () => {
   });
 
   it('usa el enlace de quien lo monta, para navegar sin recargar', () => {
-    function EnlaceDePrueba(p: { href: string; className?: string; children: ReactNode }) {
-      return (
-        <a data-propio href={p.href} className={p.className}>
-          {p.children}
-        </a>
-      );
-    }
     render(
       <RotuloDeSeccion
         titulo="Torneos"

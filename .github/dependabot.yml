@@ -19,7 +19,7 @@ updates:
       actions:
         patterns: ['*']
 
-  # El digest de `node:22-bookworm-slim` del Dockerfile.
+  # El digest de `node:26-bookworm-slim` del Dockerfile.
   - package-ecosystem: docker
     directory: /
     schedule:
@@ -35,3 +35,15 @@ updates:
     groups:
       menores-y-parches:
         update-types: [minor, patch]
+    # React 19.3 suma ~16 KB gz a `react-dom` y rompe los tres presupuestos de bundle
+    # (`scripts/presupuesto.mjs`). Se queda en 19.2.x, con parches, hasta decidir: o se suben
+    # los presupuestos (decisión de diseño, va a la bitácora) o se recupera el peso en otro lado.
+    ignore:
+      - dependency-name: 'react'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: 'react-dom'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: '@types/react'
+        update-types: ['version-update:semver-minor']
+      - dependency-name: '@types/react-dom'
+        update-types: ['version-update:semver-minor']

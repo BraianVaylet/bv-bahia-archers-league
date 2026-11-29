@@ -42,8 +42,9 @@ const FRONTENDS = [
       // que volviera a colarse por un `import` que arrastre un barril, y nadie se enteraba.
       { nombre: 'pantalla de elegir rol', chunk: null, excluye: /^Waf[al]App-/, maxKb: 90 },
       { nombre: 'WAFL (líder de patrulla)', chunk: /^WaflApp-/, excluye: /^WafaApp-/, maxKb: 125 },
-      // 141 desde `FE-55` (2026-11-29) y 140 desde `FE-34` (2026-11-11), decisiones del autor: ver `docs/TECHNICAL.md` §5.
-      { nombre: 'WAFA (administrador)', chunk: /^WafaApp-/, excluye: /^WaflApp-/, maxKb: 141 },
+      // 145 desde la tanda de dependencias del 2026-11-29 (decisión del autor; antes 140 desde
+      // `FE-34`, 2026-11-11): ver `docs/TECHNICAL.md` §5.
+      { nombre: 'WAFA (administrador)', chunk: /^WafaApp-/, excluye: /^WaflApp-/, maxKb: 145 },
     ],
   },
   {
