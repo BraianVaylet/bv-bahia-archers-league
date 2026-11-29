@@ -101,7 +101,7 @@ export async function detallePublico(id: ObjectId, ahora: Date = new Date()) {
   if (!torneo || !visible) throw notFound();
 
   const [miembros, patrullas] = await Promise.all([
-    tournamentRepo.listParticipants(torneo._id),
+    tournamentRepo.listParticipantsSinFirma(torneo._id),
     patrolRepo.listByTournament(torneo._id),
   ]);
 
@@ -179,7 +179,7 @@ export async function detallePublico(id: ObjectId, ahora: Date = new Date()) {
  */
 async function proximaFechaPublica(torneo: TournamentDoc) {
   const [miembros, patrullas] = await Promise.all([
-    tournamentRepo.listParticipants(torneo._id),
+    tournamentRepo.listParticipantsSinFirma(torneo._id),
     patrolRepo.listByTournament(torneo._id),
   ]);
 

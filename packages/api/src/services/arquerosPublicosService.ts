@@ -137,12 +137,13 @@ function modalidadesDe(
  * @throws {AppError} `NOT_FOUND` si no tiene ningún torneo visible: el padrón no sale para afuera.
  */
 export async function fichaHistoricaPublica(archerId: ObjectId) {
-  const propias = (await tournamentRepo.listParticipationsOfArcher(archerId)).filter(
-    (p) => p.status === 'activo',
-  );
-  const visibles = new Map(
-    (await tournamentRepo.listQueSuman()).map((t) => [t._id.toHexString(), t]),
-  );
+  // En paralelo: no dependen entre sí, y cada ida y vuelta a Mongo cuesta ~195 ms en producción.
+  const [todasLasPropias, torneosVisibles] = await Promise.all([
+    tournamentRepo.listParticipationsOfArcher(archerId),
+    tournamentRepo.listQueSuman(),
+  ]);
+  const propias = todasLasPropias.filter((p) => p.status === 'activo');
+  const visibles = new Map(torneosVisibles.map((t) => [t._id.toHexString(), t]));
   const conTorneo = propias.flatMap((p) => {
     const torneo = visibles.get(p.tournamentId.toHexString());
     return torneo ? [{ p, torneo }] : [];
