@@ -14,6 +14,25 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-29 · Fix — Detalle del torneo sin las firmas y ficha con una ida a Mongo menos
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `api/detalle-sin-firmas`. Sin ID: sigue a la medición del fix anterior.
+
+**Medición en producción después del #149** (tiempos del servidor, logs de Railway): el listado de «Arqueros» bajó de ~1.400 a ~390 ms y la ficha de ~1.600 a ~585 ms. Los dos son casi múltiplos exactos de ~195 ms, lo que tarda **cada ida y vuelta a Mongo** (`/api/public/tournaments`, que hace una sola consulta, tarda eso). El listado hace dos en serie y la ficha tres.
+
+**Lo que se cambió:**
+- **El detalle público y la próxima fecha** leen los participantes con `listParticipantsSinFirma`. En producción, el detalle de un torneo había tardado 1.405 ms, por la misma causa que «Arqueros»: cada participante trae su firma en PNG. El detalle de admin (`resultadosAdmin`) sigue leyendo el documento entero, porque dice quién firmó y si se desbloqueó.
+- **La ficha** pide en paralelo las participaciones del arquero y los torneos visibles, que no dependen entre sí: de tres idas a Mongo pasa a dos.
+
+**Pendiente:**
+- Medir de nuevo en producción.
+- El listado sigue con dos consultas dependientes (los torneos visibles y después sus participantes). Juntarlas en una significa leer los participantes de todos los torneos y filtrar en memoria, y no se hizo sin medir primero.
+- **El costo de fondo son los ~195 ms por consulta, y está confirmado que es la región.** `/api/health` en producción da `dbMs` de 191-192 ms. La checklist de `CONFIG.md` (§7, «Región») pide menos de ~5 ms, que es lo que se ve con Railway y Atlas en la misma región. Railway corre en `sfo`. Moverlos juntos baja todas las páginas a la vez, más que cualquier arreglo de código. Es configuración del autor.
+
+**Tests:** `detalle-sin-firmas.test.ts`, visto fallar (`listParticipantsSinFirma is not a function`). El paralelo de la ficha es un refactor sin cambio de comportamiento, y lo cubren los tests de la ficha, del archivo y de la edición. API entera verde.
+
+---
+
 ## 2026-11-29 · Fix — «Arqueros» sin las firmas: de ~1,5 s a lo que tarde Mongo
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `api/arqueros-sin-firmas`. Sin ID: salió de mirar los logs de Railway después de deployar el #146.

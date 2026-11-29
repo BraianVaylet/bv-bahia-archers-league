@@ -321,6 +321,14 @@ export function listActiveParticipantsOf(
     .toArray();
 }
 
+/**
+ * Los participantes de un torneo **sin la firma**: para el detalle público y la próxima fecha, que
+ * nunca la muestran. El detalle de admin dice quién firmó, y ése sigue con `listParticipants`.
+ */
+export function listParticipantsSinFirma(tournamentId: ObjectId): Promise<ParticipanteSinFirma[]> {
+  return participants().find<ParticipanteSinFirma>({ tournamentId }, SIN_FIRMA).toArray();
+}
+
 /** Todas las participaciones de un arquero, sin la firma (la ficha de «Arqueros» no la usa). */
 export function listParticipationsOfArcher(archerId: ObjectId): Promise<ParticipanteSinFirma[]> {
   return participants().find<ParticipanteSinFirma>({ archerId }, SIN_FIRMA).limit(200).toArray();
