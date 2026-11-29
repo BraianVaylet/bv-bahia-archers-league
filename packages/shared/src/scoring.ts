@@ -26,6 +26,10 @@ export interface TargetComputation {
   readonly tenCount: number;
   /** Flechas sin puntaje. */
   readonly mCount: number;
+  /** Flechas que valen el máximo de la modalidad (`valoresDeAnillo`). En sala y aire libre, `X` y `10`. */
+  readonly firstRingCount: number;
+  /** Flechas que valen el valor siguiente al máximo: `9`, `5` (campo) o `10` (3D). */
+  readonly secondRingCount: number;
   /** Conteo de los tokens de desempate de la modalidad, en orden de prioridad. */
   readonly tiebreakCounts: readonly number[];
 }
@@ -68,6 +72,27 @@ export function tokenValue(modality: Modality, token: string): number {
     );
   }
   return value;
+}
+
+/** Valor de las flechas que cuentan como 1er y 2do anillo de una modalidad. */
+export interface ValoresDeAnillo {
+  readonly primero: number;
+  readonly segundo: number;
+}
+
+/**
+ * 1er y 2do anillo de una modalidad, **por valor**: el máximo de la cara y el
+ * valor siguiente. En 18 m y aire libre la `X` y el `10` valen lo mismo, así que
+ * los dos son 1er anillo. Ver `docs/DOMAIN_WA.md` §1.
+ *
+ * Se derivan de `SCORING` en vez de escribirse a mano: si cambia una cara, no
+ * quedan desincronizados.
+ */
+export function valoresDeAnillo(modality: Modality): ValoresDeAnillo {
+  const distintos = [...new Set(Object.values(SCORING[modality].values))].sort((a, b) => b - a);
+  // Toda cara tiene al menos un valor puntuable además de la `M`.
+  const [primero = 0, segundo = 0] = distintos;
+  return { primero, segundo };
 }
 
 /** Puntaje máximo posible de un blanco. */
@@ -118,8 +143,11 @@ export function validateTargetScore(
   }
 
   const cfg = SCORING[modality];
+  const anillos = valoresDeAnillo(modality);
   let total = 0;
   let tenCount = 0;
+  let firstRingCount = 0;
+  let secondRingCount = 0;
 
   // `entries()` en vez de índice numérico: con `noUncheckedIndexedAccess`, un
   // `arrows[i]` obliga a un fallback que nunca se ejecuta y queda como rama muerta.
@@ -130,6 +158,8 @@ export function validateTargetScore(
     }
     total += value;
     if (value === 10) tenCount++;
+    if (value === anillos.primero) firstRingCount++;
+    else if (value === anillos.segundo) secondRingCount++;
   }
 
   return {
@@ -140,6 +170,8 @@ export function validateTargetScore(
       xCount: cfg.hasX ? countToken(arrows, X_TOKEN) : 0,
       tenCount,
       mCount: countToken(arrows, MISS_TOKEN),
+      firstRingCount,
+      secondRingCount,
       tiebreakCounts: cfg.tiebreakTokens.map((t) => countToken(arrows, t)),
     },
   };

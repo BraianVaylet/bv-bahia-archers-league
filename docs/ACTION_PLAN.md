@@ -1040,7 +1040,8 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 
 ### Hilo A — Dominio y datos
 
-### `[ ] SH-13` · Dominio: 1er y 2do anillo por modalidad · **TDD**
+### `[x] SH-13` · Dominio: 1er y 2do anillo por modalidad · **TDD**
+_(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/shared/src/constants.ts`, `scoring.ts`, `scoring.test.ts`
 **Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §1, §7 · decisión 1
 - `valoresDeAnillo(modalidad)`: `{ primero, segundo }` **derivados** de `SCORING[m].values` (el máximo y el valor siguiente), no escritos a mano: si algún día cambia una cara, no se desincroniza.
