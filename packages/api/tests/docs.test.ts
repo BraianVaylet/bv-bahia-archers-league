@@ -66,7 +66,7 @@ const PRESUPUESTO = (rol: number, wafl: number, wafa: number, landing: number) =
     "{ nombre: 'WAFA (administrador)', chunk: /^WafaApp-/, excluye: /^WaflApp-/, maxKb: " +
       wafa +
       ' },',
-    "cargas: [{ nombre: 'inicial', chunk: null, excluye: null, maxKb: " + landing + ' }],',
+    `cargas: [{ nombre: 'inicial', chunk: null, excluye: null, maxKb: ${landing} }],`,
   ].join('\n');
 
 /** Un repo de mentira con los archivos que se pidan. */

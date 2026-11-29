@@ -37,6 +37,21 @@ El podio y la liga desempatan por 1er anillo → 2do anillo → menos `M` (decis
 
 ---
 
+## 2026-11-29 · Dependencias — los cuatro PR de Dependabot en uno
+
+**Autor:** Claude Opus 5.5 · **Estado:** hecho.
+
+Se juntaron #113 (22 menores y parches), #86 (`vite-plugin-pwa` 2), #84 (Vitest 5) y #81 (Node 26 en la imagen) en un solo PR; los cuatro se cierran.
+
+**Decisiones:**
+- **React se queda en 19.2.x.** 19.3 suma ~16 KB gz a `react-dom` y rompía los tres presupuestos (rol 97,6/90, WAFA 148,7/140, landing 126,3/120). Queda con `~19.2.9`, y `.github/dependabot.yml` ignora las menores de `react`, `react-dom` y sus tipos hasta decidir si se suben los topes o se recupera el peso.
+- **Presupuesto de WAFA, de 140 a 145 KB gz (decisión del autor).** `react-router` 7.18.6 sumó 0,44 KB y dejó a WAFA en 140,26. Mismo argumento que en `FE-34`: WAFA es la app del admin; el tope que cuida el predio es el de WAFL (125), que no cambia.
+- **Node 26 también en el CI**, no sólo en la imagen, para no probar con un runtime y deployar con otro. Node 25 dejó de traer Corepack: el `Dockerfile` lo instala fijado (`corepack@0.36.0`) y sigue leyendo `packageManager`.
+- **Biome 2.6.8 no formatea Markdown ni YAML.** Esa versión empezó a hacerlo por defecto y reescribía las tablas de `README.md` y `CLAUDE.md`; se apagó en `biome.json`, como estaba antes. La regla nueva `noComponentHookFactories` pidió sacar componentes de prueba de adentro de los `describe`.
+- La imagen de Playwright del E2E pasa a `v1.65.1`, la versión de `@playwright/test` del lockfile.
+
+---
+
 ## 2026-11-29 · `SH-13` — 1er y 2do anillo por modalidad
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `shared/sh-13-anillos`.

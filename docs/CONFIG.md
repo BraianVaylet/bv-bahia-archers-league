@@ -207,7 +207,7 @@ Multi-stage, imagen final slim y sin herramientas de build:
 ```dockerfile
 # 1) deps    — pnpm install --frozen-lockfile
 # 2) build   — pnpm build (shared → api + app + landing)
-# 3) runner  — node:22-bookworm-slim (fijada por digest)
+# 3) runner  — node:26-bookworm-slim (fijada por digest)
 #              · copia dist de api + public/{app,landing} + node_modules de producción
 #              · USER node   (no root)
 #              · EXPOSE ${PORT}
@@ -298,7 +298,7 @@ Los tests de integración usan `mongodb-memory-server` en modo replica set. Los 
 
 - El token del workflow es de **sólo lectura** (`permissions: contents: read`); ningún job escribe.
 - Las actions van **fijadas por SHA** de commit, con la versión de comentario (`# v4.4.0`).
-- La imagen base del `Dockerfile` va **fijada por digest** (`node:22-bookworm-slim@sha256:…`), el del índice multi-arquitectura.
+- La imagen base del `Dockerfile` va **fijada por digest** (`node:26-bookworm-slim@sha256:…`), el del índice multi-arquitectura.
 - `.github/dependabot.yml` propone semanalmente los SHA, el digest y las dependencias de pnpm, en PR que pasan por este mismo CI. **Fijar sin esto congelaría los parches de seguridad.** Las menores y los parches de npm llegan agrupados; una mayor, sola.
 
 `pnpm lint` corre con `--error-on-warnings`: un warning de Biome rompe el job `quality`.

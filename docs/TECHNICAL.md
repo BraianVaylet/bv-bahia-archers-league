@@ -9,17 +9,17 @@ Esquemas, contratos y convenciones. Para el porqué de las decisiones ver [`ARCH
 | Capa | Tecnología | Versión |
 |---|---|---|
 | Lenguaje | TypeScript `strict` en todo el monorepo | **5.9.3** |
-| Runtime | Node | ≥ 20 LTS · CI e imagen: **22** |
+| Runtime | Node | ≥ 20 LTS · CI e imagen: **26** |
 | Monorepo | pnpm workspaces | **9.15.0** |
 | Backend | Hono | 4.x |
 | Base de datos | MongoDB Atlas (replica set) + driver oficial `mongodb` | server 7.x · driver **7.x** |
 | Validación | Zod `.strict()` | **4.x** |
 | Frontend | **React 19**, **Vite 8**, Tailwind CSS 4, React Router 7 (la carga de datos es un hook propio, `@bal/cliente`) | — |
-| PWA | `vite-plugin-pwa` (Workbox) | **1.x** |
+| PWA | `vite-plugin-pwa` (Workbox) | **2.x** |
 | Offline | `idb` (wrapper de IndexedDB) | 8.x |
 | Hash | **`@node-rs/argon2`** (argon2id) | 2.x |
-| Lint y format | Biome | **2.5.7** |
-| Tests | **Vitest 4** · Testing Library · `mongodb-memory-server` · `fake-indexeddb` · Playwright | — |
+| Lint y format | Biome | **2.6.8** |
+| Tests | **Vitest 5** · Testing Library · `mongodb-memory-server` · `fake-indexeddb` · Playwright | — |
 | Deploy | Docker multi-stage sobre Railway | — |
 
 > **Sobre TypeScript 7.** Existe y está publicado como `latest`, pero la compatibilidad del resto del toolchain (Vite, Vitest, Biome) con la reescritura nativa no está verificada. El proyecto arranca en **5.9.3** y la migración a 7 queda como tarea `P2`. Ver [`BITACORA.md`](BITACORA.md), entrada `INF-1`.
@@ -561,7 +561,7 @@ El encabezado decía «se verifican en CI», y sólo cuatro de estas filas se ve
 | Primera carga de WAFL en 3G simulado | < 2.5 s | — | **No se mide** |
 | JS que baja la pantalla de elegir rol (`/app/`) | < 90 KB gz | 82.8 | `scripts/presupuesto.mjs` en el CI. Era 105.5 y estaba en rojo: bajaba Zod sin usarlo (ver más abajo) |
 | JS que baja WAFL (inicial + su chunk) | **< 125 KB** gz | 102.4 | `presupuesto.mjs` en el CI. Llegó a 125,5 con `FE-44`; desde ahí resultados, firma y cierre van en un chunk aparte que se **precarga apenas arranca WAFL** (con la señal del arranque, no al final del recorrido) y que el service worker también precachea |
-| JS que baja WAFA (inicial + su chunk) | < 140 KB gz | 136.2 | `presupuesto.mjs` en el CI. **Era 135 hasta `FE-34`** (2026-11-11, decisión del autor): la corrección de puntajes trae el teclado de WAFL y dejó a WAFA en 136,2. Cargarla con `React.lazy` no sirvió —el bundler mueve el teclado a un chunk compartido y la que se pasaba era WAFL, 125,04— ni tampoco el wizard. WAFA es la app del admin, con wifi del club o computadora; el límite que cuida al predio es el de WAFL, que no cambia |
+| JS que baja WAFA (inicial + su chunk) | < 145 KB gz | 140.26 | `presupuesto.mjs` en el CI. **Era 140 hasta el 2026-11-29** (decisión del autor): WAFA estaba en 139,8 y el parche de `react-router` 7.18.6 sumó 0,44 KB. **Era 135 hasta `FE-34`** (2026-11-11, decisión del autor): la corrección de puntajes trae el teclado de WAFL y dejó a WAFA en 136,2. Cargarla con `React.lazy` no sirvió —el bundler mueve el teclado a un chunk compartido y la que se pasaba era WAFL, 125,04— ni tampoco el wizard. WAFA es la app del admin, con wifi del club o computadora; el límite que cuida al predio es el de WAFL, que no cambia |
 | JS inicial de la landing | < 120 KB gz | 109.2 | `presupuesto.mjs` en el CI |
 | LCP de la landing | < 2.5 s | — | **No se mide** (la auditoría de Lighthouse sigue pendiente) |
 | `GET /api/public/rankings` p95 | < 200 ms | — | **No se mide** |
