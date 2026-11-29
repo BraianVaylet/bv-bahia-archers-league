@@ -1376,51 +1376,197 @@ describe('TournamentPage', () => {
 describe('ArcherPage', () => {
   const renderFicha = () => renderEn(<ArcherPage />, '/arqueros/a1', '/arqueros/:id');
 
-  it('muestra las estadísticas de cada temporada', async () => {
-    servidor({
-      '/api/public/archers/a1': () => ({
-        json: {
-          archer: {
-            id: 'a1',
-            firstName: 'Juan',
-            lastName: 'Pérez',
-            seasons: [
-              {
-                seasonId: 's1',
-                category: 'raso',
-                tournamentsPlayed: 3,
-                bestNormalizedPct: 84.5,
-                bestRawScore: 279,
-                bestNAvgPct: 81.2,
-                totalX: 15,
-                totalFirstRing: 40,
-                totalSecondRing: 22,
-                totalM: 3,
-              },
+  const modalidad = (o: Record<string, unknown>) => ({
+    modality: 'sala',
+    torneos: 2,
+    targets: 8,
+    total: 220,
+    maxPossible: 240,
+    pct: 91.67,
+    mejorPct: 95,
+    mejorTournamentId: 't1',
+    firstRingCount: 12,
+    secondRingCount: 6,
+    xCount: 4,
+    mCount: 0,
+    ...o,
+  });
+
+  /** La respuesta de `BE-35`, con lo que cada test quiera pisar. */
+  const fichaDe = (o: Record<string, unknown> = {}) => ({
+    json: {
+      archer: {
+        id: 'a1',
+        firstName: 'Juan',
+        lastName: 'Pérez',
+        category: 'raso',
+        ficha: {
+          torneos: 3,
+          temporadas: 2,
+          podios: { oro: 1, plata: 2, bronce: 0 },
+          mejorPct: { tournamentId: 't2', tournamentName: 'Corto', total: 90, pct: 90 },
+          mejorPuntaje: { tournamentId: 't1', tournamentName: 'Largo', total: 300, pct: 75 },
+          totales: { firstRingCount: 20, secondRingCount: 9, xCount: 4, mCount: 2 },
+          porModalidad: [
+            modalidad({}),
+            modalidad({ modality: 'campo', pct: 70, mejorPct: 80, xCount: null, mCount: 2 }),
+          ],
+          evolucion: [
+            { tournamentId: 't1', tournamentName: 'Largo', date: '2026-03-01', pct: 75 },
+            { tournamentId: 't2', tournamentName: 'Corto', date: '2026-05-01', pct: 90 },
+          ],
+          evolucionPorModalidad: {
+            sala: [
+              { tournamentId: 't1', tournamentName: 'Largo', date: '2026-03-01', pct: 88 },
+              { tournamentId: 't2', tournamentName: 'Corto', date: '2026-05-01', pct: 95 },
+            ],
+            campo: [
+              { tournamentId: 't1', tournamentName: 'Largo', date: '2026-03-01', pct: 60 },
+              { tournamentId: 't2', tournamentName: 'Corto', date: '2026-05-01', pct: 80 },
             ],
           },
         },
-      }),
+        torneos: [
+          {
+            tournamentId: 't2',
+            participantId: 'p2',
+            name: 'Corto',
+            date: '2026-05-01',
+            seasonId: 's1',
+            category: 'raso',
+            position: 1,
+            total: 90,
+            maxPossibleScore: 100,
+            pct: 90,
+          },
+          {
+            tournamentId: 't1',
+            participantId: 'p1',
+            name: 'Largo',
+            date: '2026-03-01',
+            seasonId: 's1',
+            category: 'raso',
+            position: 5,
+            total: 300,
+            maxPossibleScore: 400,
+            pct: 75,
+          },
+        ],
+        seasons: [
+          {
+            seasonId: 's1',
+            category: 'raso',
+            tournamentsPlayed: 3,
+            bestNormalizedPct: 84.5,
+            bestRawScore: 279,
+            bestNAvgPct: 81.2,
+            totalX: 15,
+            totalFirstRing: 40,
+            totalSecondRing: 22,
+            totalM: 3,
+          },
+        ],
+        ...o,
+      },
+    },
+  });
+
+  const valorDe = (el: HTMLElement, etiqueta: string) =>
+    within(el).getByText(etiqueta, { selector: 'dt' }).nextElementSibling;
+
+  /** `FE-53`: la carrera entera arriba, sin depender de una temporada. */
+  it('arriba: temporadas, torneos, podios y las mejores marcas con su torneo', async () => {
+    servidor({ '/api/public/archers/a1': () => fichaDe() });
+    renderFicha();
+
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Pérez, Juan');
+    const datos = screen.getByTestId('datos-de-carrera');
+    expect(valorDe(datos, 'Temporadas')).toHaveTextContent('2');
+    expect(valorDe(datos, 'Torneos')).toHaveTextContent('3');
+    expect(valorDe(datos, 'Mejor %')).toHaveTextContent('90%');
+    expect(valorDe(datos, 'Mejor %')).toHaveTextContent('Corto');
+    expect(valorDe(datos, 'Mejor puntaje')).toHaveTextContent('300');
+    expect(valorDe(datos, 'Mejor puntaje')).toHaveTextContent('Largo');
+    // Cada medalla con su nombre: el emoji nunca va solo.
+    expect(screen.getByLabelText('1 primer puesto')).toBeInTheDocument();
+    expect(screen.getByLabelText('2 segundo puesto')).toBeInTheDocument();
+    expect(screen.getByLabelText('0 tercer puesto')).toBeInTheDocument();
+  });
+
+  it('por modalidad: % de toda la carrera, mejor % y anillos; la X sólo donde existe', async () => {
+    servidor({ '/api/public/archers/a1': () => fichaDe() });
+    renderFicha();
+
+    const tabla = await screen.findByTestId('carrera-por-modalidad');
+    const filas = within(tabla).getAllByRole('row').slice(1);
+    expect(filas.map((f) => f.querySelector('td')?.textContent)).toEqual(['18 m', 'Campo']);
+    expect(filas[0]).toHaveTextContent(/91\.67%.*95%.*12.*6.*4/);
+    expect(within(filas[1] as HTMLElement).getByLabelText('No aplica')).toBeInTheDocument();
+  });
+
+  it('cada torneo lleva a su tarjeta, con el puesto y la medalla', async () => {
+    servidor({ '/api/public/archers/a1': () => fichaDe() });
+    renderFicha();
+
+    const torneos = await screen.findByTestId('torneos-del-arquero');
+    expect(within(torneos).getByRole('link', { name: /Corto/ })).toHaveAttribute(
+      'href',
+      '/torneos/t2/participantes/p2',
+    );
+    expect(within(torneos).getByLabelText('primer puesto')).toBeInTheDocument();
+  });
+
+  it('la evolución general, y por modalidad con un selector', async () => {
+    servidor({ '/api/public/archers/a1': () => fichaDe() });
+    renderFicha();
+
+    const general = await screen.findByTestId('evolucion-general');
+    expect(within(general).getByRole('img')).toHaveAccessibleName(/Largo: 75%.*Corto: 90%/);
+
+    const porModalidad = screen.getByTestId('evolucion-por-modalidad');
+    expect(within(porModalidad).getByRole('img')).toHaveAccessibleName(/Largo: 88%/);
+    fireEvent.change(within(porModalidad).getByRole('combobox', { name: 'Modalidad' }), {
+      target: { value: 'campo' },
     });
+    expect(within(porModalidad).getByRole('img')).toHaveAccessibleName(/Largo: 60%.*Corto: 80%/);
+  });
+
+  it('con una sola modalidad no hay selector', async () => {
+    servidor({
+      '/api/public/archers/a1': () => {
+        const r = fichaDe();
+        const { ficha } = r.json.archer;
+        // Sólo 18 m: la ficha no ofrece elegir modalidad.
+        return fichaDe({
+          ficha: {
+            ...ficha,
+            porModalidad: [modalidad({})],
+            evolucionPorModalidad: { sala: ficha.evolucionPorModalidad.sala },
+          },
+        });
+      },
+    });
+    renderFicha();
+
+    await screen.findByTestId('carrera-por-modalidad');
+    expect(screen.queryByRole('combobox', { name: 'Modalidad' })).not.toBeInTheDocument();
+  });
+
+  it('por temporada sigue mostrando lo del ranking', async () => {
+    servidor({ '/api/public/archers/a1': () => fichaDe() });
     renderFicha();
 
     const temporada = await screen.findByTestId('temporada-s1');
     expect(temporada).toHaveTextContent('Raso');
-    expect(temporada).toHaveTextContent('3');
-
     /*
-      **El porcentaje y el bruto son dos datos, no uno.**
-
-      Iban juntos en un mismo valor —`84.5% (279)`— y quedaban dos números
-      peleando el mismo renglón. Ahora el que ordena el ranking es el valor y el
+      **El porcentaje y el bruto son dos datos, no uno.** El que ordena el ranking es el valor y el
       bruto va debajo, en chico.
     */
     expect(temporada).toHaveTextContent('81.2%');
     expect(temporada).toHaveTextContent('84.5%');
     expect(temporada).toHaveTextContent('279 puntos');
-    // Los anillos de la temporada (`SH-14`): la ficha ya no recibe los dieces.
-    expect(within(temporada).getByText('1er anillo').nextElementSibling).toHaveTextContent('40');
-    expect(within(temporada).getByText('2do anillo').nextElementSibling).toHaveTextContent('22');
+    expect(valorDe(temporada, '1er anillo')).toHaveTextContent('40');
+    expect(valorDe(temporada, '2do anillo')).toHaveTextContent('22');
   });
 
   // El padrón del club no se filtra hacia afuera.

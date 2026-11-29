@@ -87,10 +87,14 @@ export function GraficoDeEvolucion({ puntos }: GraficoDeEvolucionProps) {
       {coords.map((c) => (
         <g key={c.seq}>
           <circle cx={c.cx} cy={c.cy} r={3.5} fill="var(--nock)" />
+          {/*
+            En los bordes el rótulo se alinea hacia adentro: centrado sobre el primer y el último
+            punto, el SVG lo cortaba y un 85.92% se leía «5.92%» (`FE-53`).
+          */}
           <text
             x={c.cx}
             y={c.cy - 8}
-            textAnchor="middle"
+            textAnchor={c.seq === 1 ? 'start' : c.seq === n ? 'end' : 'middle'}
             fill="var(--ink)"
             className="text-[9px] tabular-nums"
           >

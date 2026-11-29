@@ -381,11 +381,15 @@ Si persiste, puesto compartido.
 ### Por participante en un torneo
 `total` · `normalizedPct` · promedio por flecha y por blanco · mejor y peor blanco · `xCount` · `tenCount` · `innerCount` · `mCount` · evolución blanco a blanco · distribución por anillo · desglose por modalidad (cuánto sumó en los 3D vs en los de campo).
 
+**La tarjeta pública** (`resumenDeTarjeta`, `SH-15`, 2026-11-29) muestra, para el recorrido entero y para cada modalidad tirada: puntaje sobre el máximo de lo tirado, `%`, 1er anillo, 2do anillo, `X` (`null` fuera de 18 m y aire libre: no es un cero) y `M`. Y la evolución en el **orden en que se tiró** —el recorrido rotado desde el blanco de inicio de la patrulla—, con el `%` de cada blanco y el `%` acumulado, cuyo último punto es el `%` del recorrido. Los blancos sin tirar no entran.
+
 ### Por torneo
 Total de `X`, de `10` y de `M` · promedio general y por categoría · mejor puntaje general y por categoría · distribución agregada · cantidad de blancos completados por patrulla.
 
-### Por arquero en la liga (ficha pública)
-Torneos disputados · mejor y peor puntaje (bruto y %) · total de `X`, `10` y `M` acumulados · evolución torneo a torneo.
+### Por arquero (ficha pública) — `fichaHistorica`, `SH-16`, 2026-11-29
+Toda la carrera, en torneos publicados y no archivados: temporadas y torneos disputados · **podios**, contados como puesto 1, 2 o 3 **en su categoría** (un puesto compartido cuenta: dos segundos son dos platas) · mejor `%` y mejor puntaje bruto, cada uno con su torneo (a igual valor, la primera vez que lo logró) · totales de 1er anillo, 2do anillo, `X` y `M` · por modalidad: blancos, `%` de todos sus blancos juntos, mejor `%` en un torneo, anillos, `X` (`null` fuera de 18 m y aire libre) y `M` · evolución del `%` por torneo, general y por modalidad, por fecha (dos el mismo día, por id).
+
+Las modalidades de cada torneo salen de sus flechas con `armarTarjetaDePuntajes` + `resumenDeTarjeta`: la misma cuenta que su tarjeta.
 
 Todas se calculan desde los **rollups denormalizados** de `participants`, no recorriendo las flechas. Ver [`TECHNICAL.md`](TECHNICAL.md).
 

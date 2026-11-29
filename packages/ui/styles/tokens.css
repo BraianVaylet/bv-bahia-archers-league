@@ -131,6 +131,16 @@
   --nock: #8fa800;
   --nock-ink: #0d0e05;
 
+  /*
+    Series de gráficos (`FE-51`). Aqua y violeta de la paleta de referencia de
+    dataviz, validadas con su script (luminosidad, croma, separación para
+    daltonismo y contraste) contra `--surface` de cada tema. Ninguna es un tono
+    de estaca (regla 8). El aqua claro da 2.8:1: todo gráfico que lo use lleva
+    su tabla de datos al lado.
+  */
+  --serie-1: #1baf7a;
+  --serie-2: #6250d6;
+
   --danger: #b3200e;
   --warn: #8a5a00;
   --ok: #2f6b2f;
@@ -182,6 +192,9 @@
 
   --nock: #c6f000;
   --nock-ink: #16170f;
+
+  --serie-1: #199e70;
+  --serie-2: #9085e9;
 
   --danger: #f06449;
   --warn: #e8a33d;

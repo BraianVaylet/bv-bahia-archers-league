@@ -45,10 +45,13 @@ const tarjeta = (o: Record<string, unknown> = {}) => ({
     total: 51,
     maxTotal: 52,
     normalizedPct: 98.08,
-    innerCount: 3,
     xCount: 1,
-    tenCount: 3,
     mCount: 0,
+    // 3D `11 11`: dos de 1er anillo. 18 m `X 10 9`: dos de 1er anillo y uno de 2do.
+    firstRingCount: 4,
+    secondRingCount: 1,
+    // Su patrulla arrancó en el 2: el gráfico va 2, 1.
+    startTargetIndex: 2,
     rows: [
       {
         index: 1,
@@ -86,7 +89,97 @@ function renderTarjeta() {
   );
 }
 
+/** Una tarjeta de una sola modalidad: dos blancos de campo. */
+const deCampo = () =>
+  tarjeta({
+    xCount: 0,
+    firstRingCount: 2,
+    secondRingCount: 2,
+    total: 22,
+    maxTotal: 36,
+    rows: [1, 2].map((index) => ({
+      index,
+      modality: 'campo',
+      arrows: [
+        { token: '6', value: 6 },
+        { token: '5', value: 5 },
+      ],
+      total: 11,
+      maxTotal: 18,
+    })),
+  });
+
+const etiquetas = (el: HTMLElement) => [...el.querySelectorAll('dt')].map((dt) => dt.textContent);
+const valorDe = (el: HTMLElement, etiqueta: string) =>
+  within(el).getByText(etiqueta, { selector: 'dt' }).nextElementSibling?.textContent;
+
 describe('ScorecardPage', () => {
+  /** `FE-51`: los anillos reemplazan a «X» y «10» (decisión 1 de la Fase 11). */
+  it('el resumen muestra 1er anillo, 2do anillo, X y M, y no los dieces', async () => {
+    respuestas[RUTA] = { json: tarjeta() };
+    renderTarjeta();
+
+    const resumen = await screen.findByTestId('resumen');
+    expect(etiquetas(resumen)).toEqual([
+      'Puntaje',
+      'Porcentaje',
+      '1er anillo',
+      '2do anillo',
+      'X',
+      'M',
+    ]);
+    expect(valorDe(resumen, '1er anillo')).toBe('4');
+    expect(valorDe(resumen, '2do anillo')).toBe('1');
+  });
+
+  it('sin blancos de 18 m ni aire libre, el resumen no muestra la X', async () => {
+    respuestas[RUTA] = { json: deCampo() };
+    renderTarjeta();
+
+    expect(etiquetas(await screen.findByTestId('resumen'))).not.toContain('X');
+  });
+
+  it('multitarget: el recorrido entero y cada modalidad, con sus anillos', async () => {
+    respuestas[RUTA] = { json: tarjeta() };
+    renderTarjeta();
+
+    const seccion = await screen.findByTestId('por-modalidad');
+    const filas = within(seccion).getAllByRole('row').slice(1);
+    // El recorrido primero; después las modalidades en el orden de siempre, no el del recorrido.
+    expect(filas.map((f) => f.querySelector('td')?.textContent)).toEqual([
+      'Recorrido',
+      '18 m',
+      '3D',
+    ]);
+    // 18 m `X 10 9`: 29 de 30, dos de 1er anillo, uno de 2do, una X.
+    expect(filas[1]).toHaveTextContent(/29.*96\.67%.*2.*1.*1.*0/);
+    // En 3D no existe la X: no es un cero.
+    expect(within(filas[2] as HTMLElement).getByLabelText('No aplica')).toBeInTheDocument();
+  });
+
+  it('una sola modalidad no repite el resumen en una tabla', async () => {
+    respuestas[RUTA] = { json: deCampo() };
+    renderTarjeta();
+
+    await screen.findByTestId('resumen');
+    expect(screen.queryByTestId('por-modalidad')).not.toBeInTheDocument();
+  });
+
+  /** Decisión 7: blanco vs %, en el orden en que se tiró, arriba de las flechas. */
+  it('muestra el gráfico del recorrido en orden de tiro, antes de «Flechas por blanco»', async () => {
+    respuestas[RUTA] = { json: tarjeta() };
+    renderTarjeta();
+
+    const grafico = await screen.findByTestId('grafico-recorrido');
+    const barras = within(grafico).getAllByTestId('barra-de-blanco');
+    expect(barras.map((b) => b.getAttribute('data-blanco'))).toEqual(['2', '1']);
+
+    const titulo = screen.getByRole('heading', { name: 'Flechas por blanco' });
+    expect(grafico.compareDocumentPosition(titulo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Los mismos datos, en una tabla: para quien no lee gráficos.
+    expect(screen.getByTestId('tabla-del-recorrido')).toHaveTextContent('96.67%');
+  });
+
   it('pide la tarjeta del participante de ese torneo', async () => {
     respuestas[RUTA] = { json: tarjeta() };
     renderTarjeta();

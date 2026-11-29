@@ -26,6 +26,50 @@ En la pantalla de resultados de WAFL, «Inner» y «10» pasan a «1er anillo» 
 
 ---
 
+## 2026-11-29 · `SH-16`, `BE-34`, `BE-35`, `FE-52` y `FE-53` — Sección «Arqueros» y ficha histórica
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-53-arqueros` (sale de la de `FE-51`; el PR se abre cuando entren #145 y el de `FE-51`). Un solo PR para las cinco.
+
+«Arqueros» es una sección nueva del encabezado y del pie. Lista a quien tenga al menos un torneo publicado y no archivado, con buscador sin tildes y filtro por categoría. La ficha (`/arqueros/:id`) pasa a ser **toda la carrera**: temporadas, torneos, podios (🥇 🥈 🥉), mejor `%` y mejor puntaje con su torneo, evolución general y por modalidad, tabla por modalidad con anillos, la lista de torneos con enlace a cada tarjeta, y al final el resumen por temporada de siempre.
+
+**Decisiones:**
+- **Un solo PR para las cinco tareas**: `BE-35` cambia la forma de `GET /api/public/archers/:id` y la ficha de hoy dejaría de andar si la API sale antes que `FE-53`.
+- **Decisión 6** (confirmada hoy por el autor): podio es 1º, 2º o 3º en su categoría, y los puestos compartidos cuentan.
+- **`fichaHistorica` es nueva** (`shared/src/fichaHistorica.ts`). `archerCareerStats` estaba escrita, testeada y sin uso, y contaba inner y dieces: se borró junto con sus tests, para no dejar dos fuentes de la misma cuenta. También salió `rankingService.fichaDeArquero`.
+- **Las modalidades de cada torneo** se arman en `BE-35` con `armarTarjetaDePuntajes` + `resumenDeTarjeta`, la misma cuenta que la tarjeta: la API no tiene cuentas propias. Si un torneo tiene una flecha que ya no es válida (el `X6` de campo), queda sin desglose en vez de responder 500 la ficha entera.
+- **El puesto** sale de `rankByCategory` sobre los participantes de cada torneo, al leer. Falta medir el p95 con el padrón real: el plan dice materializarlo al publicar si pasa de 300 ms.
+- **La ficha ya no depende del ranking**: sale de los torneos visibles. Antes daba 404 si el arquero no tenía `standings`; ahora da 404 si no tiene torneos publicados y no archivados. El test de archivo que sostenía la ficha insertando un acumulado pasó a esperar el 404.
+- La página del listado se carga bajo demanda, como la ficha. La landing queda en 97,1 KB.
+
+**Arreglo de paso:** `GraficoDeEvolucion` centraba el rótulo sobre el primer y el último punto, y el SVG lo cortaba: un 85,92 % se leía «5.92%». Se veía en la ficha vieja y en la nueva queda en primer plano. Ahora los rótulos de los extremos se alinean hacia adentro, con un test que se vio fallar contra el código viejo.
+
+**Verificación en el navegador:** contra la base local. El listado a 760 px (el encabezado entra con cinco secciones sin desbordar; el nombre de la liga pasa a dos renglones). La ficha a 1280 px (oscuro) y a 360 px (claro), sin scroll horizontal. En las tarjetas del listado, «Último torneo» pasó a su propio renglón, porque al cortar el «·» quedaba suelto al principio.
+
+**Tests:** Shared, `fichaHistorica` (7). API, el listado (4) y la ficha (5: 404, podios con empate y otra categoría, modalidades desde las flechas, flecha corrupta, lista blanca). Landing, el listado (4), la navegación con cinco secciones, el pie y la ficha (6). `ui`, el rótulo de los extremos. Se vieron fallar por la razón correcta, salvo el 404 de la ficha y el de lista blanca, que ya pasaban con la ficha vieja (no había ficha). Repo entero verde (2.699 tests), lint, typecheck y presupuestos.
+
+---
+
+## 2026-11-29 · `SH-15` y `FE-51` — Tarjeta del arquero por modalidad, con gráfico
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-51-tarjeta-modalidad` (sale de la de `FE-50`; el PR se abre cuando entre #145).
+
+La tarjeta del arquero cambia «X · 10» por «1er anillo · 2do anillo · X · M» (la `X` sólo si hubo 18 m o aire libre). En torneos multitarget suma la sección **Por modalidad**: el recorrido entero y cada modalidad con puntaje, `%`, anillos, `X` (un «—» con nombre accesible donde no existe) y `M`. Arriba de «Flechas por blanco» va **el gráfico del recorrido**: barras con el `%` de cada blanco y una línea con el `%` acumulado, en el orden en que se tiró, con sus datos en una tabla plegada. Al pie, la leyenda de los anillos.
+
+**Decisiones:**
+- **`resumenDeTarjeta` es nueva** (`shared/src/resumenDeTarjeta.ts`) y no una extensión de `participantStats`, como decía el plan: aquella recibe tokens sueltos y cuenta inner y dieces. Esta trabaja sobre las filas que ya trae la tarjeta y cuenta los anillos con `validateTargetScore`, la misma cuenta que los rollups.
+- **Gráfico con la skill de dataviz.** Barras para la magnitud por blanco y línea para la tendencia, en **un solo eje** (0-100 %). Los colores se validaron con su script: el neutro y el `--nock` fallaban el piso de croma y la banda de luminosidad, y la paleta de modalidades del proyecto también falla (es para chips con ícono y texto, apagada a propósito; cambiarla quedaba fuera de esta tarea). Quedaron aqua y violeta de la paleta de referencia, sin tonos de estaca (regla 8): pasan todo en los dos temas, salvo el contraste del aqua claro (2,8:1). Eso obliga a la tabla de datos, que va al lado. Tokens nuevos `--serie-1` y `--serie-2`.
+- **Ancho máximo de 576 px** para el gráfico. A 1280 px el `viewBox` de 320 se estiraba y los rótulos de 9 px se veían enormes.
+- **La tarjeta, la ficha y el alta se cargan bajo demanda.** `FE-51` dejó el inicial en 120,67 KB, arriba del tope. Partir la tarjeta y la ficha sólo bajó 0,8 KB, y lo que movió la aguja fue **el alta**: valida con `ArcherSelfRegisterSchema` y con él venía **Zod entero (23 KB)**, que ninguna otra página usa. El inicial quedó en **96,82 KB**, con margen para `FE-52` y `FE-53`. Se cierra la deuda que había dejado `FE-50`. `TECHNICAL.md` §5 decía que partir la landing no servía: se actualizó con el porqué de ahora.
+- La API de la tarjeta deja de mandar `innerCount` y `tenCount`, lo que `BE-33` había dejado para este PR.
+
+**Hallazgo en datos (fuera de esta tarea):** en la base local de desarrollo hay flechas `X6`, un token de campo que se eliminó. La tarjeta de ese arquero responde 500 (`INVALID_TOKEN` en `armarTarjetaDePuntajes`), y `migrarAnillos` salteó esos 15 puntajes. **Falta saber si producción tiene alguno.** Si tiene, esas tarjetas también dan 500, y es así desde antes de esta fase.
+
+**Verificación en el navegador:** contra la base local, en un torneo publicado con las cuatro modalidades, a 1280 px (oscuro) y a 360 px (claro). Sin scroll horizontal, el gráfico en orden de tiro (arranca en el 2: 2…8, 1) y «167 / 206» junto en la tarjeta del celular, que antes quedaba separado.
+
+**Tests:** Shared, `resumenDeTarjeta` (7). `ui`, `GraficoDelRecorrido` (4). Landing, la tarjeta: resumen con anillos, sin `X` en una de campo, la sección por modalidad sólo si es multitarget, el gráfico en orden de tiro antes de «Flechas por blanco» y la tabla de datos. Todos se vieron fallar por la razón correcta. Repo entero verde (2.678 tests), lint, typecheck y presupuestos.
+
+---
+
 ## 2026-11-29 · `BE-33`, `FE-49` y `FE-50` — Página del torneo con anillos
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-50-anillos-torneo`. Un solo PR para las tres.

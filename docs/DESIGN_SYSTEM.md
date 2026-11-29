@@ -37,6 +37,8 @@ Lo que se evita deliberadamente: fondo crema con serif de alto contraste, negro 
 | `--danger` | `#B3200E` | `#F06449` | Errores, acciones destructivas |
 | `--warn` | `#8A5A00` | `#E8A33D` | Pendiente de sincronizar, advertencias |
 | `--ok` | `#2F6B2F` | `#7CC47C` | Sincronizado, completo |
+| `--serie-1` | `#1BAF7A` | `#199E70` | Serie 1 de un gráfico (barras del recorrido, `FE-51`). Validada con el script de dataviz; en claro da 2.8:1, así que el gráfico lleva su tabla de datos |
+| `--serie-2` | `#6250D6` | `#9085E9` | Serie 2 de un gráfico (% acumulado). Ninguna de las dos es un tono de estaca (regla 8) |
 
 **Tokens agregados en `REF7-2`** (ningún valor de arriba cambió):
 

@@ -56,6 +56,8 @@ const SECCIONES = [
   { texto: 'Inicio', to: '/', end: true },
   { texto: 'Ranking', to: '/ranking', end: false },
   { texto: 'Torneos', to: '/torneos', end: false },
+  // `FE-52`: la sección pública de arqueros (Fase 11).
+  { texto: 'Arqueros', to: '/arqueros', end: false },
   { texto: 'Sumate', to: '/alta', end: false },
 ] as const;
 

@@ -295,6 +295,20 @@ export async function reassignParticipant(
  * suelto, **no la secuencia**, así que la serie se deriva de acá en vez de
  * agregar un campo nuevo y tener que recalcular lo ya publicado.
  */
+/**
+ * Los participantes **activos** de varios torneos (`BE-34`). Un ausente no disputó el torneo.
+ *
+ * Para la sección pública «Arqueros»: quien llama ya filtró los torneos a los visibles.
+ */
+export function listActiveParticipantsOf(
+  tournamentIds: readonly ObjectId[],
+): Promise<ParticipantDoc[]> {
+  if (tournamentIds.length === 0) return Promise.resolve([]);
+  return participants()
+    .find({ tournamentId: { $in: [...tournamentIds] }, status: 'activo' })
+    .toArray();
+}
+
 export function listParticipationsOfArcher(archerId: ObjectId): Promise<ParticipantDoc[]> {
   return participants().find({ archerId }).limit(200).toArray();
 }

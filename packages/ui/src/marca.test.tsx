@@ -98,6 +98,7 @@ describe('Footer', () => {
     for (const [nombre, href] of [
       ['Ranking', '/ranking'],
       ['Torneos', '/torneos'],
+      ['Arqueros', '/arqueros'],
       ['Sumate al padrón', '/alta'],
     ] as const) {
       const enlace = screen.getByRole('link', { name: nombre });
@@ -232,6 +233,19 @@ describe('GraficoDeEvolucion', () => {
     expect(
       render(<GraficoDeEvolucion puntos={[punto('1ª', 80)]} />).container.firstChild,
     ).toBeNull();
+  });
+
+  /** Centrado sobre el primer y el último punto, el SVG cortaba el rótulo: un 85.92% decía «5.92%». */
+  it('alinea hacia adentro los rótulos de los extremos', () => {
+    render(
+      <GraficoDeEvolucion puntos={[punto('1ª', 85.92), punto('2ª', 90), punto('3ª', 95.95)]} />,
+    );
+    const anclaDe = (texto: string) => screen.getByText(texto).getAttribute('text-anchor');
+    expect([anclaDe('85.92%'), anclaDe('90%'), anclaDe('95.95%')]).toEqual([
+      'start',
+      'middle',
+      'end',
+    ]);
   });
 
   /**

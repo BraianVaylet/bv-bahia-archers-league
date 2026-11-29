@@ -14,14 +14,11 @@ import {
   type ArcherStanding,
   type BowCategory,
   bestNAvgPct,
-  resultadosVisibles,
   sortStandingsByGender,
 } from '@bal/shared';
 import type { ObjectId } from 'mongodb';
 import { env } from '../env.js';
-import { notFound } from '../lib/errors.js';
 import * as standingRepo from '../repositories/standingRepo.js';
-import * as tournamentRepo from '../repositories/tournamentRepo.js';
 
 /**
  * Ranking de liga por categoría, en tres vistas: **General, Femenino y Masculino**
@@ -69,68 +66,4 @@ export async function rankingDeTemporada(seasonId: ObjectId) {
   };
 }
 
-/**
- * Ficha histórica de un arquero.
- *
- * Sin torneos publicados no hay ficha: no se filtra el padrón hacia afuera.
- *
- * @throws {AppError} `NOT_FOUND` si el arquero no tiene ningún torneo publicado.
- */
-export async function fichaDeArquero(archerId: ObjectId) {
-  const acumulados = await standingRepo.listByArcher(archerId);
-  const primero = acumulados[0];
-  if (!primero) throw notFound();
-
-  /**
-   * La serie del gráfico de evolución.
-   *
-   * Sale de las participaciones —que tienen el `normalizedPct` de cada torneo— cruzadas con
-   * los torneos **publicados**. Un torneo sin publicar no aparece: es un endpoint público y
-   * los resultados no son oficiales hasta que el admin los publica.
-   */
-  const participaciones = await tournamentRepo.listParticipationsOfArcher(archerId);
-  const torneos = await tournamentRepo.findManyByIds(participaciones.map((p) => p.tournamentId));
-  const publicados = new Map(
-    // Los que se ven: publicados y no archivados (`BE-26`), la misma regla que el detalle.
-    torneos.filter((t) => resultadosVisibles(t)).map((t) => [t._id.toHexString(), t]),
-  );
-
-  const history = participaciones
-    .flatMap((p) => {
-      const torneo = publicados.get(p.tournamentId.toHexString());
-      if (!torneo) return [];
-
-      return [
-        {
-          tournamentId: torneo._id.toHexString(),
-          name: torneo.name,
-          date: torneo.date,
-          seasonId: torneo.seasonId.toHexString(),
-          normalizedPct: p.normalizedPct,
-          total: p.total,
-        },
-      ];
-    })
-    .sort((a, b) => a.date.getTime() - b.date.getTime());
-
-  return {
-    archer: {
-      id: archerId.toHexString(),
-      firstName: primero.firstName,
-      lastName: primero.lastName,
-      history,
-      seasons: acumulados.map((s) => ({
-        seasonId: s.seasonId.toHexString(),
-        category: s.category,
-        tournamentsPlayed: s.tournamentsPlayed,
-        bestNormalizedPct: s.bestNormalizedPct,
-        bestRawScore: s.bestRawScore,
-        bestNAvgPct: bestNAvgPct(standingRepo.toDomain(s)),
-        totalX: s.totalX,
-        totalFirstRing: s.totalFirstRing ?? 0,
-        totalSecondRing: s.totalSecondRing ?? 0,
-        totalM: s.totalM,
-      })),
-    },
-  };
-}
+// La ficha del arquero vive en `arquerosPublicosService` desde la Fase 11 (`BE-35`).

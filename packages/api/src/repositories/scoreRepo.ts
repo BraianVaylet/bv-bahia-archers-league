@@ -32,6 +32,19 @@ export function listScoresOfParticipant(participantId: ObjectId): Promise<ScoreD
   return scores().find({ participantId }).sort({ targetIndex: 1 }).toArray();
 }
 
+/** Los puntajes de varios participantes en una sola consulta (`BE-35`): sólo dónde cayó y qué flechas. */
+export function listScoresOfParticipants(
+  participantIds: readonly ObjectId[],
+): Promise<Pick<ScoreDoc, 'participantId' | 'targetIndex' | 'arrows'>[]> {
+  if (participantIds.length === 0) return Promise.resolve([]);
+  return scores()
+    .find(
+      { participantId: { $in: [...participantIds] } },
+      { projection: { _id: 0, participantId: 1, targetIndex: 1, arrows: 1 } },
+    )
+    .toArray();
+}
+
 export async function upsertScore(doc: ScoreDoc, session: ClientSession): Promise<void> {
   await scores().replaceOne(
     { participantId: doc.participantId, targetIndex: doc.targetIndex },

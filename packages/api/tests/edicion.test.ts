@@ -1,3 +1,4 @@
+import { normalizedPct } from '@bal/shared';
 import type { Db } from 'mongodb';
 import { ObjectId } from 'mongodb';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -413,12 +414,24 @@ describe('historial del arquero para el gráfico de evolución', () => {
     expect(res.status).toBe(200);
 
     const body = (await res.json()) as {
-      archer: { history?: { tournamentId: string; name: string; normalizedPct: number }[] };
+      archer: {
+        ficha: { evolucion: { tournamentId: string; tournamentName: string; pct: number }[] };
+      };
     };
+    const history = body.archer.ficha.evolucion;
 
-    expect(body.archer.history).toHaveLength(2);
-    expect(body.archer.history?.map((h) => h.name)).toEqual(['1ª fecha', '2ª fecha']);
-    expect(body.archer.history?.map((h) => h.normalizedPct)).toEqual([60, 80]);
+    expect(history).toHaveLength(2);
+    expect(history.map((h) => h.tournamentName)).toEqual(['1ª fecha', '2ª fecha']);
+    // El % sale de total / máximo del torneo, la misma cuenta que el rollup (`BE-35`).
+    const maximos = await Promise.all(
+      torneos.map(
+        async (id) =>
+          (await tournaments().findOne({ _id: new ObjectId(id) }))?.maxPossibleScore ?? 0,
+      ),
+    );
+    expect(history.map((h) => h.pct)).toEqual(
+      maximos.map((max, i) => normalizedPct(100 + i * 50, max)),
+    );
   });
 
   /**
@@ -458,9 +471,11 @@ describe('historial del arquero para el gráfico de evolución', () => {
     await conAcumulados(seasonId, archerIds[0] as string);
 
     const res = await c.get(`/api/public/archers/${archerIds[0]}`);
-    const body = (await res.json()) as { archer: { history?: { name: string }[] } };
+    const body = (await res.json()) as {
+      archer: { ficha: { evolucion: { tournamentName: string }[] } };
+    };
 
-    expect(body.archer.history?.map((h) => h.name)).toEqual(['publicado']);
+    expect(body.archer.ficha.evolucion.map((h) => h.tournamentName)).toEqual(['publicado']);
   });
 });
 

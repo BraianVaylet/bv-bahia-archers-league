@@ -114,15 +114,27 @@ Al entrar a un torneo:
 
 Ruta `/torneos/:id/participantes/:participantId`. Se llega tocando el nombre de un arquero en los resultados de un torneo **publicado**.
 
-Muestra, de ese arquero en ese torneo: quién es (categoría, estaca), el puntaje total sobre el máximo del recorrido, el porcentaje, los conteos de `X`, `10` y `M`, y **cada flecha de cada blanco**, en el orden del recorrido y de mayor a menor (notación de planilla).
+Muestra, de ese arquero en ese torneo: quién es (categoría, estaca), el puntaje total sobre el máximo del recorrido, el porcentaje, los conteos de 1er anillo, 2do anillo, `X` (sólo si hubo blancos de 18 m o aire libre) y `M`, y **cada flecha de cada blanco**, en el orden del recorrido y de mayor a menor (notación de planilla).
+
+Desde `FE-51` (2026-11-29), además: **por modalidad** —sólo si el torneo es multitarget— el recorrido entero y cada modalidad con puntaje, `%`, anillos, `X` y `M`; y el **gráfico del recorrido** arriba de «Flechas por blanco»: barras con el `%` de cada blanco y una línea con el `%` acumulado, en el orden en que los tiró, con sus datos en una tabla plegada. Al pie, la leyenda de los anillos.
 
 - Cada flecha lleva su token. Si el token no dice lo que vale —`X` vale 10, `M` vale 0— el valor va debajo; si ya lo dice (`9`), no se repite.
 - Un blanco donde al arquero no se le cargó nada dice «Sin puntaje»: **no es un cero**. Un blanco tirado todo a `M` sí vale cero, y muestra sus flechas.
 - Los valores y los totales los deriva el servidor desde los tokens y la modalidad **de cada blanco** (`armarTarjetaDePuntajes`, en `@bal/shared`). La landing no calcula nada.
 - Un torneo sin publicar, un participante de otro torneo o uno ausente responden **404 sin distinguirse**: no hay forma de sondear qué existe. Es la misma regla de §5.3, que ningún puntaje sale antes de publicar.
 
-### 5.4 Sección Arquero (ficha)
-Estadísticas históricas del arquero: torneos disputados, mejor y peor puntaje (bruto y %), acumulados de `X`, `10` y `M`, evolución torneo a torneo, y su posición en los rankings de cada temporada.
+### 5.4 Sección Arqueros y ficha del arquero — `2026-11-29`
+
+**«Arqueros»** es una sección del encabezado y del pie (`FE-52`). Lista a **todos los que tienen al menos un torneo publicado y no archivado**: quien nunca compitió no aparece, y el padrón del club no sale para afuera. Cada uno con su categoría (la de su último torneo), cuántos torneos jugó y la fecha del último. Hay buscador sin tildes ni mayúsculas, y filtro por categoría.
+
+**La ficha** (`/arqueros/:id`, `FE-53`) es **toda la carrera, no una temporada**. Es la misma página a la que lleva el ranking:
+- Arriba: temporadas y torneos disputados, **podios** (1º, 2º o 3º en su categoría; un puesto compartido cuenta), el mejor `%` y el mejor puntaje bruto, cada uno con el torneo donde salió.
+- **Evolución**: el `%` de cada torneo y, con un selector si tiró más de una, el `%` de cada modalidad.
+- **Por modalidad**: blancos tirados, `%` de toda la carrera, mejor `%` en un torneo, 1er anillo, 2do anillo, `X` (sólo 18 m y aire libre) y `M`.
+- **Torneos**, del más nuevo al más viejo, con el puesto y un enlace a su tarjeta.
+- **Por temporada**: lo que ordena el ranking (mejor de N, mejor `%`, anillos), como antes de la Fase 11.
+
+Un arquero sin torneos publicados no tiene ficha (404).
 
 ### 5.5 Alta de arquero (autoregistro) — `2026-10-24`
 

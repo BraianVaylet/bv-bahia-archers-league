@@ -48,6 +48,7 @@ export interface FooterProps {
 const PAGINAS = [
   { texto: 'Ranking', href: '/ranking' },
   { texto: 'Torneos', href: '/torneos' },
+  { texto: 'Arqueros', href: '/arqueros' },
   { texto: 'Sumate al padrón', href: '/alta' },
 ] as const;
 

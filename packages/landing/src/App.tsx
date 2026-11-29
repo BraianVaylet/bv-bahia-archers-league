@@ -8,16 +8,44 @@
  */
 
 import { Footer, IndicadorDeAmbiente } from '@bal/ui';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { NavegacionAccesible } from './components/NavegacionAccesible.js';
-import { A_LA_APP, Encabezado, EnlaceInterno } from './components/ui.js';
+import { A_LA_APP, Cargando, Encabezado, EnlaceInterno, Screen } from './components/ui.js';
 import { ProveedorDeTemporadas, useTemporadaActiva } from './lib/temporada.js';
-import { ArcherPage } from './pages/Archer.js';
-import { ArcherRegisterPage } from './pages/ArcherRegister.js';
 import { HomePage } from './pages/Home.js';
 import { RankingPage } from './pages/Ranking.js';
-import { ScorecardPage } from './pages/Scorecard.js';
 import { TournamentPage, TournamentsPage } from './pages/Tournaments.js';
+
+/*
+  **Bajo demanda, las páginas de un arquero** (`FE-51`, Fase 11). Antes no convenía: pesaban ≈4 KB
+  entre tres y partirlas no bajaba el inicial (`TECHNICAL.md` §5). Con el resumen por modalidad y
+  el gráfico del recorrido, la tarjeta sola dejó el inicial en 120,67 KB, arriba del tope de 120.
+  Son las páginas a las que se llega desde otra: nadie entra a la landing por una tarjeta.
+*/
+const ScorecardPage = lazy(() =>
+  import('./pages/Scorecard.js').then((m) => ({ default: m.ScorecardPage })),
+);
+const ArcherPage = lazy(() => import('./pages/Archer.js').then((m) => ({ default: m.ArcherPage })));
+const ArchersPage = lazy(() =>
+  import('./pages/Archers.js').then((m) => ({ default: m.ArchersPage })),
+);
+/*
+  El alta valida con el mismo schema que el servidor (`ArcherSelfRegisterSchema`), y con él viene
+  Zod entero. Es la única página de la landing que lo usa: no tiene por qué bajar en la portada.
+*/
+const ArcherRegisterPage = lazy(() =>
+  import('./pages/ArcherRegister.js').then((m) => ({ default: m.ArcherRegisterPage })),
+);
+
+/** Mientras baja el código de la página: lo mismo que se ve mientras bajan sus datos. */
+function CargandoPagina() {
+  return (
+    <Screen>
+      <Cargando />
+    </Screen>
+  );
+}
 
 /** El pie, con la temporada activa que comparte `ProveedorDeTemporadas`. */
 function PieDelSitio() {
@@ -44,8 +72,8 @@ export function App() {
       */}
         <div className="min-h-dvh flex flex-col">
           {/*
-            El primer enlace salta al contenido (`REF7-12`): con el encabezado nuevo hay siete
-            paradas de Tab antes (marca, cuatro secciones, tema, «Ingresar»). Visible sólo con foco.
+            El primer enlace salta al contenido (`REF7-12`): con el encabezado nuevo hay ocho
+            paradas de Tab antes (marca, cinco secciones, tema, «Ingresar»). Visible sólo con foco.
           */}
           <a
             href="#contenido"
@@ -59,16 +87,22 @@ export function App() {
           <Encabezado />
 
           <main id="contenido" tabIndex={-1} className="flex-1">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/alta" element={<ArcherRegisterPage />} />
-              <Route path="/ranking" element={<RankingPage />} />
-              <Route path="/torneos" element={<TournamentsPage />} />
-              <Route path="/torneos/:id" element={<TournamentPage />} />
-              <Route path="/torneos/:id/participantes/:participantId" element={<ScorecardPage />} />
-              <Route path="/arqueros/:id" element={<ArcherPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <Suspense fallback={<CargandoPagina />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/alta" element={<ArcherRegisterPage />} />
+                <Route path="/ranking" element={<RankingPage />} />
+                <Route path="/torneos" element={<TournamentsPage />} />
+                <Route path="/torneos/:id" element={<TournamentPage />} />
+                <Route
+                  path="/torneos/:id/participantes/:participantId"
+                  element={<ScorecardPage />}
+                />
+                <Route path="/arqueros" element={<ArchersPage />} />
+                <Route path="/arqueros/:id" element={<ArcherPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </Suspense>
           </main>
 
           {/* Uno solo para todo el sitio, al final del documento. */}

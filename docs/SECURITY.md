@@ -419,6 +419,15 @@ Debe estar **completamente verde** antes de cada release. Cada ítem es un test 
 - **Campo trampa (*honeypot*).** El formulario lleva un `sitioWeb` oculto —fuera de pantalla, `aria-hidden`, `tabIndex={-1}`, `autoComplete="off"`—. Una persona no lo ve ni lo completa; un bot que llena todo lo que encuentra, sí. Si llega con contenido, el servidor responde **igual que si hubiera funcionado** (mismo `200`, `_id` inventado) y no guarda nada: un error le avisaría al bot que lo detectaron. No es una defensa contra alguien que lea el formulario, pero filtra el grueso del ruido automático.
 - **Sin caché.** `publicCache` (que agrega `Cache-Control`/`ETag` a `/api/public/*`) está escrito para GETs idempotentes; se lo acotó a no tocar un método que no sea `GET`, así una respuesta de creación nunca queda con cabeceras de caché que invitarían a un intermediario a servirla de nuevo.
 
+## 15.1 Sección pública «Arqueros» — `2026-11-29`
+
+`GET /api/public/archers` y `GET /api/public/archers/:id` (`BE-34`, `BE-35`). Exponen información de personas, así que tienen las mismas reglas que el resto de `/api/public/*`, más estas:
+
+- **Sólo quien tenga un torneo publicado y no archivado.** Un aprobado que nunca compitió no aparece, ni en el listado ni con ficha (404): el padrón no sale para afuera.
+- **Todo sale del snapshot de `participants`, nunca del padrón**: nombre, apellido, categoría. Nunca DNI, sexo, estado de alta, pago, firma, `patrolId` ni ids de usuario o PIN. Las respuestas se arman campo por campo (lista blanca), y hay un test que busca esas claves en la respuesta cruda.
+- Los ids que se exponen son el del arquero (ya estaba en la ficha y en el ranking) y el de cada participación, que abre la tarjeta de un torneo **publicado**: es el mismo que ya traía el detalle del torneo.
+- El `:id` pasa por `toObjectId` antes de llegar a una consulta. Ninguna otra entrada del request llega a Mongo.
+
 ## 16. Link de pre-inscripción — un dato del admin que el sitio público usa como `href`
 
 `registrationUrl` del torneo (`BE-27`, `2026-11-10`): el link a un formulario o planilla externa donde los arqueros se pre-anotan. Lo carga el admin en WAFA y la landing lo dibuja como botón. Es **el primer dato que entra por un formulario y sale como enlace en el sitio público**; el resto de lo que carga el admin se renderiza como texto, que React escapa solo. Un `href`, no: React **no** bloquea un `javascript:` en un atributo.
