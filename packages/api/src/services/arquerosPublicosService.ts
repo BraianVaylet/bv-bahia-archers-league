@@ -28,6 +28,7 @@ import type { ParticipantDoc, ScoreDoc, TournamentDoc } from '../db/types.js';
 import { notFound } from '../lib/errors.js';
 import * as scoreRepo from '../repositories/scoreRepo.js';
 import * as standingRepo from '../repositories/standingRepo.js';
+import type { ParticipanteSinFirma } from '../repositories/tournamentRepo.js';
 import * as tournamentRepo from '../repositories/tournamentRepo.js';
 
 export interface ArqueroDelListado {
@@ -47,7 +48,10 @@ export async function listadoPublico(): Promise<{ archers: ArqueroDelListado[] }
   const fechaDe = new Map(torneos.map((t) => [t._id.toHexString(), t.date]));
   const participaciones = await tournamentRepo.listActiveParticipantsOf(torneos.map((t) => t._id));
 
-  const porArquero = new Map<string, { ultima: ParticipantDoc; fecha: Date; torneos: number }>();
+  const porArquero = new Map<
+    string,
+    { ultima: ParticipanteSinFirma; fecha: Date; torneos: number }
+  >();
   for (const p of participaciones) {
     const fecha = fechaDe.get(p.tournamentId.toHexString());
     if (!fecha) continue;
@@ -80,7 +84,7 @@ export async function listadoPublico(): Promise<{ archers: ArqueroDelListado[] }
 
 // ── Ficha histórica (`BE-35`) ────────────────────────────────────────────────
 
-const aRankable = (p: ParticipantDoc): Rankable => ({
+const aRankable = (p: ParticipanteSinFirma): Rankable => ({
   participantId: p._id.toHexString(),
   archerId: p.archerId.toHexString(),
   firstName: p.firstName,
@@ -96,7 +100,10 @@ const aRankable = (p: ParticipantDoc): Rankable => ({
 });
 
 /** Su puesto en su categoría de ese torneo: el mismo `rankByCategory` del podio. */
-function puestoEnSuCategoria(propia: ParticipantDoc, delTorneo: readonly ParticipantDoc[]): number {
+function puestoEnSuCategoria(
+  propia: ParticipanteSinFirma,
+  delTorneo: readonly ParticipanteSinFirma[],
+): number {
   const podio = rankByCategory(delTorneo.map(aRankable))[propia.category] ?? [];
   return podio.find((e) => e.entry.participantId === propia._id.toHexString())?.position ?? 0;
 }

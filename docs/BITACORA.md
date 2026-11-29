@@ -14,6 +14,18 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-29 · Fix — «Arqueros» sin las firmas: de ~1,5 s a lo que tarde Mongo
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `api/arqueros-sin-firmas`. Sin ID: salió de mirar los logs de Railway después de deployar el #146.
+
+En producción, `GET /api/public/archers` tardaba ~1,4 s y la ficha ~1,5–1,7 s, contra ~200 ms del resto de `/api/public/*`. Las dos consultas nuevas (`listActiveParticipantsOf`, `listParticipationsOfArcher`) traían el documento entero de cada participante, **firma incluida**: un PNG en base64. En la base local eso es **848 de 882 KB (96 %)**, y ni el listado ni la ficha la muestran. Ahora las dos consultas la excluyen con una proyección, y el tipo (`ParticipanteSinFirma`) lo dice: el compilador no deja leerla por error.
+
+**Pendiente:** medir de nuevo en producción después del deploy. Si todavía pasa de 300 ms, el paso que sigue es materializar el puesto al publicar (lo dice `BE-35` en el plan).
+
+**Tests:** uno de repositorio, que inserta un participante con firma de 20 KB y verifica que ninguna de las dos consultas la devuelve. Se vio fallar (`expected [...] to not include 'signature'`). API entera verde.
+
+---
+
 ## 2026-11-29 · `FE-54` — Los mismos rótulos en WAFL y WAFA
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `app/fe-54-anillos`.

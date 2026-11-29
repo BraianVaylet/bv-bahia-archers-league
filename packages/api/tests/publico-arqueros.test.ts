@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { archers, getDb, participants, scores, tournaments } from '../src/db/client.js';
 import type { ParticipantDoc, TournamentDoc } from '../src/db/types.js';
 import { resetEnvCache } from '../src/env.js';
+import * as tournamentRepo from '../src/repositories/tournamentRepo.js';
 import { clearDb, cliente, startDb, stopDb, testEnvRaw } from './helpers.js';
 
 /**
@@ -293,5 +294,28 @@ describe('GET /api/public/archers/:id', () => {
     await participa(await torneo(), ana);
     const crudo = await (await fichaDe(ana)).text();
     expect(crudo).not.toMatch(/dni|"sex"|femenino|paid|registrationStatus|patrolId|signature/i);
+  });
+});
+
+/**
+ * Rendimiento (2026-11-29, después del deploy): el listado y la ficha tardaban ~1,5 s en
+ * producción. Cada participante trae su firma (un PNG en base64) y era el 96 % de los bytes
+ * que viajaban desde Mongo, sin que ninguna de las dos pantallas la use.
+ */
+describe('las consultas de «Arqueros» no traen la firma', () => {
+  const firma = { pngDataUrl: `data:image/png;base64,${'A'.repeat(20_000)}`, signedAt: new Date() };
+
+  it('ni la de los participantes de varios torneos ni la de las participaciones de un arquero', async () => {
+    const t = await torneo();
+    const ana = new ObjectId();
+    await participa(t, ana, { signature: firma as never });
+
+    const [deTorneos] = await tournamentRepo.listActiveParticipantsOf([t]);
+    const [delArquero] = await tournamentRepo.listParticipationsOfArcher(ana);
+
+    expect(Object.keys(deTorneos ?? {})).not.toContain('signature');
+    expect(Object.keys(delArquero ?? {})).not.toContain('signature');
+    // Lo que sí usan, sigue.
+    expect(deTorneos).toMatchObject({ lastName: 'Gómez', total: 30, firstRingCount: 2 });
   });
 });
