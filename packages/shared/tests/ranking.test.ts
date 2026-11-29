@@ -72,7 +72,9 @@ describe('compareForRanking', () => {
 
   it('devuelve 0 cuando empatan en los cuatro criterios, aunque difieran en X', () => {
     const base = { total: 200, firstRingCount: 3, secondRingCount: 9, mCount: 1 };
-    expect(compareForRanking(arquero({ ...base, xCount: 3 }), arquero({ ...base, xCount: 0 }))).toBe(0);
+    expect(
+      compareForRanking(arquero({ ...base, xCount: 3 }), arquero({ ...base, xCount: 0 })),
+    ).toBe(0);
   });
 
   it('devuelve 0 cuando empatan en los cuatro criterios', () => {
@@ -122,8 +124,20 @@ describe('rankParticipants', () => {
 
   it('el empate se rompe si difieren en cualquiera de los cuatro criterios', () => {
     const r = rankParticipants([
-      arquero({ participantId: 'menosM', total: 200, firstRingCount: 3, secondRingCount: 9, mCount: 0 }),
-      arquero({ participantId: 'masM', total: 200, firstRingCount: 3, secondRingCount: 9, mCount: 2 }),
+      arquero({
+        participantId: 'menosM',
+        total: 200,
+        firstRingCount: 3,
+        secondRingCount: 9,
+        mCount: 0,
+      }),
+      arquero({
+        participantId: 'masM',
+        total: 200,
+        firstRingCount: 3,
+        secondRingCount: 9,
+        mCount: 2,
+      }),
     ]);
 
     expect(ids(r)).toEqual(['menosM', 'masM']);

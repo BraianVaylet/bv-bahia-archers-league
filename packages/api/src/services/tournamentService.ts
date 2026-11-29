@@ -275,6 +275,8 @@ export function participanteNuevo(
     xCount: 0,
     tenCount: 0,
     mCount: 0,
+    firstRingCount: 0,
+    secondRingCount: 0,
     targetsCompleted: 0,
     normalizedPct: 0,
     byModality: { ...MODALIDADES_EN_CERO },

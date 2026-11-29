@@ -216,6 +216,9 @@ export interface ParticipantDoc {
   xCount: number;
   tenCount: number;
   mCount: number;
+  /** 1er y 2do anillo (`valoresDeAnillo`). Desempatan el podio desde la Fase 11. */
+  firstRingCount: number;
+  secondRingCount: number;
   targetsCompleted: number;
   normalizedPct: number;
   byModality: Record<Modality, number>;
@@ -249,6 +252,8 @@ export interface ScoreDoc {
   xCount: number;
   tenCount: number;
   mCount: number;
+  firstRingCount: number;
+  secondRingCount: number;
 
   /** Reloj del cliente, corregido por desfase. Criterio de last-write-wins. */
   clientUpdatedAt: Date;
@@ -311,8 +316,10 @@ export interface StandingDoc {
    */
   topNPcts: number[];
 
+  /** Las `X` de verdad desde la Fase 11 (antes guardaba el inner). No desempata. */
   totalX: number;
-  totalTens: number;
+  totalFirstRing: number;
+  totalSecondRing: number;
   totalM: number;
   updatedAt: Date;
 }

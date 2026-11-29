@@ -1,5 +1,6 @@
 /**
- * Comandos de base de datos: `db:indexes`, `db:seed`, `db:reset`, `db:reconcile`, `db:migrate`.
+ * Comandos de base de datos: `db:indexes`, `db:seed`, `db:reset`, `db:reconcile`, `db:migrate`,
+ * `db:podios-anillos` (sólo lectura).
  *
  * Uso: `pnpm --filter @bal/api db:<comando>`. Ver `docs/CONFIG.md` §4.
  */
@@ -7,12 +8,13 @@
 import * as publishService from '../services/publishService.js';
 import { connect, disconnect } from './client.js';
 import { ensureIndexes } from './indexes.js';
-import { migrarCategoriaRazoARaso } from './migraciones.js';
+import { migrarAnillos, migrarCategoriaRazoARaso } from './migraciones.js';
+import { podiosQueCambian } from './podiosAnillos.js';
 import { reconcile } from './reconcile.js';
 import { reset } from './reset.js';
 import { seed } from './seed.js';
 
-const COMANDOS = ['indexes', 'seed', 'reset', 'reconcile', 'migrate'] as const;
+const COMANDOS = ['indexes', 'seed', 'reset', 'reconcile', 'migrate', 'podios-anillos'] as const;
 type Comando = (typeof COMANDOS)[number];
 
 function esComando(valor: string | undefined): valor is Comando {
@@ -54,6 +56,31 @@ async function main(): Promise<void> {
         console.info(
           `Categoría razo → raso. Arqueros: ${r.archers}. Participantes: ${r.participants}. Standings: ${r.standings}. Torneos: ${r.tournaments}.`,
         );
+        const a = await migrarAnillos(db);
+        console.info(
+          `Anillos. Puntajes: ${a.scores}. Participantes: ${a.participants}. Acumulados de la liga sin anillos: ${a.standingsSinAnillos}.`,
+        );
+        if (a.standingsSinAnillos > 0) {
+          const liga = await publishService.reconcileStandings();
+          console.info(`Temporadas recalculadas: ${liga.seasons}.`);
+        }
+        break;
+      }
+      case 'podios-anillos': {
+        // Sólo lectura: se corre contra producción antes de deployar la Fase 11.
+        const cambios = await podiosQueCambian(db);
+        if (cambios.length === 0) {
+          console.info('Ningún podio publicado cambia con el desempate por anillos.');
+          break;
+        }
+        console.info(
+          `Podios que cambian con el desempate por anillos: ${cambios.length} arqueros.`,
+        );
+        for (const c of cambios) {
+          console.info(
+            `  ${c.fecha.toISOString().slice(0, 10)} · ${c.torneo} · ${c.categoria} · ${c.arquero}: ${c.antes}º → ${c.despues}º`,
+          );
+        }
         break;
       }
       case 'reset': {

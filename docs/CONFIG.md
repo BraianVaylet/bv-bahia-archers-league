@@ -177,7 +177,12 @@ Recalcula todos los rollups de `participants` desde `scores`. Red de seguridad a
 ```bash
 pnpm --filter @bal/api db:migrate
 ```
-Corre las migraciones de datos (hoy: la categoría `razo` → `raso`) e informa cuántos documentos tocó. **No hace falta correrla antes del deploy**: el servidor la corre sola al arrancar y es idempotente. Sirve para verificarla a mano.
+Corre las migraciones de datos (hoy: la categoría `razo` → `raso` y el backfill del 1er y 2do anillo, que recalcula la liga si hace falta) e informa cuántos documentos tocó. **No hace falta correrla antes del deploy**: el servidor la corre sola al arrancar y es idempotente. Sirve para verificarla a mano.
+
+```bash
+pnpm --filter @bal/api db:podios-anillos
+```
+**Sólo lectura.** Lista los arqueros de torneos publicados que cambian de puesto con el desempate por anillos (Fase 11, `SH-14`): torneo, categoría, puesto viejo y nuevo. Se corre contra producción **antes** de deployar esa fase, para avisarle al club.
 
 ---
 

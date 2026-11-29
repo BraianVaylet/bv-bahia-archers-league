@@ -89,6 +89,8 @@ export async function applyRollupDelta(
     xCount: number;
     tenCount: number;
     mCount: number;
+    firstRingCount: number;
+    secondRingCount: number;
     targetsCompleted: number;
     byModality: Record<string, number>;
   },
@@ -101,6 +103,8 @@ export async function applyRollupDelta(
     xCount: delta.xCount,
     tenCount: delta.tenCount,
     mCount: delta.mCount,
+    firstRingCount: delta.firstRingCount,
+    secondRingCount: delta.secondRingCount,
     targetsCompleted: delta.targetsCompleted,
   };
 

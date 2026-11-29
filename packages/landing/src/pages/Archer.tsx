@@ -22,8 +22,11 @@ interface TemporadaDelArquero {
   readonly bestRawScore: number;
   /** Promedio de los `bestN` mejores porcentajes: es lo que ordena el ranking. */
   readonly bestNAvgPct: number;
+  /** Las `X` de la temporada (sólo 18 m y aire libre). */
   readonly totalX: number;
-  readonly totalTens: number;
+  /** 1er y 2do anillo acumulados (`SH-14`). Ver `docs/DOMAIN_WA.md` §1. */
+  readonly totalFirstRing: number;
+  readonly totalSecondRing: number;
   readonly totalM: number;
 }
 
@@ -97,8 +100,9 @@ export function ArcherPage() {
               valor={`${s.bestNormalizedPct}%`}
               detalle={`${s.bestRawScore} puntos`}
             />
-            <Dato etiqueta="Inner" valor={s.totalX} />
-            <Dato etiqueta="Dieces" valor={s.totalTens} />
+            <Dato etiqueta="1er anillo" valor={s.totalFirstRing} />
+            <Dato etiqueta="2do anillo" valor={s.totalSecondRing} />
+            <Dato etiqueta="X" valor={s.totalX} />
             {/* «M» y no «Emes»: es como se anota en la planilla y como se dice
                 en la línea de tiro. */}
             <Dato etiqueta="M" valor={s.totalM} />

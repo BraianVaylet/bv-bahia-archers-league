@@ -15,7 +15,10 @@ import { type ClientSession, ObjectId } from 'mongodb';
 import type { ParticipantDoc, ScoreDoc, TargetDoc, TournamentDoc } from '../db/types.js';
 import * as scoreRepo from '../repositories/scoreRepo.js';
 
-type Computo = Pick<ScoreDoc, 'total' | 'innerCount' | 'xCount' | 'tenCount' | 'mCount'>;
+type Computo = Pick<
+  ScoreDoc,
+  'total' | 'innerCount' | 'xCount' | 'tenCount' | 'mCount' | 'firstRingCount' | 'secondRingCount'
+>;
 
 const MODALIDADES_EN_CERO: Record<Modality, number> = {
   sala: 0,
@@ -39,6 +42,8 @@ function deltaDeRollup(computo: Computo, previo: ScoreDoc | null, modality: Moda
     xCount: diferencia('xCount'),
     tenCount: diferencia('tenCount'),
     mCount: diferencia('mCount'),
+    firstRingCount: diferencia('firstRingCount'),
+    secondRingCount: diferencia('secondRingCount'),
     targetsCompleted: previo ? 0 : 1,
     byModality: { ...MODALIDADES_EN_CERO, [modality]: diferencia('total') },
   };
@@ -77,6 +82,8 @@ export async function escribirPuntaje(
     xCount: e.computo.xCount,
     tenCount: e.computo.tenCount,
     mCount: e.computo.mCount,
+    firstRingCount: e.computo.firstRingCount,
+    secondRingCount: e.computo.secondRingCount,
     clientUpdatedAt: e.clientUpdatedAt,
     lastOpId: e.lastOpId,
     createdAt: e.existente?.createdAt ?? ahora,

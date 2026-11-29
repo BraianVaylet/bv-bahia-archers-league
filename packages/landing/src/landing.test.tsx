@@ -1262,7 +1262,8 @@ describe('ArcherPage', () => {
                 bestRawScore: 279,
                 bestNAvgPct: 81.2,
                 totalX: 15,
-                totalTens: 22,
+                totalFirstRing: 40,
+                totalSecondRing: 22,
                 totalM: 3,
               },
             ],
@@ -1286,6 +1287,9 @@ describe('ArcherPage', () => {
     expect(temporada).toHaveTextContent('81.2%');
     expect(temporada).toHaveTextContent('84.5%');
     expect(temporada).toHaveTextContent('279 puntos');
+    // Los anillos de la temporada (`SH-14`): la ficha ya no recibe los dieces.
+    expect(within(temporada).getByText('1er anillo').nextElementSibling).toHaveTextContent('40');
+    expect(within(temporada).getByText('2do anillo').nextElementSibling).toHaveTextContent('22');
   });
 
   // El padrón del club no se filtra hacia afuera.

@@ -52,7 +52,10 @@ export const toDomain = (doc: StandingDoc): ArcherStanding => ({
   // como vacío en vez de romper; `db:reconcile` los recalcula.
   topNPcts: doc.topNPcts ?? [],
   totalX: doc.totalX,
-  totalTens: doc.totalTens,
+  // Los acumulados de antes de la Fase 11 no tienen los anillos: al arrancar,
+  // `migrarAnillos` los detecta y el servidor recalcula la liga (`index.ts`).
+  totalFirstRing: doc.totalFirstRing ?? 0,
+  totalSecondRing: doc.totalSecondRing ?? 0,
   totalM: doc.totalM,
 });
 
@@ -80,7 +83,8 @@ export async function replaceSeason(
       bestTournamentId: s.bestTournamentId ? new ObjectId(s.bestTournamentId) : null,
       topNPcts: [...s.topNPcts],
       totalX: s.totalX,
-      totalTens: s.totalTens,
+      totalFirstRing: s.totalFirstRing,
+      totalSecondRing: s.totalSecondRing,
       totalM: s.totalM,
       updatedAt: new Date(),
     })) as StandingDoc[],

@@ -2,7 +2,8 @@ import { randomUUID as uuid } from 'node:crypto';
 import type { Db } from 'mongodb';
 import { ObjectId } from 'mongodb';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { auditLog, participants, scores, tournaments } from '../src/db/client.js';
+import { auditLog, getDb, participants, scores, tournaments } from '../src/db/client.js';
+import { reconcile } from '../src/db/reconcile.js';
 import { seed } from '../src/db/seed.js';
 import { resetEnvCache } from '../src/env.js';
 import { resetRateLimits } from '../src/middleware/rateLimit.js';
@@ -86,6 +87,8 @@ const rollups = async (pid: string) => {
     xCount: p?.xCount,
     tenCount: p?.tenCount,
     mCount: p?.mCount,
+    firstRingCount: p?.firstRingCount,
+    secondRingCount: p?.secondRingCount,
     targetsCompleted: p?.targetsCompleted,
     normalizedPct: p?.normalizedPct,
     byModality: p?.byModality,
@@ -122,6 +125,32 @@ describe('corregir un puntaje', () => {
     const despues = await rollups(e.pid);
     expect(despues.total).toBe((antes.total ?? 0) + 19);
     expect(despues.targetsCompleted).toBe((antes.targetsCompleted ?? 0) + 1);
+  });
+
+  /**
+   * Los anillos (`BE-32`) se mantienen por delta como el resto: corregir un blanco ya
+   * anotado y cargar uno vacío deja los rollups iguales a recalcularlos desde las flechas.
+   */
+  it('corregir mantiene el 1er y 2do anillo iguales a recalcularlos desde cero', async () => {
+    const e = await torneoParaCorregir();
+
+    await e.admin.put(ruta(e, e.pid, 1), { arrows: ['10', 'M'], reason: MOTIVO });
+    await e.admin.put(ruta(e, e.pid, 14), { arrows: ['X', '9', '9'], reason: MOTIVO });
+    const porDelta = await rollups(e.pid);
+
+    const recalculo = await reconcile(getDb());
+
+    expect(recalculo.details.filter((d) => d.participantId === e.pid)).toEqual([]);
+    expect(await rollups(e.pid)).toEqual(porDelta);
+    // 3D `10 M`: un 2do anillo. 18 m `X 9 9`: un 1er anillo y dos 2dos.
+    const blancos = await scores()
+      .find({ participantId: new ObjectId(e.pid), targetIndex: { $in: [1, 14] } })
+      .sort({ targetIndex: 1 })
+      .toArray();
+    expect(blancos.map((b) => [b.firstRingCount, b.secondRingCount])).toEqual([
+      [0, 1],
+      [1, 2],
+    ]);
   });
 
   /** El delta no deja residuos: ida y vuelta, los rollups quedan exactamente como estaban. */

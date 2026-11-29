@@ -14,6 +14,29 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-29 · `SH-14` y `BE-32` — Desempate por anillos, rollups y backfill
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `shared/sh-14-desempate-anillos`. Un solo PR para las dos tareas.
+
+El podio y la liga desempatan por 1er anillo → 2do anillo → menos `M` (decisiones 2 y 5 de la Fase 11; la 5 la confirmó el autor hoy). El servidor guarda `firstRingCount` y `secondRingCount` en `scores` y `participants`, por delta en la misma transacción que el puntaje, tanto en el sync como en la corrección del admin. Los acumulados de la liga suman `totalFirstRing` y `totalSecondRing`, y `totalX` guarda por fin las `X` (antes guardaba el inner).
+
+**Decisiones:**
+- **Un PR para `SH-14` y `BE-32`.** Cambiar `Rankable` obliga a la API a leer los anillos de `participants`. Si `SH-14` se mergeaba solo, el comparador restaba `undefined - undefined` = `NaN`, que `||` toma como empate: los podios desempatarían sólo por `M`, sin que nada fallara.
+- **El backfill es una migración al arrancar** (`migrarAnillos`, mismo patrón que `razo → raso`), no un script a mano. Por el mismo `NaN`, un servidor nuevo no puede servir ni un request antes del backfill. Deriva los anillos **de las flechas** con `validateTargetScore`, suma por participante a quien no los tenga y, si quedan acumulados de la liga sin `totalFirstRing`, el arranque llama a `reconcileStandings`. Es idempotente: en la segunda corrida no hay nada sin los campos.
+- **`db:podios-anillos`**, de sólo lectura, reemplaza el `--dry-run` del plan. Compara por torneo publicado y categoría el criterio viejo (con los rollups guardados) contra el nuevo (derivado de las flechas, porque producción todavía no tiene los campos), y lista quién cambia de puesto.
+- La landing y WAFA arman el podio en el cliente con `rankByCategory`, así que el detalle público y el de admin ya mandan `firstRingCount` y `secondRingCount`. Es una parte de `BE-33`, adelantada. Las columnas visibles siguen siendo `X` y `10` hasta `FE-50`. La ficha de temporada de `/arqueros/:id` sí cambió ya: «Inner» y «Dieces» pasaron a «1er anillo», «2do anillo» y «X», porque la API dejó de mandar `totalTens`.
+- La respuesta del sync **no cambia**: WAFL no la usa para ordenar y tocarla obligaría a migrar IndexedDB (`FE-54` resuelve la vista de WAFL desde las flechas).
+
+**Bug que ya existía:** `reconcile` calculaba `normalizedPct` sin redondear (11,515…) y el camino del puntaje lo redondea (11,52). Cada `db:reconcile` «corregía» porcentajes que estaban bien. Ahora usa el `normalizedPct` de `@bal/shared`. Lo encontró el test nuevo de corrección + reconcile.
+
+**Antes de deployar** (sigue valiendo lo de la Fase 11): correr `pnpm --filter @bal/api db:podios-anillos` contra producción y avisarle al club; backup de Atlas; que no haya un torneo `en_proceso`.
+
+**Deuda:** los fixtures de los tests de la landing (`landing.test.tsx`, `scorecard.test.tsx`) todavía traen `innerCount`/`tenCount` y no los anillos; pasan porque esos casos no empatan en total. Se actualizan en `FE-50`/`FE-51`.
+
+**Tests:** `ranking` y `league` con los criterios nuevos, incluido el caso que cambia respecto del viejo (18 m: más `X` contra más `9`) y que la `X` no desempata. Se vieron fallar los 7 por la razón correcta. Uno de liga pasaba por orden alfabético; se cambió el id del ganador para que no pudiera pasar por eso. API: `migracion-anillos` (5), `podios-anillos` (4) y un caso de corrección que compara el delta contra `reconcile`. Repo entero verde (2.618 tests), lint y typecheck.
+
+---
+
 ## 2026-11-29 · `SH-13` — 1er y 2do anillo por modalidad
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `shared/sh-13-anillos`.

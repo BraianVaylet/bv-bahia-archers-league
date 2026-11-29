@@ -998,7 +998,7 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 
 # Fase 11 — Anillos, tarjeta por modalidad y sección «Arqueros» · P1
 
-> Pedido del autor, 2026-11-29. Tres frentes de la landing: la página del torneo (blancos y máximo a la vista, columnas que sirvan para todas las modalidades), la tarjeta del arquero (desglose por modalidad y gráfico del recorrido) y una sección pública nueva con la ficha histórica de cada arquero. **Las decisiones 1 a 4 quedaron confirmadas el 2026-11-29; de la 5 a la 10 son propuestas que se confirman antes de arrancar la tarea que las usa.**
+> Pedido del autor, 2026-11-29. Tres frentes de la landing: la página del torneo (blancos y máximo a la vista, columnas que sirvan para todas las modalidades), la tarjeta del arquero (desglose por modalidad y gráfico del recorrido) y una sección pública nueva con la ficha histórica de cada arquero. **Las decisiones 1 a 5 quedaron confirmadas el 2026-11-29; de la 6 a la 10 son propuestas que se confirman antes de arrancar la tarea que las usa.**
 
 ### Qué ya existe (relevado el 2026-11-29)
 
@@ -1025,7 +1025,7 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 | 2 | ¿Cambia el desempate del podio? | **Sí:** total → 1er anillo → 2do anillo → menos `M`. Reemplaza `DOMAIN_WA.md` §8. **Consecuencias aceptadas:** en 18 m la `X` deja de desempatar antes que el `10` (el club se aparta de World Archery), y los podios de torneos ya publicados pueden reordenarse. Confirmada 2026-11-29. |
 | 3 | ¿Quién aparece en «Arqueros»? | Sólo quien tenga **al menos un torneo publicado y no archivado**. Se mantiene la regla de no sacar el padrón para afuera. Confirmada 2026-11-29. |
 | 4 | ¿Qué pasa con la ficha de temporada? | **Una sola ficha histórica** en `/arqueros/:id`, con una sección «Por temporada» que conserva lo que se ve hoy. El ranking enlaza a la misma página. Confirmada 2026-11-29. |
-| 5 | Desempate de la **liga** (§9.3) | _Propuesta:_ alinearlo con la decisión 2: mejor de N → 1er anillo acumulado → 2do anillo acumulado → menos `M`. Si no, el podio y la liga desempatan con criterios distintos. |
+| 5 | Desempate de la **liga** (§9.3) | Igual que el podio: mejor de N → 1er anillo acumulado → 2do anillo acumulado → menos `M`. Confirmada 2026-11-29. |
 | 6 | ¿Qué cuenta como «podio» en la ficha? | _Propuesta:_ puesto 1, 2 o 3 **en su categoría** de un torneo publicado, que es el podio con medalla. Los puestos compartidos cuentan (dos segundos son dos podios). Se muestran por medalla: 🥇 N · 🥈 N · 🥉 N. |
 | 7 | Gráfico de la tarjeta: ¿qué ejes? | _Propuesta:_ eje X, los blancos **en el orden en que los tiró** (desde su blanco de inicio), rotulados con el número de blanco. Eje Y, el `%` de cada blanco (puntaje / máximo del blanco) y una segunda línea con el `%` acumulado. Si el torneo es multitarget, el punto lleva la modalidad en el tooltip y en la tabla alternativa. |
 | 8 | ¿Cuándo se ve la columna `X`? | _Propuesta:_ sólo si el torneo tiene al menos un blanco de 18 m o aire libre. El encabezado lleva la nota «sólo 18 m y aire libre» cuando el torneo además tiene blancos de campo o 3D. |
@@ -1049,7 +1049,8 @@ _(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 - `DOMAIN_WA.md` §1 suma las columnas «1er anillo» y «2do anillo» a la tabla de modalidades; §7 documenta los campos nuevos.
 **DoD:** tests vistos fallar primero: sala `X 10 9` → 1er 2, 2do 1, X 1; aire libre con `M` → no suma a ninguno; campo `6 5 5` → 1 y 2; 3D `11 10` → 1 y 1; 3D `8` no suma a ninguno; los valores salen de `SCORING` (un test que recorre las cuatro modalidades).
 
-### `[ ] SH-14` · Dominio: desempate por anillos en el podio y en la liga · **TDD**
+### `[x] SH-14` · Dominio: desempate por anillos en el podio y en la liga · **TDD**
+_(Hecho, en el mismo PR que `BE-32`: sin los rollups, la API desempataría contra `NaN`. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/shared/src/ranking.ts`, `league.ts` y sus tests
 **Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §8, §9.3 · decisiones 2 y 5
 **Depende de:** `SH-13`. **Confirmar la decisión 5 antes de tocar `league.ts`.**
@@ -1058,7 +1059,8 @@ _(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 - `DOMAIN_WA.md` §8 reescrito (incluye la consecuencia de la `X` en 18 m) y §9.3.
 **DoD:** tests vistos fallar primero: dos arqueros empatados en total y 1er anillo los separa el 2do; el caso que **cambia** respecto del criterio viejo (18 m: uno con más `X`, el otro con más `9`); un `5` de campo ahora desempata (antes aportaba 0); puesto compartido intacto; liga con el mismo caso.
 
-### `[ ] BE-32` · Rollups de anillos, backfill y recálculo de la liga · P1 ⭐
+### `[x] BE-32` · Rollups de anillos, backfill y recálculo de la liga · P1 ⭐
+_(Hecho. **Desvío:** el backfill es una migración al arrancar (`migrarAnillos`), no un script manual; el listado de podios que cambian es `db:podios-anillos`, de sólo lectura. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/api/src/db/types.ts`, `services/escrituraDePuntaje.ts`, `syncService.ts`, `correccionService.ts`, `publishService.ts`, `repositories/scoreRepo.ts`, `participantRepo.ts`, `standingRepo.ts`, `db/reconcile.ts`, `scripts/`
 **Referencia:** [`OFFLINE_SYNC.md`](OFFLINE_SYNC.md) §6 · [`ARCHITECTURE.md`](ARCHITECTURE.md) §5, decisión 3 · decisión 10
 **Depende de:** `SH-13`, `SH-14`.

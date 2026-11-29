@@ -236,6 +236,8 @@ describe('reconcile', () => {
       xCount: 99,
       tenCount: 99,
       mCount: 99,
+      firstRingCount: 99,
+      secondRingCount: 99,
       targetsCompleted: 99,
       normalizedPct: 999,
       byModality: { sala: 0, aire_libre: 0, campo: 0, '3d': 0 },
@@ -258,6 +260,8 @@ describe('reconcile', () => {
         xCount: 0,
         tenCount: 0,
         mCount: 0,
+        firstRingCount: 1,
+        secondRingCount: 0,
         clientUpdatedAt: new Date(),
         lastOpId: 'op-1',
         createdAt: new Date(),
@@ -275,6 +279,8 @@ describe('reconcile', () => {
         xCount: 1,
         tenCount: 2,
         mCount: 1,
+        firstRingCount: 2,
+        secondRingCount: 0,
         clientUpdatedAt: new Date(),
         lastOpId: 'op-2',
         createdAt: new Date(),
@@ -301,6 +307,7 @@ describe('reconcile', () => {
     expect(p?.xCount).toBe(1);
     expect(p?.tenCount).toBe(2);
     expect(p?.mCount).toBe(1);
+    expect([p?.firstRingCount, p?.secondRingCount]).toEqual([3, 0]);
     expect(p?.targetsCompleted).toBe(2);
     expect(p?.normalizedPct).toBe(39);
     expect(p?.byModality['3d']).toBe(19);
