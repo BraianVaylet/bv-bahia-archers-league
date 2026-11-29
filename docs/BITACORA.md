@@ -14,6 +14,23 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-29 · `TEST-6` — E2E de la Fase 11
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-53-arqueros` (PR #146).
+
+`e2e/fase-11.spec.ts`: un torneo publicado de 3D, 18 m y campo, cargado por API como lo mandaría WAFL, con tres pasos sobre la landing: la página del torneo, la tarjeta por modalidad y la sección «Arqueros». Verde en local (Chromium, 27 s con el arranque del stack) y en el CI.
+
+**Decisiones:**
+- **El empate se buscó con un script**, no a mano: dos arqueros con 66 puntos y seis de 1er anillo, uno con un 2do anillo y dos X, el otro con ninguno y tres X. Así el mismo caso prueba que desempata el 2do anillo, que la X no desempata y que el orden alfabético no decide.
+- **El orden de tiro del gráfico** se compara con el blanco de inicio real de su patrulla, leído del detalle público. La primera versión de la aserción siempre daba verdadero, y se corrigió antes de correrla.
+- Un caso con pasos (`test.step`) y no cuatro tests: los tres miran el mismo torneo publicado, y armarlo es lo caro.
+
+**Entorno:** el #138 subió Playwright a 1.65.1 y en esta máquina no estaba su navegador. Con el OK del autor se instaló Chromium 1255 desde el CDN oficial (`npx playwright install chromium`).
+
+**Deuda:** `npx tsc -p e2e/tsconfig.json` marca `NodeListOf` sin iterador en `flujo-completo.spec.ts` y `objetivos-tactiles.spec.ts`, de antes de esta fase. El CI no tipa la carpeta `e2e`, así que no lo frena.
+
+---
+
 ## 2026-11-29 · `FE-54` — Los mismos rótulos en WAFL y WAFA
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `app/fe-54-anillos`.
