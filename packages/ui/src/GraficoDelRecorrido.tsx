@@ -122,8 +122,9 @@ export function GraficoDelRecorrido({ puntos }: GraficoDelRecorridoProps) {
           </g>
         ))}
 
+        {/* Cada blanco aparece una sola vez en el recorrido: su número es la clave. */}
         {puntos.map((p, i) => (
-          <g key={`${p.index}-${i}`} data-testid="barra-de-blanco" data-blanco={p.index}>
+          <g key={p.index} data-testid="barra-de-blanco" data-blanco={p.index}>
             {/* El blanco entero es el blanco del mouse, no sólo la barra (que puede medir 0). */}
             <rect
               x={PAD.izquierda + columna * i}
@@ -164,7 +165,7 @@ export function GraficoDelRecorrido({ puntos }: GraficoDelRecorridoProps) {
         />
         {puntos.map((p, i) => (
           <circle
-            key={`m-${p.index}-${i}`}
+            key={`m-${p.index}`}
             cx={centro(i)}
             cy={y(p.pctAcumulado)}
             r={4}

@@ -25,6 +25,7 @@ import {
 import { ChipCategoria, ChipModalidad, GraficoDelRecorrido, useTituloDePagina } from '@bal/ui';
 import { Link, useParams } from 'react-router-dom';
 import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
+import { NoAplica } from '../components/NoAplica.js';
 import {
   Cabecera,
   Cargando,
@@ -117,15 +118,6 @@ function Blanco({ fila }: { readonly fila: TarjetaDePuntajes['rows'][number] }) 
         <p className="text-sm text-[var(--ink-muted)]">Sin puntaje</p>
       )}
     </li>
-  );
-}
-
-/** «—» con nombre accesible: en campo y 3D la `X` no existe, no es un cero. */
-function NoAplica() {
-  return (
-    <span aria-label="No aplica" title="Sólo existe en 18 m y aire libre">
-      —
-    </span>
   );
 }
 

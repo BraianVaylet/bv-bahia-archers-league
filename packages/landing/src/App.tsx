@@ -27,6 +27,9 @@ const ScorecardPage = lazy(() =>
   import('./pages/Scorecard.js').then((m) => ({ default: m.ScorecardPage })),
 );
 const ArcherPage = lazy(() => import('./pages/Archer.js').then((m) => ({ default: m.ArcherPage })));
+const ArchersPage = lazy(() =>
+  import('./pages/Archers.js').then((m) => ({ default: m.ArchersPage })),
+);
 /*
   El alta valida con el mismo schema que el servidor (`ArcherSelfRegisterSchema`), y con él viene
   Zod entero. Es la única página de la landing que lo usa: no tiene por qué bajar en la portada.
@@ -69,8 +72,8 @@ export function App() {
       */}
         <div className="min-h-dvh flex flex-col">
           {/*
-            El primer enlace salta al contenido (`REF7-12`): con el encabezado nuevo hay siete
-            paradas de Tab antes (marca, cuatro secciones, tema, «Ingresar»). Visible sólo con foco.
+            El primer enlace salta al contenido (`REF7-12`): con el encabezado nuevo hay ocho
+            paradas de Tab antes (marca, cinco secciones, tema, «Ingresar»). Visible sólo con foco.
           */}
           <a
             href="#contenido"
@@ -95,6 +98,7 @@ export function App() {
                   path="/torneos/:id/participantes/:participantId"
                   element={<ScorecardPage />}
                 />
+                <Route path="/arqueros" element={<ArchersPage />} />
                 <Route path="/arqueros/:id" element={<ArcherPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

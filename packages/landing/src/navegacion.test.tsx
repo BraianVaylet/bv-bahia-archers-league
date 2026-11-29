@@ -101,7 +101,7 @@ describe('navegar por el sitio público', () => {
     expect(within(nav).getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
   });
 
-  it('la navegación lleva a las cuatro secciones', () => {
+  it('la navegación lleva a las cinco secciones', () => {
     render(<App />);
     const nav = within(screen.getByRole('banner')).getByRole('navigation');
 
@@ -109,6 +109,8 @@ describe('navegar por el sitio público', () => {
       ['Inicio', '/'],
       ['Ranking', '/ranking'],
       ['Torneos', '/torneos'],
+      // `FE-52`: la sección pública de arqueros (Fase 11).
+      ['Arqueros', '/arqueros'],
       ['Sumate', '/alta'],
     ] as const) {
       expect(within(nav).getByRole('link', { name: nombre })).toHaveAttribute('href', href);

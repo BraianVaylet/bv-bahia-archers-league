@@ -16,6 +16,7 @@ export * from './domain.js';
 export * from './edicion.js';
 export * from './estados.js';
 export * from './fechas.js';
+export * from './fichaHistorica.js';
 export * from './league.js';
 export * from './numeros.js';
 export * from './patrolling.js';

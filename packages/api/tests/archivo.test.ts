@@ -242,18 +242,23 @@ describe('un torneo archivado, desde la landing', () => {
    */
   it('no figura en el historial de la ficha del arquero', async () => {
     const e = await torneoPublicado();
-    const ficha = async () =>
-      (await (await publico().get(`/api/public/archers/${e.archerId}`)).json()) as {
-        archer: { history: { tournamentId: string }[] };
-      };
-    expect((await ficha()).archer.history.map((h) => h.tournamentId)).toContain(e.tournamentId);
+    const ficha = () => publico().get(`/api/public/archers/${e.archerId}`);
+    const evolucion = async () =>
+      (
+        (await (await ficha()).json()) as {
+          archer: { ficha: { evolucion: { tournamentId: string }[] } };
+        }
+      ).archer.ficha.evolucion;
+    expect((await evolucion()).map((h) => h.tournamentId)).toContain(e.tournamentId);
     const suLugar = await standings().findOne({ archerId: new ObjectId(e.archerId) });
     if (!suLugar) throw new Error('el arquero tendría que estar en el ranking');
 
     await e.admin.post(`/api/admin/tournaments/${e.tournamentId}/archive`, MOTIVO);
     await standings().insertOne(suLugar);
 
-    expect((await ficha()).archer.history.map((h) => h.tournamentId)).not.toContain(e.tournamentId);
+    // Desde `BE-35` la ficha sale de los torneos visibles, no del ranking: archivado su único
+    // torneo, el arquero no tiene ficha. El acumulado de arriba ya no la sostiene.
+    expect((await ficha()).status).toBe(404);
   });
 
   it('desarchivado, vuelve a verse', async () => {

@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  type ArcherTournamentResult,
-  archerCareerStats,
   DomainError,
   participantStats,
   patrolProgress,
@@ -36,22 +34,6 @@ function rollup(overrides: Partial<StatParticipantRollup> = {}): StatParticipant
     tenCount: 0,
     mCount: 0,
     targetsCompleted: 0,
-    ...overrides,
-  };
-}
-
-function resultado(overrides: Partial<ArcherTournamentResult> = {}): ArcherTournamentResult {
-  return {
-    tournamentId: 't1',
-    tournamentName: '1ª fecha',
-    date: '2026-03-01',
-    category: 'raso',
-    total: 0,
-    maxPossibleScore: 100,
-    position: 1,
-    innerCount: 0,
-    tenCount: 0,
-    mCount: 0,
     ...overrides,
   };
 }
@@ -333,72 +315,5 @@ describe('patrolProgress', () => {
 
   it('sin miembros devuelve una lista vacía', () => {
     expect(patrolProgress([], 12)).toEqual([]);
-  });
-});
-
-// ── archerCareerStats ────────────────────────────────────────────────────────
-
-describe('archerCareerStats', () => {
-  const carrera: ArcherTournamentResult[] = [
-    resultado({ tournamentId: 't2', date: '2026-05-01', total: 180, maxPossibleScore: 200 }), // 90 %
-    resultado({ tournamentId: 't1', date: '2026-03-01', total: 95, maxPossibleScore: 100 }), // 95 %
-    resultado({ tournamentId: 't3', date: '2026-07-01', total: 120, maxPossibleScore: 150 }), // 80 %
-  ];
-
-  it('cuenta los torneos jugados', () => {
-    const s = archerCareerStats(carrera);
-
-    expect(s.tournamentsPlayed).toBe(3);
-  });
-
-  // El bruto premia al recorrido más largo, no al mejor tiro.
-  it('el mejor y el peor torneo se miden por PORCENTAJE, no por bruto', () => {
-    const s = archerCareerStats(carrera);
-
-    // El bruto diría que el mejor es t2 (180) y el peor t1 (95).
-    expect(s.bestTournamentId).toBe('t1');
-    expect(s.bestNormalizedPct).toBe(95);
-    expect(s.bestRawScore).toBe(95);
-
-    expect(s.worstTournamentId).toBe('t3');
-    expect(s.worstNormalizedPct).toBe(80);
-  });
-
-  it('acumula inner, dieces y emes de toda la temporada', () => {
-    const s = archerCareerStats([
-      resultado({ tournamentId: 't1', innerCount: 3, tenCount: 5, mCount: 1 }),
-      resultado({ tournamentId: 't2', innerCount: 2, tenCount: 4, mCount: 2 }),
-    ]);
-
-    expect(s.totalInner).toBe(5);
-    expect(s.totalTens).toBe(9);
-    expect(s.totalM).toBe(3);
-  });
-
-  it('la evolución va de la fecha más vieja a la más nueva', () => {
-    const s = archerCareerStats(carrera);
-
-    expect(s.evolution.map((e) => e.tournamentId)).toEqual(['t1', 't2', 't3']);
-    expect(s.evolution.map((e) => e.normalizedPct)).toEqual([95, 90, 80]);
-  });
-
-  it('con la misma fecha desempata por id, para que el orden no cambie entre llamadas', () => {
-    const s = archerCareerStats([
-      resultado({ tournamentId: 'tb', date: '2026-03-01' }),
-      resultado({ tournamentId: 'ta', date: '2026-03-01' }),
-    ]);
-
-    expect(s.evolution.map((e) => e.tournamentId)).toEqual(['ta', 'tb']);
-  });
-
-  it('sin torneos no inventa un mejor ni un peor', () => {
-    const s = archerCareerStats([]);
-
-    expect(s.tournamentsPlayed).toBe(0);
-    expect(s.bestTournamentId).toBeNull();
-    expect(s.worstTournamentId).toBeNull();
-    expect(s.bestNormalizedPct).toBe(0);
-    expect(s.worstNormalizedPct).toBe(0);
-    expect(s.evolution).toEqual([]);
   });
 });

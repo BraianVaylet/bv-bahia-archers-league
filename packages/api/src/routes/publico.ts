@@ -12,6 +12,7 @@ import { toObjectId } from '../lib/ids.js';
 import { publicCache } from '../middleware/cache.js';
 import { bodyValidado, consultaValidada } from '../middleware/validate.js';
 import * as archerService from '../services/archerService.js';
+import * as arquerosPublicosService from '../services/arquerosPublicosService.js';
 import * as rankingService from '../services/rankingService.js';
 import * as seasonService from '../services/seasonService.js';
 import * as tarjetaService from '../services/tarjetaService.js';
@@ -83,7 +84,13 @@ export const publico = new Hono()
     return c.json({ scorecard: tarjeta });
   })
 
+  /**
+   * Los arqueros con al menos un torneo publicado y no archivado (`BE-34`). Sin paginar: el padrón
+   * del club es chico. Se revisa si pasa de 500.
+   */
+  .get('/archers', async (c) => c.json(await arquerosPublicosService.listadoPublico()))
+
   /** Ficha histórica de un arquero. Sin torneos publicados no hay ficha (404). */
   .get('/archers/:id', async (c) =>
-    c.json(await rankingService.fichaDeArquero(toObjectId(c.req.param('id')))),
+    c.json(await arquerosPublicosService.fichaHistoricaPublica(toObjectId(c.req.param('id')))),
   );

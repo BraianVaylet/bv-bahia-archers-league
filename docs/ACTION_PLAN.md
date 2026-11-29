@@ -998,7 +998,7 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 
 # Fase 11 — Anillos, tarjeta por modalidad y sección «Arqueros» · P1
 
-> Pedido del autor, 2026-11-29. Tres frentes de la landing: la página del torneo (blancos y máximo a la vista, columnas que sirvan para todas las modalidades), la tarjeta del arquero (desglose por modalidad y gráfico del recorrido) y una sección pública nueva con la ficha histórica de cada arquero. **Las decisiones 1 a 5 y 7 a 10 quedaron confirmadas el 2026-11-29; la 6 es una propuesta que se confirma antes de `SH-16`.**
+> Pedido del autor, 2026-11-29. Tres frentes de la landing: la página del torneo (blancos y máximo a la vista, columnas que sirvan para todas las modalidades), la tarjeta del arquero (desglose por modalidad y gráfico del recorrido) y una sección pública nueva con la ficha histórica de cada arquero. **Las diez decisiones quedaron confirmadas el 2026-11-29.**
 
 ### Qué ya existe (relevado el 2026-11-29)
 
@@ -1026,7 +1026,7 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 | 3 | ¿Quién aparece en «Arqueros»? | Sólo quien tenga **al menos un torneo publicado y no archivado**. Se mantiene la regla de no sacar el padrón para afuera. Confirmada 2026-11-29. |
 | 4 | ¿Qué pasa con la ficha de temporada? | **Una sola ficha histórica** en `/arqueros/:id`, con una sección «Por temporada» que conserva lo que se ve hoy. El ranking enlaza a la misma página. Confirmada 2026-11-29. |
 | 5 | Desempate de la **liga** (§9.3) | Igual que el podio: mejor de N → 1er anillo acumulado → 2do anillo acumulado → menos `M`. Confirmada 2026-11-29. |
-| 6 | ¿Qué cuenta como «podio» en la ficha? | _Propuesta:_ puesto 1, 2 o 3 **en su categoría** de un torneo publicado, que es el podio con medalla. Los puestos compartidos cuentan (dos segundos son dos podios). Se muestran por medalla: 🥇 N · 🥈 N · 🥉 N. |
+| 6 | ¿Qué cuenta como «podio» en la ficha? | Confirmada 2026-11-29. Puesto 1, 2 o 3 **en su categoría** de un torneo publicado, que es el podio con medalla. Los puestos compartidos cuentan (dos segundos son dos podios). Se muestran por medalla: 🥇 N · 🥈 N · 🥉 N. |
 | 7 | Gráfico de la tarjeta: ¿qué ejes? | Confirmada 2026-11-29. Eje X, los blancos **en el orden en que los tiró** (desde su blanco de inicio), rotulados con el número de blanco. Eje Y, el `%` de cada blanco (puntaje / máximo del blanco) y una segunda línea con el `%` acumulado. Si el torneo es multitarget, el punto lleva la modalidad en el tooltip y en la tabla alternativa. |
 | 8 | ¿Cuándo se ve la columna `X`? | Confirmada 2026-11-29. Sólo si el torneo tiene al menos un blanco de 18 m o aire libre. El encabezado lleva la nota «sólo 18 m y aire libre» cuando el torneo además tiene blancos de campo o 3D. |
 | 9 | ¿Cómo se explican los términos? | Confirmada 2026-11-29. Un componente `LeyendaDeAnillos` que se arma **desde `SCORING`** (el texto nunca se separa del dominio) con una fila por modalidad del torneo: «1er anillo», «2do anillo», «X». Se muestra plegado (`<details>`) debajo de cada tabla de resultados, de la tarjeta y de la ficha. Los encabezados llevan `<abbr title>`. |
@@ -1086,7 +1086,8 @@ _(Hecho. **Desvío:** `resumenDeTarjeta` es nueva, en `shared/src/resumenDeTarje
 - Los blancos sin tirar no entran a la evolución ni al `pct` (mismo criterio que hoy: un recorrido a medias no rinde de menos).
 **DoD:** tests vistos fallar primero: torneo de una sola modalidad → una entrada; multitarget → una por modalidad, y la suma de las modalidades da el general; arrancar en el blanco 5 de 8 → la evolución va 5, 6, 7, 8, 1, 2, 3, 4; `pctAcumulado` del último punto = `pct` general.
 
-### `[ ] SH-16` · Dominio: ficha histórica del arquero · **TDD**
+### `[x] SH-16` · Dominio: ficha histórica del arquero · **TDD**
+_(Hecho. **Desvío:** `fichaHistorica` es nueva (`shared/src/fichaHistorica.ts`) y `archerCareerStats`, que nadie usaba, se borró. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/shared/src/stats.ts`, `stats.test.ts`
 **Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §10 · decisiones 4 y 6
 **Depende de:** `SH-13`.
@@ -1094,14 +1095,16 @@ _(Hecho. **Desvío:** `resumenDeTarjeta` es nueva, en `shared/src/resumenDeTarje
 - Salida: temporadas y torneos disputados; podios por medalla (decisión 6); mejor puntaje bruto y mejor `%` con su torneo; por modalidad: blancos tirados, `%` acumulado, mejor `%` en un torneo y conteos; totales de 1er anillo, 2do anillo, `X` y `M`; evolución general (`%` por torneo) y por modalidad (`%` de esa modalidad en cada torneo donde la tiró).
 **DoD:** tests vistos fallar primero: puesto compartido 2 y 2 → dos 🥈; una modalidad que el arquero nunca tiró no aparece; el mejor se mide en `%`, no en bruto (§9); orden por fecha estable ante dos torneos el mismo día; `DOMAIN_WA.md` §10 «Por arquero» reescrito.
 
-### `[ ] BE-34` · Listado público de arqueros · P1
+### `[x] BE-34` · Listado público de arqueros · P1
+_(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/api/src/routes/publico.ts`, `services/archerService.ts` (o `rankingService.ts`), `repositories/tournamentRepo.ts`
 **Referencia:** [`SECURITY.md`](SECURITY.md) §15 · decisión 3
 - `GET /api/public/archers`: sólo arqueros con al menos un torneo **visible** (publicado y no archivado, `resultadosVisibles`). Por cada uno: `id`, nombre, apellido, categoría de su última participación, torneos disputados, fecha del último. **Nunca** DNI, sexo, estado de alta ni datos de contacto. Datos del snapshot de `participants`, no del padrón.
 - Caché pública de 60 s, como el ranking. Sin paginar: el padrón del club es chico; se revisa si pasa de 500.
 **DoD:** test de servicio: un arquero sólo con torneos sin publicar o archivados no aparece; un aprobado sin torneos no aparece; la respuesta no trae campos fuera de la lista blanca; `SECURITY.md` §15 actualizado; `/security-review`.
 
-### `[ ] BE-35` · Ficha histórica pública · P1
+### `[x] BE-35` · Ficha histórica pública · P1
+_(Hecho. Las modalidades salen de `armarTarjetaDePuntajes` + `resumenDeTarjeta`; un torneo con una flecha inválida queda sin desglose en vez de tumbar la ficha. El p95 con el padrón real **todavía no se midió**. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/api/src/services/rankingService.ts` (`fichaDeArquero`), `repositories/scoreRepo.ts`, `participantRepo.ts`, `tournamentRepo.ts`
 **Depende de:** `SH-16`, `BE-32`.
 - `GET /api/public/archers/:id` arma la entrada de `SH-16`: participaciones visibles, el puesto en su categoría (`rankByCategory` sobre los participantes de cada torneo), y los conteos por modalidad agrupando `scores` en el repositorio (`$group` por torneo y modalidad, regla 3). El máximo por modalidad sale de los blancos del torneo.
@@ -1137,7 +1140,8 @@ _(Hecho. El gráfico es `GraficoDelRecorrido`, nuevo en `@bal/ui`. La tarjeta, l
 - **Gráfico del recorrido** arriba de «Flechas por blanco» (decisión 7). Generalizar `GraficoDeEvolucion` a dos series si queda limpio; si no, componente nuevo en `@bal/ui`. `role="img"` con `aria-label` que resume, y la tabla de datos en un `<details>` para lector de pantalla y para quien no lee gráficos.
 **DoD:** tests de página: una sola modalidad → sin sección «Por modalidad»; multitarget → una fila por modalidad más la general; el gráfico tiene tantos puntos como blancos tirados, en orden de tiro; captura a 360 y 1280 px en claro y oscuro; presupuesto de la landing verde.
 
-### `[ ] FE-52` · Sección «Arqueros» en el header y listado · P1
+### `[x] FE-52` · Sección «Arqueros» en el header y listado · P1
+_(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/landing/src/components/ui.tsx` (navegación), `packages/ui/src/Footer.tsx`, `packages/landing/src/App.tsx`, `pages/Archers.tsx` (nuevo)
 **Depende de:** `BE-34`.
 - «Arqueros» en el header (entre «Torneos» y «Ranking») y en el pie. Ruta `/arqueros`.
@@ -1145,7 +1149,8 @@ _(Hecho. El gráfico es `GraficoDelRecorrido`, nuevo en `@bal/ui`. La tarjeta, l
 - **Carga bajo demanda** (`React.lazy`) junto con `FE-53`: son páginas nuevas, así que esta vez sí bajan el inicial.
 **DoD:** test de página: busca «Pérez» y encuentra «Perez»; filtro por categoría; lista vacía con mensaje; header sin desbordar a 320 px con cuatro secciones; foco visible; presupuesto de la landing verde.
 
-### `[ ] FE-53` · Ficha histórica del arquero · P1
+### `[x] FE-53` · Ficha histórica del arquero · P1
+_(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/landing/src/pages/Archer.tsx`
 **Referencia:** decisiones 4 y 6
 **Depende de:** `BE-35`, `FE-49`.
