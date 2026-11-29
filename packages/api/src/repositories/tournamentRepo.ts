@@ -295,6 +295,15 @@ export async function reassignParticipant(
  * suelto, **no la secuencia**, así que la serie se deriva de acá en vez de
  * agregar un campo nuevo y tener que recalcular lo ya publicado.
  */
+/** Un participante sin su firma: lo que leen las pantallas que no la muestran. */
+export type ParticipanteSinFirma = Omit<ParticipantDoc, 'signature'>;
+
+/**
+ * **Sin la firma.** Es un PNG en base64 y era el 96 % de los bytes de cada participante: con ella,
+ * el listado y la ficha de «Arqueros» tardaban ~1,5 s en producción sin mostrarla nunca.
+ */
+const SIN_FIRMA = { projection: { signature: 0 } } as const;
+
 /**
  * Los participantes **activos** de varios torneos (`BE-34`). Un ausente no disputó el torneo.
  *
@@ -302,15 +311,19 @@ export async function reassignParticipant(
  */
 export function listActiveParticipantsOf(
   tournamentIds: readonly ObjectId[],
-): Promise<ParticipantDoc[]> {
+): Promise<ParticipanteSinFirma[]> {
   if (tournamentIds.length === 0) return Promise.resolve([]);
   return participants()
-    .find({ tournamentId: { $in: [...tournamentIds] }, status: 'activo' })
+    .find<ParticipanteSinFirma>(
+      { tournamentId: { $in: [...tournamentIds] }, status: 'activo' },
+      SIN_FIRMA,
+    )
     .toArray();
 }
 
-export function listParticipationsOfArcher(archerId: ObjectId): Promise<ParticipantDoc[]> {
-  return participants().find({ archerId }).limit(200).toArray();
+/** Todas las participaciones de un arquero, sin la firma (la ficha de «Arqueros» no la usa). */
+export function listParticipationsOfArcher(archerId: ObjectId): Promise<ParticipanteSinFirma[]> {
+  return participants().find<ParticipanteSinFirma>({ archerId }, SIN_FIRMA).limit(200).toArray();
 }
 
 /**
