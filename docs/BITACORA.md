@@ -14,6 +14,27 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-29 · `BE-33`, `FE-49` y `FE-50` — Página del torneo con anillos
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-50-anillos-torneo`. Un solo PR para las tres.
+
+La página del torneo muestra arriba, destacados, la cantidad de blancos y el puntaje máximo, y la mezcla de modalidades si es multitarget. Los podios cambian «X · 10» por «1er anillo · 2do anillo · X · M»: la `X` sólo aparece si hay blancos de 18 m o aire libre, y con aclaración (`abbr`) si además hay campo o 3D. Debajo de los podios va la leyenda plegada «¿Qué es el 1er y el 2do anillo?», con una fila por modalidad del torneo.
+
+**Decisiones:**
+- **Un PR para las tres.** Railway deploya cada merge a main: si `BE-33` sacaba `tenCount` de la API antes de que `FE-50` cambiara las columnas, producción iba a mostrar una columna vacía.
+- **Sin campo `modalidades` en la API** (estaba en el plan de `BE-33`). El detalle ya trae `targets` con su modalidad, y `distribucionDeModalidades` ya existía en `@bal/shared`.
+- **Qué tokens van en cada anillo es dominio**, así que `tokensDeAnillo(modalidad)` vive en `@bal/shared` (regla 2) y la leyenda sólo lo muestra. El texto «X o 10» no está escrito en ningún componente.
+- Las decisiones 7 a 9 de la Fase 11 las confirmó el autor hoy.
+- La tarjeta del arquero ya trae `firstRingCount`, `secondRingCount` y `startTargetIndex`, pero conserva `innerCount`/`tenCount` hasta que `FE-51` cambie sus cajas. Mismo motivo que el PR único.
+
+**Verificación en el navegador:** contra la base local de desarrollo, en un torneo publicado con las cuatro modalidades, a 1280 px (oscuro) y a 360 px. Sin scroll horizontal (ancho del documento = ventana), `summary` de 44 px y consola sin errores. Para levantarlo hizo falta otra API en el puerto 8788, porque el 8787 lo ocupa otro programa de la máquina. Al arrancar, esa API corrió `migrarAnillos` sobre la base local.
+
+**Deuda:** el JS inicial de la landing quedó en **118,86 de 120 KB gz**. `FE-51`, `FE-52` y `FE-53` (gráficos y dos páginas nuevas) no entran sin carga bajo demanda: hay que planificarla desde la primera de las tres.
+
+**Tests:** API, la lista blanca exacta de cada resultado y el blanco de inicio de la tarjeta. Shared, `tokensDeAnillo`. Landing, la leyenda (4 casos) y la página: datos destacados, la mezcla sólo si es multitarget, las columnas con y sin `X`, y la leyenda. Todos se vieron fallar por la razón correcta salvo el de desempate por 2do anillo en la landing, que ya pasaba por `SH-14`.
+
+---
+
 ## 2026-11-29 · `SH-14` y `BE-32` — Desempate por anillos, rollups y backfill
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `shared/sh-14-desempate-anillos`. Un solo PR para las dos tareas.

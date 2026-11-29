@@ -7,6 +7,7 @@ import {
   maxTargetScore,
   SCORING,
   sortArrowsDescending,
+  tokensDeAnillo,
   tokenValue,
   validateTargetScore,
   valoresDeAnillo,
@@ -145,6 +146,18 @@ describe('valoresDeAnillo', () => {
     ['3d', 11, 10],
   ] as const)('%s: 1er anillo %i, 2do anillo %i', (modalidad, primero, segundo) => {
     expect(valoresDeAnillo(modalidad)).toEqual({ primero, segundo });
+  });
+});
+
+/** Qué se anota en cada anillo, para explicarlo en la landing (`FE-49`). */
+describe('tokensDeAnillo', () => {
+  it.each([
+    ['sala', ['X', '10'], ['9']],
+    ['aire_libre', ['X', '10'], ['9']],
+    ['campo', ['6'], ['5']],
+    ['3d', ['11'], ['10']],
+  ] as const)('%s: 1er anillo %j, 2do anillo %j', (modalidad, primero, segundo) => {
+    expect(tokensDeAnillo(modalidad)).toEqual({ primero, segundo });
   });
 });
 

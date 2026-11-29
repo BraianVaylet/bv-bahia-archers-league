@@ -89,8 +89,9 @@ test('próximas fechas: con link, recorrido editado desde la ficha, y eliminado 
     )
     .toBe(3);
 
-  // Eliminarlo lo saca de la landing.
-  await page.getByRole('button', { name: 'Eliminar' }).click();
+  // Eliminarlo lo saca de la landing. `exact`: si el editor del recorrido sigue abierto, también
+  // están «Eliminar el blanco 1/2/3», y el locator sin `exact` encontraba los cuatro.
+  await page.getByRole('button', { name: 'Eliminar', exact: true }).click();
   await page.getByRole('button', { name: 'Confirmar borrado' }).click();
   await expect(page).toHaveURL(/\/app\/wafa\/?$/);
   await expect

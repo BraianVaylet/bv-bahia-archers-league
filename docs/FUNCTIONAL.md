@@ -105,7 +105,8 @@ La tarjeta de cada próxima fecha suma **cuántos se anotaron** (`FE-42`). Y cad
 
 Al entrar a un torneo:
 - **Si es una próxima fecha:** lo de arriba. Sin puntajes ni avance: no se jugó.
-- **Si está publicado:** configuración del recorrido (cantidad de blancos, modalidad y flechas de cada uno), podios por categoría y general, mejores puntajes por categoría, puntaje de cada arquero por blanco, totales de `X`, `10` y `M`, estadísticas agregadas.
+- **Arriba, destacados:** cantidad de blancos y puntaje máximo posible, y la mezcla de modalidades si es multitarget («4 de campo · 2 de 3D…») — `FE-50`, 2026-11-29.
+- **Si está publicado:** configuración del recorrido (cantidad de blancos, modalidad y flechas de cada uno), podios por categoría y general, mejores puntajes por categoría, puntaje de cada arquero por blanco, estadísticas agregadas. Columnas de cada podio: puntaje, **1er anillo**, **2do anillo**, `X` (sólo si el torneo tiene blancos de 18 m o aire libre; con la aclaración si además tiene campo o 3D), `M` y `%`. Debajo, la leyenda plegada «¿Qué es el 1er y el 2do anillo?» (ver [`DOMAIN_WA.md`](DOMAIN_WA.md) §1).
 - **Si está publicado, además:** cada arquero de los podios es un enlace a su **tarjeta de puntajes** (§5.3.1).
 - **Si está en proceso:** la distribución de patrullas (quién con quién, en qué estaca, desde qué blanco arranca) y el avance (cuántos blancos completó cada patrulla). **No se muestran puntajes** de un torneo sin publicar.
 
