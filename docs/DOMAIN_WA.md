@@ -38,6 +38,20 @@ La cara de campo no tiene un anillo extra dentro del 6: **no existe el token `X6
 
 El `6` es la zona central: es el token inner del campo y el que desempata primero.
 
+### 1er y 2do anillo — `2026-11-29`
+
+Para que los resultados se lean igual en todas las modalidades, la landing no muestra «X» y «10» (que en campo y 3D dan siempre 0) sino dos conteos que existen en las cuatro caras. Se cuentan **por valor**:
+
+| Modalidad | 1er anillo (el máximo) | 2do anillo (el valor siguiente) |
+|---|---|---|
+| 18 m · aire libre | `X` o `10` | `9` |
+| Juego de campo | `6` | `5` |
+| 3D | `11` | `10` |
+
+- La `X` y el `10` valen lo mismo, así que en 18 m y aire libre **los dos son 1er anillo**. La `X` **se sigue contando aparte** (`xCount`), y se aclara que sólo existe en esas dos modalidades.
+- Los valores salen de `valoresDeAnillo(modalidad)`, que los deriva de `SCORING`: no están escritos a mano en ningún lado.
+- Decisión 1 de la Fase 11 ([`ACTION_PLAN.md`](ACTION_PLAN.md)). El desempate del podio por anillos (decisión 2) entra con `SH-14`; hasta entonces §8 sigue vigente.
+
 ### Valor canónico por token
 
 ```
@@ -286,7 +300,7 @@ Dado `{ modalidad, flechas, arrows[] }`:
 1. `arrows.length === flechas` → si no, error `ARROW_COUNT`.
 2. Cada token ∈ set de la modalidad → si no, error `INVALID_TOKEN` con índice y token.
 3. `total = Σ valor(token)`; se verifica `0 ≤ total ≤ maxTargetScore` (invariante, no debería fallar si 1 y 2 pasan).
-4. Se recalculan `innerCount`, `xCount`, `mCount` y `tiebreakCounts` desde los tokens.
+4. Se recalculan `innerCount`, `xCount`, `tenCount`, `mCount`, `firstRingCount`, `secondRingCount` y `tiebreakCounts` desde los tokens. Los dos anillos se cuentan **por valor** contra `valoresDeAnillo(modalidad)` (ver §1, «1er y 2do anillo»).
 
 Errores tipados: `ARROW_COUNT` · `INVALID_TOKEN` · `SCORE_RANGE`.
 

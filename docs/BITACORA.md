@@ -14,6 +14,18 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-29 · `SH-13` — 1er y 2do anillo por modalidad
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `shared/sh-13-anillos`.
+
+`valoresDeAnillo(modalidad)` devuelve `{ primero, segundo }` y `validateTargetScore` suma `firstRingCount` y `secondRingCount`, contados por valor (decisión 1 de la Fase 11). Nadie los guarda todavía: eso es `BE-32`.
+
+**Decisiones:** los valores se **derivan** de `SCORING[m].values` (el máximo distinto y el siguiente) en vez de agregarlos a `ModalityConfig`. Así una cara nueva o cambiada no puede quedar con anillos desincronizados. El conteo usa `if … else if`: una flecha nunca suma a los dos anillos.
+**Desvíos:** ninguno. `DOMAIN_WA.md` §1 suma una subsección con la tabla de anillos en vez de dos columnas más en la tabla de modalidades, que ya no entraba a lo ancho.
+**Tests:** 9 casos en `shared/tests/scoring.test.ts`. Se vieron fallar por la razón correcta los de `valoresDeAnillo` (no existía) y el de sala `X 10 9` (`expected undefined to be 2`). Los cuatro de aire libre, campo y 3D pasaron al primer intento: la implementación ya los generalizaba. Repo entero verde (2.604 tests).
+
+---
+
 ## 2026-11-29 · Fase 11 — Plan: anillos, tarjeta por modalidad y sección «Arqueros»
 
 **Autor:** Claude Opus 5.5 · **Estado:** planificado. Sin código.
