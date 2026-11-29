@@ -1176,6 +1176,21 @@ _(Hecho. **Desvío:** el backfill es una migración al arrancar (`migrarAnillos`
 
 ---
 
+## Sueltas
+
+### `[x] FE-55` · Actualizar la app: progreso a la vista y confirmación al volver · P1
+**Archivos:** `packages/app/src/components/AvisoDeVersion.tsx`, `registroDeVersion.tsx`, `progresoDeActualizacion.ts` (nuevo), `version.test.tsx`
+**Referencia:** [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) §8 · regla 7
+**Por qué:** al tocar «Actualizar» la barra desaparece y la recarga llega en menos de un segundo (o no llega). El usuario inexperto no sabe si se actualizó.
+- La barra sigue siendo barra (`role="status"`, `z-10`, nunca un modal). Tras «Actualizar» los botones se reemplazan por un `role="progressbar"` de 0 a 100 % con el número a la vista, en ~2,5 s. Texto: «Instalando la versión nueva… Tus puntajes quedan guardados».
+- **`updateServiceWorker(true)` se llama al llegar a 100 %, no antes.** El service worker nuevo ya está instalado en `waiting` cuando aparece el aviso: la barra cubre la activación y nunca queda cortada por la recarga.
+- Antes de recargar se deja una marca en `sessionStorage`; al arrancar se lee, se borra y la barra dice «App actualizada» unos segundos. Es la respuesta real a «¿se actualizó?».
+- Si a los 8 s de pedirlo no recargó: «No se pudo terminar» y «Reintentar» (`location.reload()`).
+- `prefers-reduced-motion`: sin transición, el número avanza igual. El lector anuncia el inicio y el final, no cada %. El relleno usa el acento, nunca un color de estaca (regla 8).
+**DoD:** tests con reloj falso: no actualiza antes de 100 % y después lo hace una sola vez con `true`; el progreso nunca baja ni pasa de 100; «Reintentar» a los 8 s; la marca muestra «App actualizada» y se borra; `sessionStorage` que tira no rompe nada; los tests actuales del aviso siguen verdes; presupuesto de WAFA (141) verde.
+
+---
+
 ## Orden recomendado de ejecución
 
 **Camino crítico** — lo que sostiene todo lo demás:
