@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { adminApi, cargarBlanco, entrarComoLider, torneoIniciado } from './ayudas.js';
+import {
+  adminApi,
+  cargarBlanco,
+  entrarComoLider,
+  esperarOutboxVacio,
+  torneoIniciado,
+} from './ayudas.js';
 
 /**
  * El admin no puede editar un blanco que ya se tiró.
@@ -24,9 +30,11 @@ test('un blanco con puntajes queda bloqueado de verdad', async ({ browser, reque
   await entrarComoLider(page, torneo.tournamentId, 'Bloqueado', patrulla.username, patrulla.pin);
 
   // Se carga el blanco 1 entero y se espera a que llegue al servidor: recién
-  // ahí queda bloqueado de verdad.
+  // ahí queda bloqueado de verdad. Se mira el outbox y no el indicador: «Al día»
+  // puede verse antes de que el worker tome las ops recién encoladas, y en el CI
+  // la API respondía `[]` porque el puntaje todavía no había salido.
   await cargarBlanco(page, 0, '3d');
-  await expect(page.getByTestId('sync-badge')).toContainText(/Al día/i, { timeout: 60_000 });
+  await esperarOutboxVacio(page);
 
   // 1 · La API lo reporta como bloqueado.
   const { lockedTargets } = await api.get<{ lockedTargets: number[] }>(
