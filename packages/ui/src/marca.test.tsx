@@ -68,6 +68,14 @@ describe('Logo', () => {
   });
 });
 
+function EnlaceDePrueba(p: { href: string; className?: string; children: ReactNode }) {
+  return (
+    <a data-propio href={p.href} className={p.className}>
+      {p.children}
+    </a>
+  );
+}
+
 describe('Footer', () => {
   /**
    * **El pie es de la landing, y es estático** (`REF7-4`, `DISENO.md` §4.17). Va al final del
@@ -85,13 +93,6 @@ describe('Footer', () => {
   });
 
   it('enlaza las páginas de la liga con el enlace de quien lo monta', () => {
-    function EnlaceDePrueba(p: { href: string; className?: string; children: ReactNode }) {
-      return (
-        <a data-propio href={p.href} className={p.className}>
-          {p.children}
-        </a>
-      );
-    }
     render(<Footer enlace={EnlaceDePrueba} />);
 
     for (const [nombre, href] of [

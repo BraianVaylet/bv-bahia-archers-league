@@ -16,12 +16,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('useTituloDePagina', () => {
-  function Pagina({ titulo }: { readonly titulo?: string }) {
-    useTituloDePagina(titulo);
-    return null;
-  }
+function Pagina({ titulo }: { readonly titulo?: string }) {
+  useTituloDePagina(titulo);
+  return null;
+}
 
+describe('useTituloDePagina', () => {
   beforeEach(() => {
     document.title = '';
   });
@@ -52,30 +52,36 @@ describe('useTituloDePagina', () => {
   });
 });
 
-describe('useAlCambiarDeRuta', () => {
-  function Arnes({
-    pathname,
-    conH1 = true,
-    conTitulo = false,
-    conScroll = true,
-  }: {
-    readonly pathname: string;
-    readonly conH1?: boolean;
-    readonly conTitulo?: boolean;
-    readonly conScroll?: boolean;
-  }) {
-    useAlCambiarDeRuta(pathname);
-    return (
-      <div>
-        {conTitulo && <span data-titulo-de-pagina>Encabezado</span>}
-        <input aria-label="buscar" />
-        <div {...(conScroll ? { 'data-scroll-principal': '' } : {})} data-testid="scroll">
-          {conH1 && <h1>Pantalla</h1>}
-        </div>
+function Arnes({
+  pathname,
+  conH1 = true,
+  conTitulo = false,
+  conScroll = true,
+}: {
+  readonly pathname: string;
+  readonly conH1?: boolean;
+  readonly conTitulo?: boolean;
+  readonly conScroll?: boolean;
+}) {
+  useAlCambiarDeRuta(pathname);
+  return (
+    <div>
+      {conTitulo && <span data-titulo-de-pagina>Encabezado</span>}
+      <input aria-label="buscar" />
+      <div {...(conScroll ? { 'data-scroll-principal': '' } : {})} data-testid="scroll">
+        {conH1 && <h1>Pantalla</h1>}
       </div>
-    );
-  }
+    </div>
+  );
+}
 
+function ConTabindex({ pathname }: { readonly pathname: string }) {
+  useAlCambiarDeRuta(pathname);
+  // biome-ignore lint/a11y/noNoninteractiveTabindex: es justo lo que se prueba, que el hook respete un tabindex ya puesto.
+  return <h1 tabIndex={0}>Pantalla</h1>;
+}
+
+describe('useAlCambiarDeRuta', () => {
   const scroller = () => document.querySelector<HTMLElement>('[data-scroll-principal]');
 
   it('en el primer render no mueve nada: la página recién abierta ya está arriba', () => {
@@ -153,11 +159,6 @@ describe('useAlCambiarDeRuta', () => {
   });
 
   it('no pisa un tabindex que el elemento ya traía', () => {
-    function ConTabindex({ pathname }: { readonly pathname: string }) {
-      useAlCambiarDeRuta(pathname);
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: es justo lo que se prueba, que el hook respete un tabindex ya puesto.
-      return <h1 tabIndex={0}>Pantalla</h1>;
-    }
     const { rerender, getByRole } = render(<ConTabindex pathname="/a" />);
 
     rerender(<ConTabindex pathname="/b" />);
