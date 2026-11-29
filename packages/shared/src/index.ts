@@ -21,6 +21,7 @@ export * from './numeros.js';
 export * from './patrolling.js';
 export * from './podio.js';
 export * from './ranking.js';
+export * from './resumenDeTarjeta.js';
 export * from './schemas.js';
 export * from './scoring.js';
 export * from './stats.js';

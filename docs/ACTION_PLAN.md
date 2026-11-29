@@ -1077,7 +1077,8 @@ _(Hecho, en el mismo PR que `FE-49` y `FE-50`. **Desvío:** sin campo `modalidad
 - La tarjeta suma el blanco de inicio de la patrulla (`startTargetIndex`), para el orden del gráfico (decisión 7). Ya es público desde la decisión 1 de la Fase 10.
 **DoD:** tests de servicio de la lista blanca (siguen sin salir DNI, PIN, usuario ni `archerId`); test de que `modalidades` cuenta bien un torneo multitarget; `FUNCTIONAL.md` §5.3 actualizado.
 
-### `[ ] SH-15` · Dominio: resumen de la tarjeta por modalidad y evolución · **TDD**
+### `[x] SH-15` · Dominio: resumen de la tarjeta por modalidad y evolución · **TDD**
+_(Hecho. **Desvío:** `resumenDeTarjeta` es nueva, en `shared/src/resumenDeTarjeta.ts`: `participantStats` recibe otra forma de entrada y cuenta inner y dieces. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/shared/src/stats.ts`, `stats.test.ts`
 **Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §10 · decisión 7
 **Depende de:** `SH-13`.
@@ -1127,7 +1128,8 @@ _(Hecho. Verificado contra datos locales a 360 y 1280 px. Ver `docs/BITACORA.md`
 - Tablas: `Puntaje · 1er anillo · 2do anillo · X · M · %`, con la `X` según la decisión 8. Encabezados con `<abbr>`; si a 320 px no entran, «1er» / «2do» con el título completo en el `abbr`. La leyenda debajo de la primera tabla.
 **DoD:** tests de página: torneo sólo de 3D → sin columna `X`; multitarget → columna `X` con la nota; los dos datos destacados; sin scroll horizontal del cuerpo a 320 px (la tabla en su contenedor con `overflow-x: auto`); captura a 360 y 1280 px en claro y oscuro; `web-design-guidelines`.
 
-### `[ ] FE-51` · Tarjeta del arquero: anillos, desglose por modalidad y gráfico · P1
+### `[x] FE-51` · Tarjeta del arquero: anillos, desglose por modalidad y gráfico · P1
+_(Hecho. El gráfico es `GraficoDelRecorrido`, nuevo en `@bal/ui`. La tarjeta, la ficha y el alta se cargan bajo demanda: la landing bajó a 96,82 KB. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/landing/src/pages/Scorecard.tsx`, `packages/ui/src/GraficoDeEvolucion.tsx` (o uno nuevo `GraficoDelRecorrido.tsx`)
 **Depende de:** `BE-33`, `SH-15`, `FE-49`.
 - Las cajas `X` y `10` pasan a «1er anillo», «2do anillo», `X` (si corresponde) y `M`.

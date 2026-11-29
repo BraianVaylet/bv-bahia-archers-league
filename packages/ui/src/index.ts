@@ -60,6 +60,11 @@ export {
   type PuntoDeEvolucion,
 } from './GraficoDeEvolucion.js';
 export {
+  GraficoDelRecorrido,
+  type GraficoDelRecorridoProps,
+  type PuntoDelRecorrido,
+} from './GraficoDelRecorrido.js';
+export {
   type ColorDeParte,
   GraficoDeTorta,
   type GraficoDeTortaProps,

@@ -114,7 +114,9 @@ Al entrar a un torneo:
 
 Ruta `/torneos/:id/participantes/:participantId`. Se llega tocando el nombre de un arquero en los resultados de un torneo **publicado**.
 
-Muestra, de ese arquero en ese torneo: quién es (categoría, estaca), el puntaje total sobre el máximo del recorrido, el porcentaje, los conteos de `X`, `10` y `M`, y **cada flecha de cada blanco**, en el orden del recorrido y de mayor a menor (notación de planilla).
+Muestra, de ese arquero en ese torneo: quién es (categoría, estaca), el puntaje total sobre el máximo del recorrido, el porcentaje, los conteos de 1er anillo, 2do anillo, `X` (sólo si hubo blancos de 18 m o aire libre) y `M`, y **cada flecha de cada blanco**, en el orden del recorrido y de mayor a menor (notación de planilla).
+
+Desde `FE-51` (2026-11-29), además: **por modalidad** —sólo si el torneo es multitarget— el recorrido entero y cada modalidad con puntaje, `%`, anillos, `X` y `M`; y el **gráfico del recorrido** arriba de «Flechas por blanco»: barras con el `%` de cada blanco y una línea con el `%` acumulado, en el orden en que los tiró, con sus datos en una tabla plegada. Al pie, la leyenda de los anillos.
 
 - Cada flecha lleva su token. Si el token no dice lo que vale —`X` vale 10, `M` vale 0— el valor va debajo; si ya lo dice (`9`), no se repite.
 - Un blanco donde al arquero no se le cargó nada dice «Sin puntaje»: **no es un cero**. Un blanco tirado todo a `M` sí vale cero, y muestra sus flechas.

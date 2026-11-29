@@ -381,6 +381,8 @@ Si persiste, puesto compartido.
 ### Por participante en un torneo
 `total` · `normalizedPct` · promedio por flecha y por blanco · mejor y peor blanco · `xCount` · `tenCount` · `innerCount` · `mCount` · evolución blanco a blanco · distribución por anillo · desglose por modalidad (cuánto sumó en los 3D vs en los de campo).
 
+**La tarjeta pública** (`resumenDeTarjeta`, `SH-15`, 2026-11-29) muestra, para el recorrido entero y para cada modalidad tirada: puntaje sobre el máximo de lo tirado, `%`, 1er anillo, 2do anillo, `X` (`null` fuera de 18 m y aire libre: no es un cero) y `M`. Y la evolución en el **orden en que se tiró** —el recorrido rotado desde el blanco de inicio de la patrulla—, con el `%` de cada blanco y el `%` acumulado, cuyo último punto es el `%` del recorrido. Los blancos sin tirar no entran.
+
 ### Por torneo
 Total de `X`, de `10` y de `M` · promedio general y por categoría · mejor puntaje general y por categoría · distribución agregada · cantidad de blancos completados por patrulla.
 
