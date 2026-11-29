@@ -95,6 +95,24 @@ export function valoresDeAnillo(modality: Modality): ValoresDeAnillo {
   return { primero, segundo };
 }
 
+/** Tokens que caen en el 1er y en el 2do anillo de una modalidad, en el orden de su set. */
+export interface TokensDeAnillo {
+  readonly primero: readonly string[];
+  readonly segundo: readonly string[];
+}
+
+/**
+ * Qué se anota en cada anillo: `X` y `10` en 18 m, `6` en campo, `11` en 3D…
+ * Es lo que explica la leyenda de la landing; se deriva de `valoresDeAnillo`
+ * para que el texto no se separe nunca de la cuenta.
+ */
+export function tokensDeAnillo(modality: Modality): TokensDeAnillo {
+  const cfg = SCORING[modality];
+  const { primero, segundo } = valoresDeAnillo(modality);
+  const conValor = (valor: number) => cfg.scoringSet.filter((t) => lookupValue(cfg, t) === valor);
+  return { primero: conValor(primero), segundo: conValor(segundo) };
+}
+
 /** Puntaje máximo posible de un blanco. */
 export function maxTargetScore(modality: Modality, arrows: number): number {
   return SCORING[modality].maxPerArrow * arrows;

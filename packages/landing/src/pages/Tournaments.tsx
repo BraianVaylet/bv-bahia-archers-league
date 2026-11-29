@@ -17,6 +17,7 @@ import {
   ESTADO_DE_TORNEO,
   formatearFecha,
   formatearMonto,
+  type Modality,
   type ParteDeModalidad,
   rankByCategory,
   SCORING,
@@ -35,6 +36,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { BotonPreinscripcion } from '../components/BotonPreinscripcion.js';
+import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
 import { type ProximaFecha, ProximasFechas } from '../components/portada/ProximasFechas.js';
 import {
   Cabecera,
@@ -42,6 +44,7 @@ import {
   Celda,
   Cuerpo,
   clasesDeTarjeta,
+  Dato,
   EnlaceInterno,
   Fallo,
   Fila,
@@ -74,13 +77,12 @@ interface Resultado {
   readonly category: BowCategory;
   readonly total: number;
   readonly normalizedPct: number;
-  readonly innerCount: number;
-  readonly xCount: number;
-  readonly tenCount: number;
-  readonly mCount: number;
-  /** Desempatan el podio (`SH-14`). */
+  /** 1er y 2do anillo: desempatan el podio (`SH-14`) y son sus columnas (`FE-50`). */
   readonly firstRingCount: number;
   readonly secondRingCount: number;
+  /** Sólo dice algo si el torneo tiene blancos de 18 m o aire libre (decisión 8). */
+  readonly xCount: number;
+  readonly mCount: number;
 }
 
 interface TorneoDetalle {
@@ -179,12 +181,29 @@ export function TournamentsPage() {
 
 // ── Detalle ──────────────────────────────────────────────────────────────────
 
+/** Cómo se muestra la columna `X` según las modalidades del recorrido (decisión 8 de la Fase 11). */
+interface ColumnaX {
+  /** Hay al menos un blanco de 18 m o aire libre: si no, la `X` da siempre 0 y no se muestra. */
+  readonly visible: boolean;
+  /** Además hay campo o 3D: la `X` no cuenta esos blancos, y el encabezado lo aclara. */
+  readonly conNota: boolean;
+}
+
+const NOTA_DE_LA_X = 'Sólo en los blancos de 18 m y aire libre';
+
+function columnaX(modalidades: readonly Modality[]): ColumnaX {
+  const conX = modalidades.filter((m) => SCORING[m].hasX).length;
+  return { visible: conX > 0, conNota: conX > 0 && conX < modalidades.length };
+}
+
 function Podios({
   torneoId,
   resultados,
+  x,
 }: {
   readonly torneoId: string;
   readonly resultados: readonly Resultado[];
+  readonly x: ColumnaX;
 }) {
   // El mismo `rankByCategory` que usa el servidor al publicar: la landing no
   // reordena por su cuenta ni inventa un criterio de desempate.
@@ -207,8 +226,20 @@ function Podios({
               <th className="py-1 pr-2 font-medium">#</th>
               <th className="py-1 pr-2 font-medium">Arquero</th>
               <th className="py-1 pr-2 font-medium text-right">Puntaje</th>
-              <th className="py-1 pr-2 font-medium text-right">X</th>
-              <th className="py-1 pr-2 font-medium text-right">10</th>
+              {/* Qué cuenta cada anillo lo explica la leyenda de abajo (`FE-49`). */}
+              <th className="py-1 pr-2 font-medium text-right">1er anillo</th>
+              <th className="py-1 pr-2 font-medium text-right">2do anillo</th>
+              {x.visible && (
+                <th className="py-1 pr-2 font-medium text-right">
+                  {x.conNota ? (
+                    <abbr title={NOTA_DE_LA_X} className="cursor-help">
+                      X
+                    </abbr>
+                  ) : (
+                    'X'
+                  )}
+                </th>
+              )}
               <th className="py-1 pr-2 font-medium text-right">M</th>
               <th className="py-1 font-medium text-right">%</th>
             </Cabecera>
@@ -244,12 +275,17 @@ function Podios({
                   <Celda etiqueta="Puntaje" className="text-right font-mono font-semibold">
                     {e.entry.total}
                   </Celda>
-                  <Celda etiqueta="X" enLinea className="text-right font-mono">
-                    {e.entry.xCount}
+                  <Celda etiqueta="1er anillo" enLinea className="text-right font-mono">
+                    {e.entry.firstRingCount}
                   </Celda>
-                  <Celda etiqueta="10" enLinea className="text-right font-mono">
-                    {e.entry.tenCount}
+                  <Celda etiqueta="2do anillo" enLinea className="text-right font-mono">
+                    {e.entry.secondRingCount}
                   </Celda>
+                  {x.visible && (
+                    <Celda etiqueta="X" enLinea className="text-right font-mono">
+                      {e.entry.xCount}
+                    </Celda>
+                  )}
                   <Celda etiqueta="M" enLinea className="text-right font-mono">
                     {e.entry.mCount}
                   </Celda>
@@ -302,6 +338,8 @@ export function TournamentPage() {
   // `FE-43`: una próxima fecha (`BE-29`). Inscriptos y patrullas, sin avance ni resultados.
   const proxima = t.status === 'sin_iniciar';
   const inscriptos = t.patrols.flatMap((p) => p.members);
+  const modalidadesDelRecorrido = t.targets.map((b) => b.modality);
+  const modalidades = distribucionDeModalidades(modalidadesDelRecorrido);
 
   return (
     <Screen>
@@ -322,9 +360,18 @@ export function TournamentPage() {
           )}
         </div>
 
-        <p className="pt-2 text-[var(--ink-muted)]">
-          {formatearFecha(t.date)} · {t.targets.length} blancos · máximo {t.maxPossibleScore}
-        </p>
+        <p className="pt-2 text-[var(--ink-muted)]">{formatearFecha(t.date)}</p>
+
+        {/* `FE-50`: lo que define el recorrido, en grande. Antes iba en la línea de la fecha. */}
+        <dl className="grid grid-cols-2 gap-2 pt-3 sm:max-w-sm" data-testid="datos-del-recorrido">
+          <Dato etiqueta="Blancos" valor={t.targets.length} />
+          <Dato etiqueta="Puntaje máximo" valor={t.maxPossibleScore} />
+        </dl>
+        {modalidades.length > 1 && (
+          <p className="pt-2 text-sm text-[var(--ink-muted)]" data-testid="mezcla-de-modalidades">
+            {modalidades.map((m) => `${m.count} de ${SCORING[m.modality].label}`).join(' · ')}
+          </p>
+        )}
         {t.description && <p className="pt-2">{t.description}</p>}
         <BotonPreinscripcion href={t.registrationUrl} className="pt-3" />
       </div>
@@ -349,7 +396,12 @@ export function TournamentPage() {
         </p>
       )}
 
-      {t.results && <Podios torneoId={t.id} resultados={t.results} />}
+      {t.results && (
+        <>
+          <Podios torneoId={t.id} resultados={t.results} x={columnaX(modalidadesDelRecorrido)} />
+          <LeyendaDeAnillos modalidades={modalidadesDelRecorrido} />
+        </>
+      )}
 
       {proxima && <Inscriptos inscriptos={inscriptos} />}
 

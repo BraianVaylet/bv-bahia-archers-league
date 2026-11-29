@@ -946,8 +946,8 @@ describe('TournamentPage', () => {
                 category: 'raso',
                 total: 40,
                 normalizedPct: 76.92,
-                innerCount: 1,
-                tenCount: 2,
+                firstRingCount: 1,
+                secondRingCount: 2,
                 mCount: 1,
               },
               {
@@ -956,8 +956,8 @@ describe('TournamentPage', () => {
                 category: 'raso',
                 total: 45,
                 normalizedPct: 86.54,
-                innerCount: 3,
-                tenCount: 4,
+                firstRingCount: 3,
+                secondRingCount: 4,
                 mCount: 0,
               },
             ],
@@ -992,9 +992,9 @@ describe('TournamentPage', () => {
                 category: 'raso',
                 total: 45,
                 normalizedPct: 86.54,
-                innerCount: 3,
+                firstRingCount: 3,
                 xCount: 3,
-                tenCount: 4,
+                secondRingCount: 4,
                 mCount: 0,
               },
               {
@@ -1004,9 +1004,9 @@ describe('TournamentPage', () => {
                 category: 'raso',
                 total: 40,
                 normalizedPct: 76.92,
-                innerCount: 1,
+                firstRingCount: 1,
                 xCount: 1,
-                tenCount: 2,
+                secondRingCount: 2,
                 mCount: 1,
               },
             ],
@@ -1025,6 +1025,137 @@ describe('TournamentPage', () => {
     expect(within(podio).getByRole('link', { name: /Gómez, Ana/ })).toHaveAttribute(
       'href',
       '/torneos/t1/participantes/p-ana',
+    );
+  });
+
+  /** `FE-50`: lo que define el torneo, a la vista y no en una línea gris. */
+  it('destaca la cantidad de blancos, el máximo y la mezcla de modalidades', async () => {
+    servidor({ '/api/public/tournaments/t1': () => ({ json: { tournament: detalle() } }) });
+    renderDetalle();
+
+    const datos = await screen.findByTestId('datos-del-recorrido');
+    expect(within(datos).getByText('Blancos').nextElementSibling).toHaveTextContent('2');
+    expect(within(datos).getByText('Puntaje máximo').nextElementSibling).toHaveTextContent('52');
+    expect(screen.getByTestId('mezcla-de-modalidades')).toHaveTextContent('1 de 18 m · 1 de 3D');
+  });
+
+  it('un torneo de una sola modalidad no muestra la mezcla', async () => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: { tournament: detalle({ targets: [{ index: 1, modality: '3d', arrows: 2 }] }) },
+      }),
+    });
+    renderDetalle();
+
+    await screen.findByTestId('datos-del-recorrido');
+    expect(screen.queryByTestId('mezcla-de-modalidades')).not.toBeInTheDocument();
+  });
+
+  const resultado = (o: Record<string, unknown>) => ({
+    firstName: 'Juan',
+    lastName: 'Pérez',
+    category: 'raso',
+    total: 40,
+    normalizedPct: 76.92,
+    firstRingCount: 2,
+    secondRingCount: 1,
+    xCount: 1,
+    mCount: 0,
+    ...o,
+  });
+
+  const encabezados = (podio: HTMLElement) =>
+    within(podio)
+      .getAllByRole('columnheader')
+      .map((h) => h.textContent);
+
+  /** `FE-50`, decisiones 1 y 8: los anillos reemplazan a «X» y «10». */
+  it('las columnas son puntaje, 1er anillo, 2do anillo, X, M y %', async () => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: { tournament: detalle({ results: [resultado({})] }) },
+      }),
+    });
+    renderDetalle();
+
+    const podio = await screen.findByTestId('podio-raso');
+    expect(encabezados(podio)).toEqual([
+      '#',
+      'Arquero',
+      'Puntaje',
+      '1er anillo',
+      '2do anillo',
+      'X',
+      'M',
+      '%',
+    ]);
+    // Multitarget con 18 m: la X lleva la aclaración.
+    expect(
+      within(podio).getByTitle('Sólo en los blancos de 18 m y aire libre'),
+    ).toBeInTheDocument();
+  });
+
+  it('sin blancos de 18 m ni aire libre no hay columna X', async () => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: detalle({
+            targets: [
+              { index: 1, modality: '3d', arrows: 2 },
+              { index: 2, modality: 'campo', arrows: 3 },
+            ],
+            results: [resultado({ xCount: 0 })],
+          }),
+        },
+      }),
+    });
+    renderDetalle();
+
+    const podio = await screen.findByTestId('podio-raso');
+    expect(encabezados(podio)).toEqual([
+      '#',
+      'Arquero',
+      'Puntaje',
+      '1er anillo',
+      '2do anillo',
+      'M',
+      '%',
+    ]);
+  });
+
+  /** `SH-14`: el podio de la landing desempata igual que el servidor. */
+  it('a igual puntaje y 1er anillo, va primero el de más 2do anillo', async () => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: detalle({
+            results: [
+              // «Álvarez» iría primero por orden alfabético: sólo el 2do anillo lo pone segundo.
+              resultado({ lastName: 'Álvarez', secondRingCount: 1, xCount: 2 }),
+              resultado({ lastName: 'Zapata', secondRingCount: 3, xCount: 0 }),
+            ],
+          }),
+        },
+      }),
+    });
+    renderDetalle();
+
+    const filas = (await screen.findByTestId('podio-raso')).querySelectorAll('tbody tr');
+    expect(filas[0]?.textContent).toMatch(/Zapata/);
+    expect(filas[1]?.textContent).toMatch(/Álvarez/);
+  });
+
+  it('los resultados llevan la leyenda de los anillos', async () => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: { tournament: detalle({ results: [resultado({})] }) },
+      }),
+    });
+    renderDetalle();
+
+    await screen.findByTestId('podio-raso');
+    expect(screen.getByTestId('leyenda-anillos')).toHaveTextContent(
+      '¿Qué es el 1er y el 2do anillo?',
     );
   });
 

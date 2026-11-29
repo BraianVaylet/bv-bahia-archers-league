@@ -11,6 +11,7 @@
 import { armarTarjetaDePuntajes, resultadosVisibles } from '@bal/shared';
 import type { ObjectId } from 'mongodb';
 import { notFound } from '../lib/errors.js';
+import * as patrolRepo from '../repositories/patrolRepo.js';
 import * as scoreRepo from '../repositories/scoreRepo.js';
 import * as tournamentRepo from '../repositories/tournamentRepo.js';
 
@@ -30,7 +31,10 @@ export async function tarjetaDeParticipante(tournamentId: ObjectId, participantI
     throw notFound();
   }
 
-  const puntajes = await scoreRepo.listScoresOfParticipant(participante._id);
+  const [puntajes, patrulla] = await Promise.all([
+    scoreRepo.listScoresOfParticipant(participante._id),
+    patrolRepo.findById(participante.patrolId),
+  ]);
   const tarjeta = armarTarjetaDePuntajes(torneo.targets, puntajes);
 
   // Lista blanca, campo por campo: el participante tiene la firma, si pagó y el
@@ -54,6 +58,11 @@ export async function tarjetaDeParticipante(tournamentId: ObjectId, participantI
     xCount: participante.xCount,
     tenCount: participante.tenCount,
     mCount: participante.mCount,
+    firstRingCount: participante.firstRingCount,
+    secondRingCount: participante.secondRingCount,
+    // Desde dónde arrancó su patrulla: ordena el gráfico como se tiró (decisión 7 de la
+    // Fase 11). Ya es público en el detalle del torneo. Sin patrulla, el recorrido en orden.
+    startTargetIndex: patrulla?.startTargetIndex ?? 1,
     rows: tarjeta.rows,
   };
 }

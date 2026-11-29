@@ -998,7 +998,7 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 
 # Fase 11 — Anillos, tarjeta por modalidad y sección «Arqueros» · P1
 
-> Pedido del autor, 2026-11-29. Tres frentes de la landing: la página del torneo (blancos y máximo a la vista, columnas que sirvan para todas las modalidades), la tarjeta del arquero (desglose por modalidad y gráfico del recorrido) y una sección pública nueva con la ficha histórica de cada arquero. **Las decisiones 1 a 5 quedaron confirmadas el 2026-11-29; de la 6 a la 10 son propuestas que se confirman antes de arrancar la tarea que las usa.**
+> Pedido del autor, 2026-11-29. Tres frentes de la landing: la página del torneo (blancos y máximo a la vista, columnas que sirvan para todas las modalidades), la tarjeta del arquero (desglose por modalidad y gráfico del recorrido) y una sección pública nueva con la ficha histórica de cada arquero. **Las decisiones 1 a 5 y 7 a 10 quedaron confirmadas el 2026-11-29; la 6 es una propuesta que se confirma antes de `SH-16`.**
 
 ### Qué ya existe (relevado el 2026-11-29)
 
@@ -1027,10 +1027,10 @@ _(Hecho: `e2e/fase-10.spec.ts`, 4 casos, verdes contra el stack real. Ver `docs/
 | 4 | ¿Qué pasa con la ficha de temporada? | **Una sola ficha histórica** en `/arqueros/:id`, con una sección «Por temporada» que conserva lo que se ve hoy. El ranking enlaza a la misma página. Confirmada 2026-11-29. |
 | 5 | Desempate de la **liga** (§9.3) | Igual que el podio: mejor de N → 1er anillo acumulado → 2do anillo acumulado → menos `M`. Confirmada 2026-11-29. |
 | 6 | ¿Qué cuenta como «podio» en la ficha? | _Propuesta:_ puesto 1, 2 o 3 **en su categoría** de un torneo publicado, que es el podio con medalla. Los puestos compartidos cuentan (dos segundos son dos podios). Se muestran por medalla: 🥇 N · 🥈 N · 🥉 N. |
-| 7 | Gráfico de la tarjeta: ¿qué ejes? | _Propuesta:_ eje X, los blancos **en el orden en que los tiró** (desde su blanco de inicio), rotulados con el número de blanco. Eje Y, el `%` de cada blanco (puntaje / máximo del blanco) y una segunda línea con el `%` acumulado. Si el torneo es multitarget, el punto lleva la modalidad en el tooltip y en la tabla alternativa. |
-| 8 | ¿Cuándo se ve la columna `X`? | _Propuesta:_ sólo si el torneo tiene al menos un blanco de 18 m o aire libre. El encabezado lleva la nota «sólo 18 m y aire libre» cuando el torneo además tiene blancos de campo o 3D. |
-| 9 | ¿Cómo se explican los términos? | _Propuesta:_ un componente `LeyendaDeAnillos` que se arma **desde `SCORING`** (el texto nunca se separa del dominio) con una fila por modalidad del torneo: «1er anillo», «2do anillo», «X». Se muestra plegado (`<details>`) debajo de cada tabla de resultados, de la tarjeta y de la ficha. Los encabezados llevan `<abbr title>`. |
-| 10 | ¿Dónde viven los datos nuevos? | _Propuesta:_ rollups nuevos `firstRingCount` y `secondRingCount` en `scores` y `participants`, calculados por el servidor como el resto (regla 1), con backfill desde las flechas (`db/reconcile.ts`). En `standings`: `totalFirstRing`, `totalSecondRing`, y `totalX` pasa a guardar **de verdad** las `X`. `innerCount` y `tenCount` se conservan hasta `BE-36`. El desglose por modalidad de la ficha histórica se calcula **al leer**, agrupando `scores` en el repositorio. |
+| 7 | Gráfico de la tarjeta: ¿qué ejes? | Confirmada 2026-11-29. Eje X, los blancos **en el orden en que los tiró** (desde su blanco de inicio), rotulados con el número de blanco. Eje Y, el `%` de cada blanco (puntaje / máximo del blanco) y una segunda línea con el `%` acumulado. Si el torneo es multitarget, el punto lleva la modalidad en el tooltip y en la tabla alternativa. |
+| 8 | ¿Cuándo se ve la columna `X`? | Confirmada 2026-11-29. Sólo si el torneo tiene al menos un blanco de 18 m o aire libre. El encabezado lleva la nota «sólo 18 m y aire libre» cuando el torneo además tiene blancos de campo o 3D. |
+| 9 | ¿Cómo se explican los términos? | Confirmada 2026-11-29. Un componente `LeyendaDeAnillos` que se arma **desde `SCORING`** (el texto nunca se separa del dominio) con una fila por modalidad del torneo: «1er anillo», «2do anillo», «X». Se muestra plegado (`<details>`) debajo de cada tabla de resultados, de la tarjeta y de la ficha. Los encabezados llevan `<abbr title>`. |
+| 10 | ¿Dónde viven los datos nuevos? | Implementada en `BE-32`. Rollups nuevos `firstRingCount` y `secondRingCount` en `scores` y `participants`, calculados por el servidor como el resto (regla 1), con backfill desde las flechas (`db/reconcile.ts`). En `standings`: `totalFirstRing`, `totalSecondRing`, y `totalX` pasa a guardar **de verdad** las `X`. `innerCount` y `tenCount` se conservan hasta `BE-36`. El desglose por modalidad de la ficha histórica se calcula **al leer**, agrupando `scores` en el repositorio. |
 
 ### Antes de deployar la fase
 
@@ -1069,7 +1069,8 @@ _(Hecho. **Desvío:** el backfill es una migración al arrancar (`migrarAnillos`
 - `standings`: `totalFirstRing`, `totalSecondRing`, `totalX` con las `X` reales.
 **DoD:** tests de servicio: anotar, corregir y reanotar un blanco dejan los rollups iguales a recalcularlos desde cero; el sync no cambia de forma (los tests de `BE-10` verdes sin tocarlos); el script dos veces seguidas no cambia nada la segunda; `--dry-run` no escribe; `docs/TECHNICAL.md` (modelo de datos) actualizado; `/security-review`.
 
-### `[ ] BE-33` · Detalle y tarjeta públicos con los anillos · P1
+### `[x] BE-33` · Detalle y tarjeta públicos con los anillos · P1
+_(Hecho, en el mismo PR que `FE-49` y `FE-50`. **Desvío:** sin campo `modalidades`: el detalle ya trae `targets` y la landing los cuenta con `distribucionDeModalidades`. La tarjeta conserva `innerCount`/`tenCount` hasta `FE-51`. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/api/src/services/tournamentQueryService.ts`, `tarjetaService.ts`, `routes/publico.ts`
 **Depende de:** `BE-32`.
 - Cada fila de resultados lleva `firstRingCount`, `secondRingCount`, `xCount` y `mCount`; **sale** `tenCount`. El detalle suma `modalidades`: cuántos blancos de cada una (para el encabezado de `FE-50` y la decisión 8).
@@ -1109,7 +1110,8 @@ _(Hecho. **Desvío:** el backfill es una migración al arrancar (`migrarAnillos`
 
 ### Hilo B — Landing
 
-### `[ ] FE-49` · Leyenda de anillos · P1
+### `[x] FE-49` · Leyenda de anillos · P1
+_(Hecho. Los tokens de cada anillo salen de `tokensDeAnillo`, nuevo en `@bal/shared`. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/landing/src/components/LeyendaDeAnillos.tsx`
 **Referencia:** decisión 9
 **Depende de:** `SH-13`.
@@ -1117,7 +1119,8 @@ _(Hecho. **Desvío:** el backfill es una migración al arrancar (`migrarAnillos`
 - Ningún color de estaca (regla 8). El `summary` llega a 44 px (regla 9).
 **DoD:** test de componente: con campo y 3D no muestra la nota de la `X`; con 18 m la muestra; el texto cambia si cambia `SCORING` (sin strings de valores escritos a mano).
 
-### `[ ] FE-50` · Página del torneo: blancos y máximo a la vista, columnas nuevas · P1
+### `[x] FE-50` · Página del torneo: blancos y máximo a la vista, columnas nuevas · P1
+_(Hecho. Verificado contra datos locales a 360 y 1280 px. Ver `docs/BITACORA.md`, entrada del 2026-11-29.)_
 **Archivos:** `packages/landing/src/pages/Tournaments.tsx`
 **Depende de:** `BE-33`, `FE-49`.
 - El encabezado deja de decir «20 blancos · máximo 540» en una línea gris y pasa a dos datos destacados («Blancos 20», «Puntaje máximo 540»), más la mezcla de modalidades si es multitarget («8 de 3D · 6 de campo · 6 de 18 m»).

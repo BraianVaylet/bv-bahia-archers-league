@@ -916,6 +916,40 @@ describe('endpoints públicos', () => {
     expect(body.tournament.results.map((r) => r.total).sort((a, b) => b - a)).toEqual([51, 39]);
   });
 
+  /**
+   * Cada fila de resultados, por lista blanca (`BE-33`): los anillos en vez de los
+   * dieces, que en campo y 3D daban siempre 0. Ni el inner ni el `tenCount` salen más.
+   */
+  it('cada resultado trae 1er anillo, 2do anillo, X y M, y nada más', async () => {
+    const c = await admin();
+    const { tournamentId } = await torneoNuevo(c);
+    await c.post(`/api/admin/tournaments/${tournamentId}/start`);
+    await completarTorneo(tournamentId);
+    await c.post(`/api/admin/tournaments/${tournamentId}/publish`);
+
+    const body = (await (
+      await cliente().get(`/api/public/tournaments/${tournamentId}`)
+    ).json()) as { tournament: { results: Record<string, unknown>[] } };
+
+    const primero = body.tournament.results.find((r) => r.total === 51);
+    expect(Object.keys(primero ?? {}).sort()).toEqual(
+      [
+        'category',
+        'firstName',
+        'firstRingCount',
+        'id',
+        'lastName',
+        'mCount',
+        'normalizedPct',
+        'secondRingCount',
+        'total',
+        'xCount',
+      ].sort(),
+    );
+    // 3D `11 11`: dos de 1er anillo. Sala `X 10 9`: dos de 1er anillo, uno de 2do y una X.
+    expect(primero).toMatchObject({ firstRingCount: 4, secondRingCount: 1, xCount: 1, mCount: 0 });
+  });
+
   it('el ranking separa a los que todavía no clasifican', async () => {
     const c = await admin();
     const { seasonId, tournamentId } = await torneoNuevo(c);
@@ -1080,6 +1114,35 @@ describe('tarjeta de puntajes de un arquero', () => {
       );
       expect(res.status).toBe(404);
     }
+  });
+
+  /** Para ordenar el gráfico como se tiró (decisión 7 de la Fase 11). */
+  it('trae el blanco de inicio de su patrulla y sus anillos', async () => {
+    const c = await admin();
+    const { tournamentId, resultados } = await torneoPublicado(c);
+    const primero = resultados.find((r) => r.total === 51);
+
+    const detalle = (await (
+      await cliente().get(`/api/public/tournaments/${tournamentId}`)
+    ).json()) as {
+      tournament: { patrols: { startTargetIndex: number; members: { lastName: string }[] }[] };
+    };
+    const { scorecard } = (await (
+      await cliente().get(`/api/public/tournaments/${tournamentId}/participants/${primero?.id}`)
+    ).json()) as {
+      scorecard: {
+        archer: { lastName: string };
+        startTargetIndex: number;
+        firstRingCount: number;
+        secondRingCount: number;
+      };
+    };
+
+    const suPatrulla = detalle.tournament.patrols.find((p) =>
+      p.members.some((m) => m.lastName === scorecard.archer.lastName),
+    );
+    expect(scorecard.startTargetIndex).toBe(suPatrulla?.startTargetIndex);
+    expect([scorecard.firstRingCount, scorecard.secondRingCount]).toEqual([4, 1]);
   });
 
   // La ruta es pública: lo que se serializa va por lista blanca.

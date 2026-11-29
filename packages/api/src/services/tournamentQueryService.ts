@@ -157,13 +157,12 @@ export async function detallePublico(id: ObjectId, ahora: Date = new Date()) {
           category: m.category,
           total: m.total,
           normalizedPct: m.normalizedPct,
-          innerCount: m.innerCount,
-          xCount: m.xCount,
-          tenCount: m.tenCount,
-          mCount: m.mCount,
-          // Desempatan el podio que arma la landing (`SH-14`).
+          // Los anillos desempatan el podio que arma la landing (`SH-14`) y son sus columnas
+          // (`FE-50`). El inner y los dieces ya no salen: en campo y 3D los dieces daban 0.
           firstRingCount: m.firstRingCount,
           secondRingCount: m.secondRingCount,
+          xCount: m.xCount,
+          mCount: m.mCount,
         })),
     },
   };
