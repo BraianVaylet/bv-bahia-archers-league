@@ -9,6 +9,7 @@ import {
   sortArrowsDescending,
   tokenValue,
   validateTargetScore,
+  valoresDeAnillo,
 } from '../src/index';
 
 /**
@@ -131,6 +132,22 @@ describe('maxPossibleScore', () => {
   });
 });
 
+/**
+ * 1er y 2do anillo (SH-13): por valor. El 1er anillo es el máximo de la
+ * modalidad y el 2do, el valor siguiente. Ver docs/DOMAIN_WA.md §1, decisión 1
+ * de la Fase 11.
+ */
+describe('valoresDeAnillo', () => {
+  it.each([
+    ['sala', 10, 9],
+    ['aire_libre', 10, 9],
+    ['campo', 6, 5],
+    ['3d', 11, 10],
+  ] as const)('%s: 1er anillo %i, 2do anillo %i', (modalidad, primero, segundo) => {
+    expect(valoresDeAnillo(modalidad)).toEqual({ primero, segundo });
+  });
+});
+
 describe('validateTargetScore', () => {
   describe('cómputo', () => {
     it('suma el total de un blanco de sala', () => {
@@ -143,6 +160,24 @@ describe('validateTargetScore', () => {
 
     it('suma el total de un blanco de campo', () => {
       expect(computar('campo', ['6', '5', 'M']).total).toBe(11);
+    });
+
+    it('en sala, X y 10 son 1er anillo y 9 es 2do; la X se cuenta aparte', () => {
+      const r = computar('sala', ['X', '10', '9']);
+      expect(r.firstRingCount).toBe(2);
+      expect(r.secondRingCount).toBe(1);
+      expect(r.xCount).toBe(1);
+    });
+
+    it.each([
+      ['aire_libre', ['10', '9', '8', '7', 'M', 'M'], 1, 1],
+      ['campo', ['6', '5', '5'], 1, 2],
+      ['3d', ['11', '10'], 1, 1],
+      ['3d', ['8', 'M'], 0, 0],
+    ] as const)('%s %j: 1er anillo %i, 2do anillo %i', (modalidad, flechas, primero, segundo) => {
+      const r = computar(modalidad, [...flechas]);
+      expect(r.firstRingCount).toBe(primero);
+      expect(r.secondRingCount).toBe(segundo);
     });
 
     it('X suma a xCount y a innerCount', () => {
