@@ -30,7 +30,7 @@ import {
   ICONO_DE_MODALIDAD,
 } from '@bal/ui';
 import { type CSSProperties, type ReactNode, useState } from 'react';
-import { Cargando, cn, Fallo } from '../../components/ui.js';
+import { Cabecera, Cargando, Celda, Cuerpo, cn, Fallo, Fila, Tabla } from '../../components/ui.js';
 import { useRecurso } from '../../lib/useRecurso.js';
 import type { TorneoDetalle } from './tipos.js';
 
@@ -210,42 +210,41 @@ function CategoriaPorModalidad({ estadisticas }: { readonly estadisticas: Estadi
       bajada="El % promedio de cada categoría. La que rindió mejor en cada modalidad va marcada."
       testid="est-categoria-modalidad"
     >
-      {/* Su propio scroll de costado si no entra: la página nunca scrollea de costado. */}
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[20rem] border-collapse text-sm">
-          <thead>
-            <tr className="border-b text-left font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-              <th scope="col" className="py-2 pr-3 font-medium">
-                Categoría
-              </th>
-              {modalidades.map((m) => (
-                <th key={m} scope="col" className="py-2 pr-3 font-medium">
-                  <ChipModalidad modality={m} compacto />
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {categorias.map((c) => (
-              <tr key={c} className="border-b">
-                <th scope="row" className="py-2 pr-3 text-left font-normal">
-                  <ChipCategoria category={c} compacto />
-                </th>
-                {modalidades.map((m) => {
-                  const pct = pctDe(c, m);
-                  const mejor = pct !== undefined && pct === mejorEn(m);
-                  return (
-                    <td
-                      key={m}
+      {/*
+        `Tabla` del proyecto: en el celular cada categoría pasa a ser una tarjeta con una fila por
+        modalidad, y la página no scrollea de costado (`DESIGN_SYSTEM.md` §7). Un solo DOM.
+      */}
+      <Tabla>
+        <Cabecera>
+          <th className="py-2 pr-3 font-medium">Categoría</th>
+          {modalidades.map((m) => (
+            // `normal-case`: la fila de encabezado va en mayúsculas, y el nombre del chip no.
+            <th key={m} className="py-2 pr-3 font-medium normal-case tracking-normal">
+              <ChipModalidad modality={m} compacto />
+            </th>
+          ))}
+        </Cabecera>
+        <Cuerpo>
+          {categorias.map((c) => (
+            <Fila key={c}>
+              <Celda className="max-sm:pb-1">
+                <ChipCategoria category={c} compacto />
+              </Celda>
+              {modalidades.map((m) => {
+                const pct = pctDe(c, m);
+                const mejor = pct !== undefined && pct === mejorEn(m);
+                return (
+                  <Celda key={m} etiqueta={SCORING[m].label}>
+                    <span
                       data-chip="modalidad"
                       style={color(COLOR_DE_MODALIDAD[m])}
-                      className="py-2 pr-3 align-middle"
+                      className="flex min-w-[6rem] flex-col gap-1 max-sm:w-1/2"
                     >
                       {pct === undefined ? (
                         <span className="text-[var(--ink-muted)]">—</span>
                       ) : (
-                        <span className="flex min-w-[5rem] flex-col gap-1">
-                          <span className="flex items-baseline gap-1.5">
+                        <>
+                          <span className="flex items-baseline gap-1.5 max-sm:justify-end">
                             <span
                               className={cn('font-mono tabular-nums', mejor && 'font-semibold')}
                             >
@@ -258,16 +257,16 @@ function CategoriaPorModalidad({ estadisticas }: { readonly estadisticas: Estadi
                             )}
                           </span>
                           <Barra pct={pct} />
-                        </span>
+                        </>
                       )}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                    </span>
+                  </Celda>
+                );
+              })}
+            </Fila>
+          ))}
+        </Cuerpo>
+      </Tabla>
     </Seccion>
   );
 }

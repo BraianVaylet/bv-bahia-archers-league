@@ -86,7 +86,7 @@ export function Pestañas({
             onClick={() => onElegir(o.clave)}
             onKeyDown={(e) => alTeclear(e, i)}
             className={cn(
-              'flex-1 min-w-0 min-h-[44px] px-2 inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-md)] border',
+              'flex-1 min-w-0 min-h-[44px] px-1.5 text-sm sm:px-2 sm:text-base inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-md)] border',
               activa
                 ? 'bg-[var(--nock-soft)] border-[var(--nock-soft)] text-[var(--ink)] font-semibold'
                 : 'bg-[var(--surface)] border-[var(--line-strong)] hover:bg-[var(--surface-2)]',
