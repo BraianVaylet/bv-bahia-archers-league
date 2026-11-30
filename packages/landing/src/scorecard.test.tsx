@@ -322,6 +322,27 @@ describe('ScorecardPage · promedio de la categoría', () => {
     expect(dato.textContent).not.toMatch(/[▲▼]|98.08%/);
   });
 
+  /**
+   * `BE-39` / `SH-19`: con 0 puntos no participó. Se muestra el promedio de los demás, sin
+   * indicador. El texto definitivo lo escribe `FE-64`; acá sólo no puede decir «▼ 0 puntos».
+   */
+  it('sin puntaje: el promedio de los demás y sin indicador', async () => {
+    conCategoria({ promedio: 60.79, diferencia: 0, sentido: 'sin-puntaje', arqueros: 3 });
+
+    const dato = await screen.findByTestId('promedio-de-categoria');
+    expect(dato).toHaveTextContent('60.79%');
+    expect(dato).toHaveTextContent('Sin puntaje: no entra en el promedio');
+    expect(dato.textContent).not.toMatch(/[▲▼]/);
+  });
+
+  it('sin puntaje y nadie más que sume: sin promedio que mostrar', async () => {
+    conCategoria({ promedio: 0, diferencia: 0, sentido: 'sin-puntaje', arqueros: 0 });
+
+    const dato = await screen.findByTestId('promedio-de-categoria');
+    expect(dato.textContent).not.toMatch(/0%/);
+    expect(dato).toHaveTextContent('—');
+  });
+
   it('una respuesta vieja sin el dato no lo muestra', async () => {
     respuestas[RUTA] = { json: tarjeta() };
     renderTarjeta();

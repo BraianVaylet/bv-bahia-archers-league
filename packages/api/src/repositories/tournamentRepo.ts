@@ -345,17 +345,18 @@ export function listCategoriasDelTorneo(
 }
 
 /**
- * El `%` y el estado de los participantes de una categoría en un torneo (`BE-38`), para el promedio
- * de la tarjeta. Usa `ix_podio_categoria`.
+ * El `%`, el puntaje y el estado de los participantes de una categoría en un torneo (`BE-38`), para
+ * el promedio de la tarjeta. El puntaje decide si cuenta: con 0 no participó (`BE-39`). Usa
+ * `ix_podio_categoria`.
  */
 export function listPctsDeCategoria(
   tournamentId: ObjectId,
   category: ParticipantDoc['category'],
-): Promise<Pick<ParticipantDoc, 'normalizedPct' | 'status'>[]> {
+): Promise<Pick<ParticipantDoc, 'normalizedPct' | 'total' | 'status'>[]> {
   return participants()
-    .find<Pick<ParticipantDoc, 'normalizedPct' | 'status'>>(
+    .find<Pick<ParticipantDoc, 'normalizedPct' | 'total' | 'status'>>(
       { tournamentId, category },
-      { projection: { _id: 0, normalizedPct: 1, status: 1 } },
+      { projection: { _id: 0, normalizedPct: 1, total: 1, status: 1 } },
     )
     .toArray();
 }

@@ -7,6 +7,9 @@
  *
  * - **Podio** es quedar 1º, 2º o 3º **en su categoría** (decisión 6). Un puesto
  *   compartido cuenta: dos segundos son dos platas.
+ * - Un torneo con **0 puntos** cuenta como jugado (y su puesto, como en la
+ *   liga) pero no entra en ninguna cuenta: marcas, anillos, modalidades ni
+ *   evolución (`SH-19`, `cuentaParaEstadisticas`).
  * - Lo mejor se mide en **porcentaje**: el bruto premiaría al recorrido más
  *   largo (`DOMAIN_WA.md` §9). El mejor bruto se muestra igual, porque es el
  *   número que el arquero recuerda.
@@ -16,6 +19,7 @@
 
 import { SCORING } from './constants.js';
 import { type BowCategory, MODALITIES, type Modality } from './domain.js';
+import { cuentaParaEstadisticas } from './estadisticasDelTorneo.js';
 import { normalizedPct } from './league.js';
 import { compareText } from './text.js';
 
@@ -199,10 +203,13 @@ function evolucionPorModalidad(ordenadas: readonly ParticipacionHistorica[]) {
 }
 
 export function fichaHistorica(participaciones: readonly ParticipacionHistorica[]): FichaHistorica {
-  const ordenadas = [...participaciones].sort(porFecha);
-  const marcas = ordenadas.map(marca);
+  // Torneos, temporadas y podios salen de todas: son hechos de «Puntajes» y de la liga. Las cuentas
+  // (marcas, anillos, modalidades, evolución), sólo de los torneos donde sumó puntos (`SH-19`).
   const puesto = (p: number) => participaciones.filter((x) => x.position === p).length;
-  const sumar = (campo: keyof Conteos) => participaciones.reduce((n, p) => n + p[campo], 0);
+  const conPuntos = participaciones.filter(cuentaParaEstadisticas);
+  const ordenadas = [...conPuntos].sort(porFecha);
+  const marcas = ordenadas.map(marca);
+  const sumar = (campo: keyof Conteos) => conPuntos.reduce((n, p) => n + p[campo], 0);
 
   return {
     torneos: participaciones.length,

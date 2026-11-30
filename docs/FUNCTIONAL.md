@@ -119,6 +119,8 @@ Publicado abre en «Puntajes»; en curso o próxima fecha, en «Información». 
 
 Las estadísticas de puntaje salen de `GET /api/public/tournaments/:id/estadisticas` (`BE-37`), que la página pide recién al abrir la pestaña. Responde **sólo agregados** —ningún id, nombre ni puntaje individual— y, como todo lo que tiene puntajes, 404 si el torneo no está publicado o está archivado.
 
+Desde `BE-39` (2026-11-30), **un arquero con 0 puntos no entra en las estadísticas**: se toma como que no participó. Vale para «Estadísticas», el promedio de la categoría en la tarjeta y la ficha de «Arqueros». En «Puntajes» sigue con su 0, y el podio y la liga no cambian. Ver [`DOMAIN_WA.md`](DOMAIN_WA.md) §10.
+
 #### 5.3.1 Tarjeta de puntajes de un arquero — `2026-10-29`
 
 Ruta `/torneos/:id/participantes/:participantId`. Se llega tocando el nombre de un arquero en los resultados de un torneo **publicado**.
@@ -127,7 +129,7 @@ Muestra, de ese arquero en ese torneo: quién es (categoría, estaca), el puntaj
 
 Desde `FE-51` (2026-11-29), además: **por modalidad** —sólo si el torneo es multitarget— el recorrido entero y cada modalidad con puntaje, `%`, anillos, `X` y `M`; y el **gráfico del recorrido** arriba de «Flechas por blanco»: barras con el `%` de cada blanco y una línea con el `%` acumulado, en el orden en que los tiró, con sus datos en una tabla plegada. Al pie, la leyenda de los anillos.
 
-Desde `FE-62` (2026-11-30): el resumen suma el **promedio de su categoría** en el torneo (él incluido) y cómo quedó: «▲ 8 puntos arriba», «▼ 3 puntos abajo», «En el promedio» o, si nadie más tiró en su categoría, «Único en su categoría». Las barras del gráfico se pintan con el color de su modalidad, con una leyenda de ícono y nombre; la línea del acumulado es de tinta neutra punteada.
+Desde `FE-62` (2026-11-30): el resumen suma el **promedio de su categoría** en el torneo (él incluido) y cómo quedó: «▲ 8 puntos arriba», «▼ 3 puntos abajo», «En el promedio» o, si nadie más tiró en su categoría, «Único en su categoría». Desde `BE-39`, si el arquero hizo 0 puntos ve el promedio de los demás y «Sin puntaje: no entra en el promedio». Las barras del gráfico se pintan con el color de su modalidad, con una leyenda de ícono y nombre; la línea del acumulado es de tinta neutra punteada.
 
 - Cada flecha lleva su token. Si el token no dice lo que vale —`X` vale 10, `M` vale 0— el valor va debajo; si ya lo dice (`9`), no se repite.
 - Un blanco donde al arquero no se le cargó nada dice «Sin puntaje»: **no es un cero**. Un blanco tirado todo a `M` sí vale cero, y muestra sus flechas.

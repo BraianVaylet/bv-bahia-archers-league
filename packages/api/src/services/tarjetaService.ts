@@ -64,8 +64,8 @@ export async function tarjetaDeParticipante(tournamentId: ObjectId, participantI
     // Fase 11). Ya es público en el detalle del torneo. Sin patrulla, el recorrido en orden.
     startTargetIndex: patrulla?.startTargetIndex ?? 1,
     // Cómo quedó respecto de su categoría (decisión 9 de la Fase 12): sólo el promedio y la
-    // diferencia, nunca el % de los demás.
-    categoria: compararConLaCategoria(participante.normalizedPct, deSuCategoria),
+    // diferencia, nunca el % de los demás. Con 0 puntos no se compara (`BE-39`).
+    categoria: compararConLaCategoria(participante, deSuCategoria),
     rows: tarjeta.rows,
   };
 }
