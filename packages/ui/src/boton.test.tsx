@@ -152,7 +152,7 @@ describe('BadgeEstado', () => {
     ).toBe('var(--warn)');
   });
 
-  it('sobre la banda monte usa sus tokens y el punto vivo en chartreuse', () => {
+  it('sobre la banda monte usa sus tokens y el punto vivo en celeste', () => {
     const { container } = render(<BadgeEstado status="en_proceso" publico sobreMonte />);
     const badge = screen.getByTestId('estado-torneo');
 

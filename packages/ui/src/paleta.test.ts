@@ -71,7 +71,7 @@ function distanciaDeTono(a: number, b: number): number {
 }
 
 /** Los dos fondos de `tokens.css`. */
-const FONDO = { claro: '#fbfaf5', oscuro: '#16170f' } as const;
+const FONDO = { claro: '#f8faf7', oscuro: '#0f1511' } as const;
 
 const TODOS: [string, ParDeColor][] = [
   ...Object.entries(COLOR_DE_CATEGORIA).map(

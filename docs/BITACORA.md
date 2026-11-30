@@ -14,6 +14,49 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `FE-73` — El rojo y el escudo del club
+
+**Autor:** Claude Opus 5.5 (diseño y revisión) y Claude Sonnet 5.5 (implementación) · **Estado:** implementado en la rama `design/paleta-club`. **Falta que el autor confirme la excepción a la regla 8**, y verlo en un celular real.
+
+Pedido del club: sumar el rojo, para que la app lleve el verde, rojo y blanco de la camiseta, y el escudo.
+
+**Decisiones:**
+- **El rojo `#e41d23` va en dos lugares sin dato:** el centro del logo de la Liga (anillo verde, medio blanco; el centro pasa de 4,5 a 6 de radio para que se vea a 24 px) y un ribete blanco y rojo al pie de la banda `monte`, en el hero y en la puerta. **Es una excepción a la regla 8**, y revierte en parte lo que `REF2-2` sacó del logo. No se puede correr de tono como el celeste: está a 2° de `--stake-roja`. El texto de la regla en `CLAUDE.md` no se tocó.
+- **La placa del logo pasa a negra (`#000`)**, también en el favicon y los íconos: el rojo del centro da 4.50:1, contra 2.93:1 sobre la placa verde de `FE-72`. La banda `monte` sigue verde.
+- **Se descartó el rojo en botones:** convive con las estacas y con «Eliminar» (`--danger`).
+- **El ribete es una capa propia (`::after`)**: como borde y sombra, los arcos de `AnillosDeFondo` cortaban el filete blanco. Se vio en la captura, no en los tests; ahora hay uno. El filete hace falta: el rojo da 2.93:1 sobre `--monte` claro.
+- **El escudo va como fondo en CSS (`.escudo-cba`) y no como `<img>`:** la pantalla de elegir rol está a 0,04 KB de su tope de JS. Siempre sobre placa blanca y con el nombre del club escrito en la misma pantalla. El login de WAFL ya lo mostraba, pero sin placa: en oscuro casi no se veía.
+- **No va en el encabezado de la landing:** se sacó a propósito (`REF4-5`) y un test lo cuida.
+- **Las medidas de los anillos de la puerta pasan a `app/src/styles/index.css`.** Al unir con la Fase 12, elegir rol quedaba en 90,02 de 90 KB de JS (`main` sola estaba en 90,00). El tope no se tocó: ahora mide 89,96. La posición es la misma, comparada con producción a 320, 360, 390, 768, 1024, 1280 y 1440.
+
+- **La foto del hero cambia de blanco.** La cara lima, negra y blanca se reemplazó por una reglamentaria (blanco, negro, azul, rojo y amarillo), dibujada y proyectada en la perspectiva del disco; la flecha lima pasó a verde y se borraron las marcas comerciales de las plumas. Sigue siendo la misma escena y sigue sin ser el predio (decisión 1 de `INFORME.md`). **El rojo, el azul y el amarillo ahí son el blanco fotografiado**, no un color de la interfaz; igual va incluido en lo que el autor tiene que confirmar. Va alineada a la derecha para que el blanco entre entero.
+- **La foto pasa de 2187 a 73,3 KB** (cierra la deuda anotada en `REF7`) y vuelve a salir de `scripts/imagenes.mjs`, con su original en `origen/portada.webp`: correr el script ya no la pisa. `empaquetado.test.ts` exige el tope, porque una imagen puesta a mano en `assets/` no pasa por el script.
+
+**Tests:** primero, vistos fallar, con mutaciones. El E2E «sin conexión, todas las imágenes del login de WAFL se ven» buscaba un `<img>` y falló, con razón: el login ya no tiene ninguno. Ahora mira también los fondos en CSS y exige que el escudo esté en la lista; sacando `webp` del precache, falla.
+
+**Deuda:** la portada a 320 px se pasa 0,66 px por una tarjeta de torneo. Ya pasaba: da lo mismo sin el escudo ni el ribete.
+
+---
+
+## 2026-11-29 · `FE-72` — Paleta del club
+
+**Autor:** Claude Opus 5.5 (diseño y revisión) y Claude Sonnet 5.5 (implementación) · **Estado:** hecho en la rama `design/paleta-club`. Falta verlo en un celular real, al sol.
+
+La app pasa a la paleta del Círculo Bahiense de Arquería, medida en su logo (verde `#029946`, celeste `#07a3e4`, lima del degradé `#c4da7d`, negro `#2b2a29`). Cambian los valores de los tokens, no sus nombres; la marca de la Liga conserva su geometría con colores nuevos.
+
+**Decisiones:**
+- **Verde brillante con tinta oscura.** `--nock` es `#00b85c` (claro) y `#2fd07a` (oscuro), más claro que el del escudo, porque con el `#029946` exacto la tinta oscura no llega al AAA de §2.4. Con `#06150c` el par da 7.15:1 y 9.30:1. El verde que se lee en claro es `--nock-text` `#00682f` (6.62:1).
+- **El celeste, sólo en `monte` y en el logo.** Va corrido de 198° a 191° (`#6fd6ee`): el exacto está a 21° del azul de estaca y el mínimo del repo es 25°. Token nuevo `--monte-ring` para los arcos de `AnillosDeFondo`, oscuro: el primer valor (`#2f9fb8`) cruzaba el texto del hero en el celular y lo dejaba en 1.81:1. Ahora `contraste.test.ts` mide el texto contra el trazo.
+- **`--ok` es el lima** (`#466800` / `#c4da7d`), a 25° o más de `--nock-text`: «Publicado» y «En curso» son dos puntos que conviven y dos verdes iguales no se distinguen.
+- **Regla 8:** el rojo y el amarillo del escudo no se usan. El chartreuse anterior estaba a 23.5° del amarillo de estaca; ahora `contraste.test.ts` exige 25° en `nock`, `nock-text`, `focus-ring`, `ok`, `monte-accent` y `monte-ring`.
+- El bloque de desarrollo (fucsia), las estacas y las sombras de dock no cambian.
+
+**Tests:** se escribieron primero y se vieron fallar (valores de producción viejos, tonos a menos de 25° del amarillo, logo con colores viejos, barra del navegador). Después los tokens. El E2E completo, verde: 72 casos en Chromium, Pixel 7 e iPhone 14. El par `nock`/`monte` se exige sólo en producción: el fucsia de desarrollo en claro no llega a 3:1 (tampoco llegaba antes: 2.47:1).
+
+**Deuda:**
+- ~~**La foto del hero (`portada.webp`) sigue con blanco lima**, que ya no combina con la paleta.~~ Resuelto en `FE-73`.
+- _(Resuelto en `FE-73`.)_ **`scripts/imagenes.mjs` pisaría `portada.webp`** al correrlo (pesa 2239 KB, el tope es 150 KB) porque hoy no coincide con su origen. Los PNG de íconos se regeneraron con el mismo código, salteando el paso de las fotos.
+- **`wafl/rendimiento.test.tsx` es inestable** en Windows con Node 25: el tope de 150 ms se pasa también en `main` sin este cambio (3 de 4 corridas).
 ## 2026-11-30 · `FE-67` — «Puntajes»: columnas alineadas entre categorías
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-67-columnas`. Sin cambios de backend.

@@ -5,9 +5,9 @@
  * la regla de `DESIGN_SYSTEM.md` §6.5, que reserva el `AnilloDeRecorrido` —el anillo **con
  * datos**— a sus tres lugares. Los usan el hero de la landing y el panel de la puerta `/app`.
  *
- * Cinco círculos en `--monte-line`, y el interior en `--monte-accent` al 50%: la cara del blanco de
- * campo, vista de lejos. El tamaño y la posición los pone quien los usa (`className`): en el hero
- * se salen por arriba a la derecha.
+ * Cuatro círculos en `--monte-ring` —los arcos celestes del escudo del club— y el interior en
+ * `--monte-accent` al 50%. El tamaño y la posición los pone quien los usa (`className`): en el
+ * hero se salen por arriba a la derecha.
  */
 
 import { cn } from './cn.js';
@@ -35,7 +35,7 @@ export function AnillosDeFondo({ className }: { readonly className?: string }) {
       aria-hidden="true"
       focusable="false"
       className={cn(
-        'pointer-events-none absolute fill-none stroke-[var(--monte-line)] [stroke-width:2]',
+        'pointer-events-none absolute fill-none stroke-[var(--monte-ring)] [stroke-width:2]',
         className,
       )}
     >

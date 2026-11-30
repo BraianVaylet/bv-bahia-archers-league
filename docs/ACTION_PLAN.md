@@ -1533,6 +1533,24 @@ _(Hecho. Anchos en `rem` de Tailwind (`w-12`, `w-16`, `w-20`) en vez de `ch`: el
 - `prefers-reduced-motion`: sin transición, el número avanza igual. El lector anuncia el inicio y el final, no cada %. El relleno usa el acento, nunca un color de estaca (regla 8).
 **DoD:** tests con reloj falso: no actualiza antes de 100 % y después lo hace una sola vez con `true`; el progreso nunca baja ni pasa de 100; «Reintentar» a los 8 s; la marca muestra «App actualizada» y se borra; `sessionStorage` que tira no rompe nada; los tests actuales del aviso siguen verdes; presupuesto de WAFA (141) verde.
 
+### `[x] FE-72` · Paleta del club · P1
+**Archivos:** `packages/ui/styles/tokens.css`, `packages/ui/src/{contraste.test.ts,paleta.test.ts,marca.test.tsx,Logo.tsx,AnillosDeFondo.tsx,tema.ts}`, `packages/ui/assets/liga.svg` y sus copias `packages/app/public/icon.svg` y `packages/landing/public/favicon.svg`, `packages/{app,landing}/index.html`, `packages/{app,landing}/public/theme-init.js`, `packages/app/vite.config.ts`, `scripts/imagenes.mjs`, `docs/DESIGN_SYSTEM.md`
+**Referencia:** [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) §1 y §2.1 · regla 8
+**Pedido:** que la app use los colores del Círculo Bahiense de Arquería, medidos en su logo: verde `#029946`, celeste `#07a3e4`, lima `#c4da7d`, negro `#2b2a29`.
+- Los tokens cambian de valor y no de nombre (`--nock` sigue siendo la acción primaria). Verde brillante con tinta oscura (AAA); el celeste sólo en la banda `monte` (token nuevo `--monte-ring`) y en el logo; el lima es `--ok`.
+- El rojo y el amarillo del escudo no se usan (regla 8). El celeste va corrido de 198° a 191°: el exacto queda a 21° del azul de estaca y el mínimo es 25°.
+- La marca de la Liga conserva su geometría y cambia de colores; el fondo (`bg`) de la barra del navegador y del manifest sigue a los tokens.
+**DoD:** `contraste.test.ts` con los valores de producción nuevos, el par `nock`/`monte` y el bloque «la paleta del club y la regla 8» (tonos a 25° o más de las estacas; `ok` y `nock-text` a 25° o más entre sí; verde y celeste cerca de los del club), visto fallar antes de tocar `tokens.css`; `DESIGN_SYSTEM.md` con los valores y contrastes reales; presupuesto de la pantalla de elegir rol sin crecer. _(Hecho. Los PNG de íconos, regenerados. E2E completo verde.)_
+
+### `[ ] FE-73` · El rojo y el escudo del club · P1
+**Archivos:** `packages/ui/styles/tokens.css`, `packages/ui/src/{Logo.tsx,marca.test.tsx,rojo-del-club.test.ts,escudo-cba.test.ts}`, `packages/ui/assets/liga.svg` y sus copias e íconos, `packages/landing/src/components/portada/Hero.tsx`, `packages/app/src/{App.tsx,wafl/LoginPage.tsx,wafa/pages/Login.tsx}`
+**Referencia:** [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) §2.1.0 y §2.2 · regla 8
+**Pedido:** que la app lleve los tres colores de la camiseta (verde, blanco y rojo) y el escudo del club.
+- **Excepción acotada a la regla 8, falta que la confirme el autor:** el rojo `#e41d23` va sólo en el centro del logo de la Liga y en el ribete al pie de la banda `monte` (hero y puerta). Reemplaza, en el logo, al celeste y al centro verde de `FE-72`.
+- La foto del hero muestra un blanco con los colores reglamentarios, pesa menos de 150 KB y sale de `scripts/imagenes.mjs`.
+- El escudo va en el hero, la puerta y los dos logins, sobre placa blanca y junto al nombre del club. No en el encabezado de la landing (decisión anterior, con test).
+**DoD:** `rojo-del-club.test.ts` y `escudo-cba.test.ts` recorren el código y fallan si el rojo o el escudo aparecen en otro lugar, vistos fallar; pantalla de elegir rol ≤ 90 KB; el escudo se ve sin señal. _(Implementado. Queda abierta hasta que el autor confirme la excepción a la regla 8.)_
+
 ---
 
 ## Orden recomendado de ejecución

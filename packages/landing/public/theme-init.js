@@ -41,5 +41,5 @@
   document.documentElement.setAttribute('data-theme', 'dark');
 
   var barra = document.querySelector('meta[name=theme-color]');
-  if (barra) barra.setAttribute('content', '#16170f');
+  if (barra) barra.setAttribute('content', '#0f1511');
 })();

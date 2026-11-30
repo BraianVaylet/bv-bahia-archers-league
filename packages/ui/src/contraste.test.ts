@@ -112,6 +112,10 @@ const PARES: readonly Par[] = [
   ['monte-accent', 'monte', NO_TEXTO, 'palabra destacada y anillo sobre monte'],
   ['monte-accent', 'monte', TEXTO, 'texto de la barra «estás en modo desarrollo»'],
   ['monte-ink', 'monte-2', TEXTO, 'badge sobre monte'],
+  // En el celular los arcos de `AnillosDeFondo` cruzan por detrás del texto del hero: el trazo es
+  // el fondo de esas letras.
+  ['monte-ink', 'monte-ring', TEXTO, 'título del hero sobre un arco'],
+  ['monte-muted', 'monte-ring', TEXTO, 'bajada del hero sobre un arco'],
   // Los puntos de `BadgeEstado` (`REF7-4`): una marca, no texto.
   ...['ink-muted', 'nock-text', 'warn', 'ok'].flatMap((t) =>
     sobreSuperficies(t, NO_TEXTO, 'punto de estado'),
@@ -123,6 +127,23 @@ const PARES: readonly Par[] = [
 ];
 
 const tokens = tokensPorTema();
+
+/** Tono HSL en grados, para la regla 8. */
+function tono(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as [
+    number,
+    number,
+    number,
+  ];
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const sector = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (sector * 60 + 360) % 360;
+}
+const distancia = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+
+const ESTACAS = ['stake-roja', 'stake-azul', 'stake-amarilla', 'stake-naranja'];
 
 describe('contraste de los tokens (DISENO.md §2.3)', () => {
   const necesarios = [...new Set(PARES.flatMap((par) => par.slice(0, 2) as string[]))];
@@ -159,23 +180,26 @@ describe('contraste de los tokens (DISENO.md §2.3)', () => {
 describe('el acento en desarrollo', () => {
   const ACENTO = ['nock', 'nock-ink', 'nock-text', 'nock-soft', 'focus-ring', 'monte-accent'];
 
-  /** Los valores de producción, que no cambian: lo que se compite se ve como siempre. */
+  /**
+   * Los valores de producción son los de la paleta del club (2026-11-29): este bloque fija que el
+   * acento de desarrollo no los toque.
+   */
   const PRODUCCION = {
     claro: {
-      nock: '#8fa800',
-      'nock-ink': '#0d0e05',
-      'nock-text': '#556500',
-      'nock-soft': '#eef4cc',
-      'focus-ring': '#556500',
-      'monte-accent': '#c6f000',
+      nock: '#00b85c',
+      'nock-ink': '#06150c',
+      'nock-text': '#00682f',
+      'nock-soft': '#dcf3e4',
+      'focus-ring': '#00682f',
+      'monte-accent': '#6fd6ee',
     },
     oscuro: {
-      nock: '#c6f000',
-      'nock-ink': '#16170f',
-      'nock-text': '#c6f000',
-      'nock-soft': '#2c3410',
-      'focus-ring': '#c6f000',
-      'monte-accent': '#c6f000',
+      nock: '#2fd07a',
+      'nock-ink': '#06150c',
+      'nock-text': '#2fd07a',
+      'nock-soft': '#113a23',
+      'focus-ring': '#2fd07a',
+      'monte-accent': '#6fd6ee',
     },
   } as const;
 
@@ -195,23 +219,6 @@ describe('el acento en desarrollo', () => {
     ).toBe(true);
     expect(cambiados).toEqual(expect.arrayContaining(['nock', 'nock-text', 'focus-ring']));
   });
-
-  /** Tono HSL en grados, para la regla 8. */
-  function tono(hex: string): number {
-    const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as [
-      number,
-      number,
-      number,
-    ];
-    const max = Math.max(r, g, b);
-    const d = max - Math.min(r, g, b);
-    if (d === 0) return 0;
-    const sector = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    return (sector * 60 + 360) % 360;
-  }
-  const distancia = (a: number, b: number) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
-
-  const ESTACAS = ['stake-roja', 'stake-azul', 'stake-amarilla', 'stake-naranja'];
 
   describe.each(['claro · desarrollo', 'oscuro · desarrollo'] as const)('%s', (tema) => {
     const color = (token: string) => tokens[tema][token] ?? '';
@@ -243,6 +250,46 @@ describe('el acento en desarrollo', () => {
     const desarrollo = css.search(/:root\[data-ambiente='development'\]\s*\{[^}]*--nock:/);
     expect(oscuro).toBeGreaterThan(-1);
     expect(desarrollo).toBeGreaterThan(oscuro);
+  });
+});
+
+describe('la paleta del club y la regla 8', () => {
+  describe.each(['claro', 'oscuro'] as const)('tema %s', (tema) => {
+    const color = (token: string) => tokens[tema][token] ?? '';
+
+    it.each(['nock', 'nock-text', 'focus-ring', 'ok', 'monte-accent', 'monte-ring'])(
+      '--%s está a 25° o más de las cuatro estacas',
+      (token) => {
+        for (const estaca of ESTACAS) {
+          expect(
+            distancia(tono(color(token)), tono(color(estaca))),
+            `${token} ${color(token)} contra ${estaca}`,
+          ).toBeGreaterThanOrEqual(25);
+        }
+      },
+    );
+
+    // Sólo en producción: el fucsia de desarrollo en claro es oscuro a propósito y no llega a 3:1
+    // sobre ningún `monte` (contra el anterior daba 2.47:1). Ahí nadie compite.
+    it('el botón primario se distingue de la banda monte', () => {
+      expect(contraste(color('nock'), color('monte'))).toBeGreaterThanOrEqual(NO_TEXTO);
+    });
+
+    // Son los puntos de «Publicado» y «En curso»: dos verdes iguales no se distinguen.
+    it('--ok y --nock-text están a 25° o más entre sí', () => {
+      expect(
+        distancia(tono(color('ok')), tono(color('nock-text'))),
+        `ok ${color('ok')} contra nock-text ${color('nock-text')}`,
+      ).toBeGreaterThanOrEqual(25);
+    });
+
+    it.each(['nock', 'nock-text'])('--%s es el verde del club (147°)', (token) => {
+      expect(distancia(tono(color(token)), 147), `${token} ${color(token)}`).toBeLessThan(15);
+    });
+
+    it.each(['monte-accent', 'monte-ring'])('--%s es el celeste del club (197°)', (token) => {
+      expect(distancia(tono(color(token)), 197), `${token} ${color(token)}`).toBeLessThan(15);
+    });
   });
 });
 

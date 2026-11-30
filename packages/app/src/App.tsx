@@ -67,14 +67,15 @@ function Elegir() {
   useTituloDePagina();
   return (
     <div className="grid min-[760px]:grid-cols-2 min-[760px]:min-h-[calc(100dvh_-_var(--reserva-aviso-de-ambiente))]">
-      <aside className="relative overflow-hidden bg-[var(--monte)] text-[var(--monte-ink)] flex flex-col justify-between gap-8 px-4 pt-6 pb-8 min-[760px]:p-12">
+      <aside className="ribete-club relative overflow-hidden bg-[var(--monte)] text-[var(--monte-ink)] flex flex-col justify-between gap-8 px-4 pt-6 pb-8 min-[760px]:p-12">
         {/*
           Decorativos, y **lejos del texto**: en la primera versión cruzaban el titular. Los valores
           de la spec (760px) sólo dejan libre la marca con el panel de 640px o más (pantalla de
           1280); en el celular y entre 760 y 1280 van más chicos, sobre la esquina. Medido a 360,
-          390, 768, 1024 y 1280.
+          390, 768, 1024 y 1280. Las medidas van en `styles/index.css`: esta pantalla está al borde
+          de su tope de JS, y el CSS no cuenta para él.
         */}
-        <AnillosDeFondo className="w-[280px] h-[280px] -right-[150px] -top-[190px] min-[760px]:w-[400px] min-[760px]:h-[400px] min-[760px]:-right-[200px] min-[760px]:-top-[350px] min-[1280px]:w-[760px] min-[1280px]:h-[760px] min-[1280px]:-right-[380px] min-[1280px]:-top-[300px]" />
+        <AnillosDeFondo className="anillos-de-la-puerta" />
 
         <div className="relative flex items-center gap-3">
           <Logo size={44} className="shrink-0" />
@@ -129,7 +130,9 @@ function Elegir() {
             <InstalarApp />
           </div>
 
-          <p className="mt-8 text-xs text-[var(--ink-muted)]">Círculo Bahiense de Arquería</p>
+          <p className="escudo-cba mt-8 text-xs text-[var(--ink-muted)]">
+            Círculo Bahiense de Arquería
+          </p>
         </div>
       </main>
     </div>

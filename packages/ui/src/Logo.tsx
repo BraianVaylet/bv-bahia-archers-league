@@ -1,15 +1,15 @@
 /**
  * Marca de la Liga Bahiense de Arquería.
  *
- * Un blanco de tres anillos sobre una placa oscura, con el arte de
- * `bv-easy-archery-battle` y **el verde de acento de esta app**.
+ * Un blanco de tres anillos sobre una placa negra, con el arte de
+ * `bv-easy-archery-battle` y **los colores del club**: el verde de la acción en el anillo
+ * exterior, blanco en el medio y el rojo del club (`#e41d23`) en el centro.
  *
- * **Reemplaza al logo anterior, que usaba los tres colores de estaca** —roja,
- * azul, amarilla— como identidad. Aquella decisión (`REF-4`) tenía su lógica:
- * los colores salen del dominio. Pero era el único lugar de la interfaz donde
- * un color de estaca significaba otra cosa, y con `REF2-1` agregando once
- * colores nuevos, dejar esa excepción en la marca era pedir confusión. El logo
- * nuevo **saca** una excepción a la regla 8 en vez de agregarla.
+ * **Historia de los colores.** `REF2-2` sacó de la marca los colores de estaca (el logo
+ * anterior usaba rojo, azul y amarillo como identidad). El 2026-11-30 vuelve el rojo, sólo en
+ * el centro, por pedido del club: una excepción acotada a la regla 8 (falta la confirmación
+ * del autor). Es casi el mismo tono que la estaca roja; lo que lo distingue es que es la
+ * marca y no lleva dato. `rojo-del-club.test.ts` limita dónde puede aparecer.
  *
  * **Colores fijos en los dos temas.** Una marca que cambia de color no es una
  * marca. La placa oscura le da su propio fondo, así que no depende del que
@@ -41,10 +41,10 @@ export function Logo({ size = 32, className, titulo }: LogoProps) {
       {...(titulo ? { role: 'img', 'aria-label': titulo } : { 'aria-hidden': true })}
     >
       {titulo && <title>{titulo}</title>}
-      <rect width="64" height="64" rx="14" fill="#16170f" />
-      <circle cx="32" cy="32" r="21" fill="none" stroke="#c6f000" strokeWidth="6" />
-      <circle cx="32" cy="32" r="12.5" fill="none" stroke="#f4f3ec" strokeWidth="6" />
-      <circle cx="32" cy="32" r="4.5" fill="#c6f000" />
+      <rect width="64" height="64" rx="14" fill="#000" />
+      <circle cx="32" cy="32" r="21" fill="none" stroke="#00b85c" strokeWidth="6" />
+      <circle cx="32" cy="32" r="12.5" fill="none" stroke="#f4faf6" strokeWidth="6" />
+      <circle cx="32" cy="32" r="6" fill="#e41d23" />
     </svg>
   );
 }

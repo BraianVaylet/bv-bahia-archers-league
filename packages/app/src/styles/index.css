@@ -17,3 +17,25 @@
 :where(h1, [data-titulo-de-pagina])[tabindex='-1']:focus {
   outline: none;
 }
+
+/* Los anillos de la banda de la puerta (`App.tsx`): tamaño y posición, en tres anchos. */
+.anillos-de-la-puerta {
+  width: 280px;
+  height: 280px;
+  right: -150px;
+  top: -190px;
+
+  @media (min-width: 760px) {
+    width: 400px;
+    height: 400px;
+    right: -200px;
+    top: -350px;
+  }
+
+  @media (min-width: 1280px) {
+    width: 760px;
+    height: 760px;
+    right: -380px;
+    top: -300px;
+  }
+}
