@@ -1,10 +1,10 @@
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Cargando, DEMORA_DE_CARGA_MS } from './Cargando.js';
-import { Button } from './ui.js';
+import { EsqueletoDeTabla, EsqueletoDeTarjetas } from './Esqueletos.js';
 
 /**
- * El indicador de carga único de WAFA y WAFL.
+ * El indicador de carga único de WAFA, WAFL y la landing (`FE-65`).
  *
  * Lo que se prueba es lo que decide si ayuda o estorba: **no aparece** en una carga rápida
  * —la caché del service worker, una lectura de IndexedDB—, dice **qué** se está cargando, se
@@ -83,18 +83,48 @@ describe('Cargando', () => {
   });
 });
 
-describe('Button ocupado', () => {
-  it('queda deshabilitado y avisa que está trabajando', () => {
-    render(<Button ocupado>Guardando…</Button>);
+describe('Cargando · esqueletos de la landing (`FE-65`)', () => {
+  it('un esqueleto propio reemplaza al de la forma', () => {
+    render(<Cargando texto="Cargando…" forma="lista" esqueleto={<EsqueletoDeTabla filas={2} />} />);
+    esperar(DEMORA_DE_CARGA_MS);
 
-    const boton = screen.getByRole('button', { name: 'Guardando…' });
-    expect(boton).toHaveProperty('disabled', true);
-    expect(boton.getAttribute('aria-busy')).toBe('true');
+    expect(screen.getAllByTestId('esqueleto')).toHaveLength(1);
+    expect(screen.getByTestId('esqueleto').querySelectorAll('[data-fila]')).toHaveLength(2);
   });
 
-  it('sin ocupado no lleva aria-busy', () => {
-    render(<Button>Guardar</Button>);
+  it('el esqueleto propio también espera la demora', () => {
+    render(<Cargando texto="Cargando…" esqueleto={<EsqueletoDeTabla filas={2} />} />);
 
-    expect(screen.getByRole('button').getAttribute('aria-busy')).toBeNull();
+    expect(screen.queryByTestId('esqueleto')).toBeNull();
+  });
+
+  it('la forma tabla dibuja un renglón fantasma por fila, oculto para el lector', () => {
+    render(<Cargando texto="Cargando el ranking…" esqueleto={<EsqueletoDeTabla filas={5} />} />);
+    esperar(DEMORA_DE_CARGA_MS);
+
+    const esqueleto = screen.getByTestId('esqueleto');
+    expect(esqueleto.getAttribute('aria-hidden')).toBe('true');
+    expect(esqueleto.querySelectorAll('[data-fila]')).toHaveLength(5);
+    expect(screen.getByRole('status').textContent).toContain('Cargando el ranking…');
+  });
+
+  it('la forma tarjetas es una grilla, como las listas de torneos y arqueros', () => {
+    render(
+      <Cargando texto="Cargando los torneos…" esqueleto={<EsqueletoDeTarjetas filas={6} />} />,
+    );
+    esperar(DEMORA_DE_CARGA_MS);
+
+    const esqueleto = screen.getByTestId('esqueleto');
+    expect(esqueleto.className).toContain('grid');
+    expect(esqueleto.children).toHaveLength(6);
+  });
+
+  it('las formas nuevas también pulsan sólo con movimiento permitido', () => {
+    for (const Forma of [EsqueletoDeTabla, EsqueletoDeTarjetas]) {
+      const { unmount } = render(<Cargando texto="Cargando…" esqueleto={<Forma filas={2} />} />);
+      esperar(DEMORA_DE_CARGA_MS);
+      expect(screen.getByTestId('esqueleto').className).toContain('motion-safe:animate-pulse');
+      unmount();
+    }
   });
 });

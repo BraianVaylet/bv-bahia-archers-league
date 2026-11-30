@@ -13,10 +13,9 @@
 
 import { useCarga } from '@bal/cliente';
 import type { TournamentStatus } from '@bal/shared';
-import { useTituloDePagina } from '@bal/ui';
+import { Cargando, useTituloDePagina } from '@bal/ui';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Cargando } from '../../components/Cargando.js';
 import { Button, cn, Encabezado, Pantalla, Screen } from '../../components/ui.js';
 import { ApiError, conSenal, cuerpo, rpc } from '../../lib/rpc.js';
 import { Archivar } from '../publicacion/Archivar.js';

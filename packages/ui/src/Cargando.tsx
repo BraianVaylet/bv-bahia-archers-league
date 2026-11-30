@@ -1,5 +1,7 @@
 /**
- * El indicador de carga de WAFA y WAFL: **uno solo**, para que todas las esperas se vean igual.
+ * El indicador de carga de WAFA, WAFL y la landing: **uno solo**, para que todas las esperas se vean
+ * igual. Nació en la app y pasó a `@bal/ui` con `FE-65`, cuando la landing todavía decía
+ * «Cargando…» en gris mientras cada consulta a Mongo tardaba ~190 ms en producción.
  *
  * Antes había un «Cargando…» gris suelto en cinco pantallas, sin decir qué cargaba ni anunciarse,
  * y otras seis que se quedaban en blanco hasta que llegaba la respuesta.
@@ -19,8 +21,9 @@
  * esto se usa para *leer*, nunca después de tocar una flecha.
  */
 
-import { useEffect, useState } from 'react';
-import { clasesDeTarjeta, cn } from './ui.js';
+import { type ReactNode, useEffect, useState } from 'react';
+import { cn } from './cn.js';
+import { clasesDeTarjeta } from './Tarjeta.js';
 
 /**
  * Cuánto se espera antes de mostrar el indicador. Por debajo de ~200 ms una carga se percibe como
@@ -33,6 +36,10 @@ export const DEMORA_DE_CARGA_MS = 250;
  * - `detalle`: un título y un bloque, para la pantalla de un torneo.
  * - `linea`: sólo el texto, para lo que vive dentro de otra cosa (un desplegable, un pie).
  * - `pantalla`: el texto solo, para cuando todavía no hay nada que dibujar (la sesión, el chunk).
+ *
+ * Las formas que sólo usa la landing (tabla, grilla de tarjetas) están en `Esqueletos.tsx` y
+ * entran por `esqueleto`: la PWA no las baja. La pantalla de elegir rol vive con 0,03 KB de margen
+ * contra su tope de 90 KB (`FE-65`).
  */
 export type FormaDeCarga = 'lista' | 'detalle' | 'linea' | 'pantalla';
 
@@ -42,6 +49,11 @@ export interface PropsDeCargando {
   readonly forma?: FormaDeCarga;
   /** Cuántas tarjetas fantasma dibuja la forma `lista`. */
   readonly filas?: number;
+  /**
+   * Un esqueleto propio en lugar del de `forma` (ver `Esqueletos.tsx`). Tiene que ir con
+   * `aria-hidden` y `data-testid="esqueleto"`, como los de acá.
+   */
+  readonly esqueleto?: ReactNode;
 }
 
 /** `true` pasada la demora. El temporizador se cancela si el componente se va antes. */
@@ -57,7 +69,7 @@ function usePasoLaDemora(): boolean {
 }
 
 /** Un renglón fantasma. `--surface-2` es neutro: ningún color con significado (ni de estaca). */
-function Barra({ className }: { readonly className: string }) {
+export function Barra({ className }: { readonly className: string }) {
   return (
     <span className={cn('block rounded-[var(--radius-sm)] bg-[var(--surface-2)]', className)} />
   );
@@ -101,7 +113,7 @@ function Esqueleto({
   );
 }
 
-export function Cargando({ texto, forma = 'lista', filas = 3 }: PropsDeCargando) {
+export function Cargando({ texto, forma = 'lista', filas = 3, esqueleto }: PropsDeCargando) {
   const visible = usePasoLaDemora();
 
   return (
@@ -110,7 +122,10 @@ export function Cargando({ texto, forma = 'lista', filas = 3 }: PropsDeCargando)
     <div role="status" className={cn('flex flex-col gap-3', forma === 'pantalla' && 'pt-12')}>
       {visible && (
         <>
-          {(forma === 'lista' || forma === 'detalle') && <Esqueleto forma={forma} filas={filas} />}
+          {esqueleto ??
+            ((forma === 'lista' || forma === 'detalle') && (
+              <Esqueleto forma={forma} filas={filas} />
+            ))}
           {/* Sola en la pantalla, la frase es todo lo que hay: va al tamaño del texto, no al de nota. */}
           <p className={cn('text-[var(--ink-muted)]', forma !== 'pantalla' && 'text-sm')}>
             {texto}

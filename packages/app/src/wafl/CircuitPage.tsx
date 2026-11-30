@@ -8,9 +8,8 @@
  * Ver `docs/FUNCTIONAL.md` §7.2.
  */
 
-import { AnilloDeRecorrido, ChipModalidad, useTituloDePagina } from '@bal/ui';
+import { AnilloDeRecorrido, Cargando, ChipModalidad, useTituloDePagina } from '@bal/ui';
 import { useEffect, useState } from 'react';
-import { Cargando } from '../components/Cargando.js';
 import { CerrarSesion } from '../components/CerrarSesion.js';
 import { Button, clasesDeTarjeta, cn, Encabezado, Pantalla, Screen } from '../components/ui.js';
 import type { BundleTarget, StoredBundle, StoredScore } from '../offline/db.js';

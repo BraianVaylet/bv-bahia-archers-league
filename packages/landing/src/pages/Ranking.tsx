@@ -224,7 +224,12 @@ export function RankingPage() {
         <p className="text-[var(--ink-muted)]">Todavía no hay temporadas cargadas.</p>
       )}
 
-      {ranking.estado === 'cargando' && elegida && <Cargando />}
+      {/* `FE-65`: también mientras llegan las temporadas; sin ellas no hay ranking que pedir, y la
+          página quedaba en blanco. */}
+      {ranking.estado === 'cargando' && (elegida || temporadas.estado === 'cargando') && (
+        <Cargando texto="Cargando el ranking…" forma="tabla" filas={8} />
+      )}
+      {temporadas.estado === 'error' && <Fallo mensaje={temporadas.mensaje} />}
       {ranking.estado === 'error' && <Fallo mensaje={ranking.mensaje} />}
 
       {ranking.estado === 'listo' && ranking.datos.categories.length > 0 && (

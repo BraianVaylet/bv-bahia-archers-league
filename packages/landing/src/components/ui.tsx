@@ -11,9 +11,13 @@
 import {
   BotonTema,
   botonClases,
+  Cargando as CargandoBase,
   clasesDeTarjeta,
   cn,
+  EsqueletoDeTabla,
+  EsqueletoDeTarjetas,
   enlaceEntreApps,
+  type FormaDeCarga,
   Logo,
   type PropsDeEnlace,
   StakeChip,
@@ -30,6 +34,35 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
  * estaca tenía dos tamaños distintos sin que nadie lo hubiera decidido.
  */
 export { BotonTema, clasesDeTarjeta, cn, StakeChip };
+
+/** Las formas de `Cargando` más las dos que sólo usa la landing. */
+export type FormaDeCargaDeLaLanding = FormaDeCarga | 'tabla' | 'tarjetas';
+
+/**
+ * El indicador de carga de la landing (`FE-65`): el de la app (`@bal/ui`), que espera 250 ms antes
+ * de verse, dice qué carga y dibuja un esqueleto con la forma de lo que llega.
+ *
+ * Suma `tabla` (resultados, ranking) y `tarjetas` (la grilla de torneos y arqueros). Esas dos se
+ * pasan por `esqueleto` en vez de vivir dentro de `Cargando`: así la PWA, que no las usa, no las
+ * baja en su arranque (ver `Esqueletos.tsx`).
+ */
+export function Cargando({
+  texto,
+  forma = 'lista',
+  filas,
+}: {
+  readonly texto: string;
+  readonly forma?: FormaDeCargaDeLaLanding;
+  readonly filas?: number;
+}) {
+  if (forma === 'tabla') {
+    return <CargandoBase texto={texto} esqueleto={<EsqueletoDeTabla filas={filas ?? 8} />} />;
+  }
+  if (forma === 'tarjetas') {
+    return <CargandoBase texto={texto} esqueleto={<EsqueletoDeTarjetas filas={filas ?? 6} />} />;
+  }
+  return <CargandoBase texto={texto} forma={forma} {...(filas === undefined ? {} : { filas })} />;
+}
 
 /**
  * El `<Link>` del router con la forma que esperan los componentes de `@bal/ui`
@@ -125,14 +158,6 @@ export function Encabezado() {
         </div>
       </div>
     </header>
-  );
-}
-
-export function Cargando() {
-  return (
-    <p className="text-[var(--ink-muted)]" role="status">
-      Cargando…
-    </p>
   );
 }
 

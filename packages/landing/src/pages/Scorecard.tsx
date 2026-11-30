@@ -306,7 +306,7 @@ export function ScorecardPage() {
   if (resultado.estado === 'cargando') {
     return (
       <Screen>
-        <Cargando />
+        <Cargando texto="Cargando la tarjeta…" forma="detalle" />
       </Screen>
     );
   }

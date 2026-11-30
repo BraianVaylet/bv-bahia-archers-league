@@ -9,6 +9,7 @@
 
 import {
   AnillosDeFondo,
+  Cargando,
   IconoEditar,
   IconoPanel,
   IndicadorDeAmbiente,
@@ -17,7 +18,6 @@ import {
 } from '@bal/ui';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { Cargando } from './components/Cargando.js';
 import { InstalarApp } from './components/InstalarApp.js';
 import { NavegacionAccesible } from './components/NavegacionAccesible.js';
 import { RegistroDeVersion } from './components/registroDeVersion.js';

@@ -100,7 +100,9 @@ export function TournamentsPage() {
       {/* `FE-38`: lo que viene, arriba de todo. Sin próximas fechas no aparece. */}
       <ProximasFechas proximas={proximas} />
 
-      {torneos.estado === 'cargando' && <Cargando />}
+      {torneos.estado === 'cargando' && (
+        <Cargando texto="Cargando los torneos…" forma="tarjetas" filas={6} />
+      )}
       {torneos.estado === 'error' && <Fallo mensaje={torneos.mensaje} />}
 
       {torneos.estado === 'listo' && torneos.datos.tournaments.length === 0 && (
@@ -327,7 +329,7 @@ export function TournamentPage() {
   if (torneo.estado === 'cargando') {
     return (
       <Screen>
-        <Cargando />
+        <Cargando texto="Cargando el torneo…" forma="detalle" />
       </Screen>
     );
   }
@@ -530,7 +532,7 @@ export function TournamentPage() {
         )}
 
         {vista === 'estadisticas' && (
-          <Suspense fallback={<Cargando />}>
+          <Suspense fallback={<Cargando texto="Cargando las estadísticas…" forma="linea" />}>
             <PanelDeEstadisticas torneo={t} />
           </Suspense>
         )}

@@ -49,7 +49,7 @@ export function ArchersPage() {
   if (listado.estado === 'cargando') {
     return (
       <Screen>
-        <Cargando />
+        <Cargando texto="Cargando los arqueros…" forma="tarjetas" filas={6} />
       </Screen>
     );
   }

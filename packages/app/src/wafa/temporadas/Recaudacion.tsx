@@ -3,8 +3,8 @@
  */
 
 import { formatearMonto } from '@bal/shared';
+import { Cargando } from '@bal/ui';
 import { useState } from 'react';
-import { Cargando } from '../../components/Cargando.js';
 import { cuerpo, rpc } from '../../lib/rpc.js';
 
 interface RecaudacionTemporada {

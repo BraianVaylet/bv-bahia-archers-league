@@ -17,10 +17,9 @@
 
 import { useCarga } from '@bal/cliente';
 import { camposEditables, type FilaDeTarjeta, type Modality, SCORING } from '@bal/shared';
-import { ChipCategoria, useTituloDePagina } from '@bal/ui';
+import { Cargando, ChipCategoria, useTituloDePagina } from '@bal/ui';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Cargando } from '../../components/Cargando.js';
 import { Button, clasesDeTarjeta, cn, Encabezado, Pantalla, Screen } from '../../components/ui.js';
 import { ApiError, conSenal, cuerpo, rpc } from '../../lib/rpc.js';
 import { ScoreKeypad } from '../../wafl/ScoreKeypad.js';

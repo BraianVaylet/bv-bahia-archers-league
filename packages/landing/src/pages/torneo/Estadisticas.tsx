@@ -70,7 +70,8 @@ function EstadisticasDePuntaje({
     `/tournaments/${torneoId}/estadisticas`,
   );
 
-  if (recurso.estado === 'cargando') return <Cargando />;
+  if (recurso.estado === 'cargando')
+    return <Cargando texto="Cargando las estadísticas…" forma="tabla" filas={6} />;
   if (recurso.estado === 'error') {
     return (
       <div className="flex flex-col items-start gap-2">

@@ -11,10 +11,9 @@
  * Ver `docs/FUNCTIONAL.md` §6.6.
  */
 
-import { useTituloDePagina } from '@bal/ui';
+import { Cargando, useTituloDePagina } from '@bal/ui';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Cargando } from '../../components/Cargando.js';
 import { Button, clasesDeTarjeta, cn, Encabezado, Pantalla, Screen } from '../../components/ui.js';
 import { BarraDeAcciones } from '../distribucion/BarraDeAcciones.js';
 import { TarjetaDePatrulla } from '../distribucion/TarjetaDePatrulla.js';

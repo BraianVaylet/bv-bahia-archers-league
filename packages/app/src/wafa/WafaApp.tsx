@@ -8,8 +8,8 @@
  * Ver `docs/FUNCTIONAL.md` §6 · `docs/SECURITY.md` §3.1.
  */
 
+import { Cargando } from '@bal/ui';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Cargando } from '../components/Cargando.js';
 import { Screen } from '../components/ui.js';
 import { useSalidaBloqueada } from '../components/useSalidaBloqueada.js';
 import { ArchersPage } from './pages/Archers.js';

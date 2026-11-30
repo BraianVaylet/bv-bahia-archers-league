@@ -10,9 +10,8 @@
 
 import { useCarga } from '@bal/cliente';
 import { formatearRango } from '@bal/shared';
-import { useTituloDePagina } from '@bal/ui';
+import { Cargando, useTituloDePagina } from '@bal/ui';
 import { useState } from 'react';
-import { Cargando } from '../../components/Cargando.js';
 import { Button, clasesDeTarjeta, Encabezado, Pantalla, Screen } from '../../components/ui.js';
 import { ApiError, conSenal, cuerpo, rpc } from '../../lib/rpc.js';
 import { FormularioDeTemporada } from '../temporadas/FormularioDeTemporada.js';

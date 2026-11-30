@@ -14,6 +14,43 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `FE-65` — Esqueletos de carga en la landing
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-65-esqueletos`. Sin cambios de backend.
+
+El `Cargando` de la app pasó a `@bal/ui` y la landing lo usa en sus once esperas: cada una dice qué carga («Cargando los torneos…», «Cargando la tarjeta…») y dibuja un esqueleto con la forma de lo que llega (grilla de tarjetas, tabla, detalle). Aparece recién a los 250 ms: con la API local no se ve nunca.
+
+**Decisiones:** la espera del chunk de una página (`App.tsx`) usa la forma `pantalla`, sólo texto: no se sabe qué página llega. La del panel de «Estadísticas» mientras baja su código usa `linea`; la de sus datos, `tabla`.
+**Desvíos:**
+- `tabla` y `tarjetas` van en `ui/src/Esqueletos.tsx` y entran por la prop `esqueleto`, no como formas de `Cargando`. Dentro del componente sumaban 0,17 KB al arranque de la PWA, que nunca las dibuja: **la pantalla de elegir rol estaba en 89,97 / 90 KB en `main`** y pasaba a 90,14. Así queda en 89,98.
+- `app/src/components/Cargando.tsx` se borró en vez de reexportar: la app importa de `@bal/ui`. Los tests del botón ocupado, que vivían en el mismo archivo, quedaron en `app/src/components/boton-ocupado.test.tsx`.
+
+**Encontrado en el camino:**
+- **`/ranking` quedaba en blanco mientras llegaban las temporadas** (el indicador sólo cubría el ranking, que no se puede pedir sin temporada) y un error de temporadas no se mostraba. Los dos quedaron cubiertos, con test.
+- **Medición en producción** (2026-11-30, 3 corridas desde la máquina de desarrollo): un archivo estático tarda ~260 ms (la ida y vuelta hasta Railway); `health`, torneos, temporadas y ranking ~440 ms (una consulta a Mongo, `dbMs` 193); detalle del torneo, arqueros y ficha ~635 ms (dos en serie); «Estadísticas» ~825 ms. Ninguna pasa de 1 s con la latencia descontada, así que no se abre tarea. «Estadísticas» hace dos idas en serie (`findById` y después un `Promise.all`) y aun así tarda una consulta más que las otras de dos: probablemente la de los totales de `scores` es la pesada. Sin verificar.
+- En la portada, el ranking espera a las temporadas: ~880 ms en serie antes de que llegue.
+
+**Deuda:** **la pantalla de elegir rol queda con 0,02 KB de margen** contra su tope de 90: lo próximo que entre al arranque de la PWA lo pasa. Hay que decidir antes si se sube el tope o se recorta algo.
+**Tests:** ui 521 (7 mudados de app, 5 nuevos), landing 189 (`carga.test.tsx` nuevo, 9), app 789 (los 7 que se mudaron). Presupuestos verdes: landing 98,58 / 120 KB, WAFA 141,22 / 145, WAFL 103,98 / 125, elegir rol 89,98 / 90. Verificado en el navegador con las respuestas demoradas a 360 y 1280 px, claro y oscuro, sin errores de consola.
+
+---
+
+## 2026-11-30 · Plan — Fase 13: landing más clara, estadísticas sin ceros y blancos de campo y 3D descritos
+
+**Autor:** Claude Opus 5.5 · **Estado:** planificado. Sin código.
+
+Pedido del autor, nueve puntos: esqueletos de carga y textos con «Más info» en la landing, los 0 puntos fuera de las estadísticas, un nombre corto para el 1er y 2do anillo, columnas alineadas en «Puntajes», documentación de anillos y `%` para el arquero, cara y distancia en los blancos de campo, animal en los 3D con un catálogo que gestiona el admin, y «Arqueros y pagos» sólo en torneos que cobran. Quedó como Fase 13 en [`ACTION_PLAN.md`](ACTION_PLAN.md) (`SH-19`..`TEST-8`, 15 tareas).
+
+**Lo que encontró el relevamiento:**
+- **La app ya tiene el indicador de carga que pide la landing** (`app/src/components/Cargando.tsx`: demora de 250 ms, esqueleto con la forma del contenido). Falta moverlo a `@bal/ui`. La lentitud de fondo es la latencia a Mongo (~190 ms por consulta): el esqueleto no la arregla.
+- Los tres cálculos de estadísticas filtran sólo por `status === 'activo'`; un arquero activo sin puntaje entra con 0 %. Se unifica en un predicado (`SH-19`).
+- El torneo ya sabe si cobra (`payment.required`): ocultar «Arqueros y pagos» no necesita backend.
+- WAFL guarda los blancos enteros en IndexedDB: los campos nuevos llegan sin subir `DB_VERSION`.
+
+**Decisiones:** diez, en la sección de la fase. **Confirmadas por el autor el 2026-11-30:** «Máx» y «2°» como nombre corto de los anillos (se descartaron «Y/Z», «C1/C2» y «A1/A2», con su porqué en la decisión 1); los 0 puntos salen sólo de las estadísticas, no de «Puntajes» ni de la liga; cara, distancia y animal son descriptivos y se editan aunque el blanco tenga puntajes; se ven en WAFA, en el recorrido de la landing y en WAFL. Las decisiones 5-10 (animal copiado en el blanco, animales que se archivan y no se borran, campos en «Sin indicar», mensaje en pagos de un torneo gratuito, textos aprobados por el autor antes del merge, `colgroup` compartido) las propuso el relevamiento y **el autor las confirmó el mismo día**.
+
+---
+
 ## 2026-11-30 · `TEST-6` — E2E de la Fase 11
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado.

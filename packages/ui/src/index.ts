@@ -39,6 +39,12 @@ export {
   type VarianteDeBoton,
 } from './boton.js';
 export {
+  Cargando,
+  DEMORA_DE_CARGA_MS,
+  type FormaDeCarga,
+  type PropsDeCargando,
+} from './Cargando.js';
+export {
   BadgeEstado,
   type BadgeEstadoProps,
   ChipCategoria,
@@ -52,6 +58,7 @@ export {
   enlaceEntreApps,
   PUERTOS_DE_DESARROLLO,
 } from './despliegue.js';
+export { EsqueletoDeTabla, EsqueletoDeTarjetas } from './Esqueletos.js';
 export { type ComponenteDeEnlace, EnlaceNativo, type PropsDeEnlace } from './enlace.js';
 export { Footer, type FooterProps } from './Footer.js';
 export {

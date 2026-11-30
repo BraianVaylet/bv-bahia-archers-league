@@ -8,9 +8,8 @@
  * Ver `docs/FUNCTIONAL.md` §7.
  */
 
-import { useTituloDePagina } from '@bal/ui';
+import { Cargando, useTituloDePagina } from '@bal/ui';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Cargando } from '../components/Cargando.js';
 import { useSalidaBloqueada } from '../components/useSalidaBloqueada.js';
 import { A_LA_LANDING } from '../components/VolverALaLiga.js';
 import type { BundleTarget, StoredBundle } from '../offline/db.js';

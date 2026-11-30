@@ -11,9 +11,8 @@
  */
 
 import { useCarga } from '@bal/cliente';
-import { ChipCategoria } from '@bal/ui';
+import { Cargando, ChipCategoria } from '@bal/ui';
 import { useState } from 'react';
-import { Cargando } from '../../components/Cargando.js';
 import { Button, cn, Field } from '../../components/ui.js';
 import { conSenal, cuerpo, rpc } from '../../lib/rpc.js';
 import { FormularioDeArquero } from '../padron/FormularioDeArquero.js';
