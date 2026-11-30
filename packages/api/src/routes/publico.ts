@@ -69,6 +69,13 @@ export const publico = new Hono()
     c.json(await tournamentQueryService.detallePublico(toObjectId(c.req.param('id')))),
   )
   /**
+   * Estadísticas de puntaje del torneo (`BE-37`): sólo agregados, sólo si está publicado. Las pide
+   * la pestaña «Estadísticas» al abrirse, no el detalle: no le suman tiempo a quien no las mira.
+   */
+  .get('/tournaments/:id/estadisticas', async (c) =>
+    c.json(await tournamentQueryService.estadisticasPublicas(toObjectId(c.req.param('id')))),
+  )
+  /**
    * Los puntajes de un arquero en un torneo publicado: cada flecha de cada
    * blanco. Es a donde lleva cada fila de los resultados.
    *

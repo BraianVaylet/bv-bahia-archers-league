@@ -11,6 +11,7 @@
 
 import {
   distribucionDeModalidades,
+  estadisticasDelTorneo,
   hoyEnArgentina,
   resultadosVisibles,
   type TournamentStatus,
@@ -19,10 +20,48 @@ import type { ObjectId } from 'mongodb';
 import type { TournamentDoc } from '../db/types.js';
 import { notFound } from '../lib/errors.js';
 import * as patrolRepo from '../repositories/patrolRepo.js';
+import * as scoreRepo from '../repositories/scoreRepo.js';
 import * as tournamentRepo from '../repositories/tournamentRepo.js';
 import { blancosBloqueados as blancosBloqueadosDe } from './tournamentEditService.js';
 
 // ── Landing ──────────────────────────────────────────────────────────────────
+
+/**
+ * Estadísticas de puntaje de un torneo publicado (`BE-37`, Fase 12): la pestaña «Estadísticas».
+ *
+ * **Sólo agregados**: la respuesta no lleva ningún id, nombre ni puntaje individual. La cuenta es
+ * de `estadisticasDelTorneo` (regla 2); acá se lee y se serializa.
+ *
+ * Una ida a Mongo para el torneo y otra, en paralelo, para participantes y puntajes: cada consulta
+ * cuesta ~195 ms en producción (bitácora del 2026-11-29).
+ *
+ * @throws {AppError} `NOT_FOUND` si no existe, no está publicado o está archivado, sin distinguir.
+ */
+export async function estadisticasPublicas(id: ObjectId) {
+  const torneo = await tournamentRepo.findById(id);
+  if (!torneo || !resultadosVisibles(torneo)) throw notFound();
+
+  const [participantes, totales] = await Promise.all([
+    tournamentRepo.listCategoriasDelTorneo(torneo._id),
+    scoreRepo.listTotalesDelTorneo(torneo._id),
+  ]);
+
+  return {
+    estadisticas: estadisticasDelTorneo(
+      torneo.targets,
+      participantes.map((p) => ({
+        id: p._id.toHexString(),
+        category: p.category,
+        status: p.status,
+      })),
+      totales.map((s) => ({
+        participantId: s.participantId.toHexString(),
+        targetIndex: s.targetIndex,
+        total: s.total,
+      })),
+    ),
+  };
+}
 
 /**
  * Los torneos que se ven desde afuera.

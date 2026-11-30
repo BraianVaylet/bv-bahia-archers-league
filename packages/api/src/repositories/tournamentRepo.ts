@@ -329,6 +329,37 @@ export function listParticipantsSinFirma(tournamentId: ObjectId): Promise<Partic
   return participants().find<ParticipanteSinFirma>({ tournamentId }, SIN_FIRMA).toArray();
 }
 
+/**
+ * Categoría y estado de cada participante de un torneo (`BE-37`): lo único que necesitan las
+ * estadísticas para agrupar. Ni nombre ni firma.
+ */
+export function listCategoriasDelTorneo(
+  tournamentId: ObjectId,
+): Promise<Pick<ParticipantDoc, '_id' | 'category' | 'status'>[]> {
+  return participants()
+    .find<Pick<ParticipantDoc, '_id' | 'category' | 'status'>>(
+      { tournamentId },
+      { projection: { _id: 1, category: 1, status: 1 } },
+    )
+    .toArray();
+}
+
+/**
+ * El `%` y el estado de los participantes de una categoría en un torneo (`BE-38`), para el promedio
+ * de la tarjeta. Usa `ix_podio_categoria`.
+ */
+export function listPctsDeCategoria(
+  tournamentId: ObjectId,
+  category: ParticipantDoc['category'],
+): Promise<Pick<ParticipantDoc, 'normalizedPct' | 'status'>[]> {
+  return participants()
+    .find<Pick<ParticipantDoc, 'normalizedPct' | 'status'>>(
+      { tournamentId, category },
+      { projection: { _id: 0, normalizedPct: 1, status: 1 } },
+    )
+    .toArray();
+}
+
 /** Todas las participaciones de un arquero, sin la firma (la ficha de «Arqueros» no la usa). */
 export function listParticipationsOfArcher(archerId: ObjectId): Promise<ParticipanteSinFirma[]> {
   return participants().find<ParticipanteSinFirma>({ archerId }, SIN_FIRMA).limit(200).toArray();
