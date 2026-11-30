@@ -14,6 +14,8 @@
 
 import {
   type BowCategory,
+  CATEGORY_INFO,
+  type ComparacionConLaCategoria,
   formatearFecha,
   type Modality,
   type ResumenDeAnillos,
@@ -22,7 +24,13 @@ import {
   SCORING,
   type TarjetaDePuntajes,
 } from '@bal/shared';
-import { ChipCategoria, ChipModalidad, GraficoDelRecorrido, useTituloDePagina } from '@bal/ui';
+import {
+  ChipCategoria,
+  ChipModalidad,
+  GraficoDelRecorrido,
+  ICONO_DE_CATEGORIA,
+  useTituloDePagina,
+} from '@bal/ui';
 import { Link, useParams } from 'react-router-dom';
 import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
 import { NoAplica } from '../components/NoAplica.js';
@@ -58,6 +66,58 @@ interface Tarjeta extends TarjetaDePuntajes {
   readonly secondRingCount: number;
   /** Blanco donde arrancó su patrulla: ordena el gráfico como se tiró (decisión 7). */
   readonly startTargetIndex: number;
+  /** Contra su categoría (`BE-38`). Opcional: una respuesta vieja en caché no lo trae. */
+  readonly categoria?: ComparacionConLaCategoria;
+}
+
+const COLUMNAS_DEL_RESUMEN = ['lg:grid-cols-5', 'lg:grid-cols-6', 'lg:grid-cols-7'] as const;
+
+/** «▲ 8 puntos arriba», «▼ 1 punto abajo», «En el promedio» (decisión 9 de la Fase 12). */
+function textoDeComparacion(c: ComparacionConLaCategoria): string {
+  if (c.sentido === 'unico') return 'Único en su categoría';
+  if (c.sentido === 'igual') return 'En el promedio';
+  const puntos = Math.round(Math.abs(c.diferencia));
+  const unidad = puntos === 1 ? 'punto' : 'puntos';
+  return c.sentido === 'arriba' ? `▲ ${puntos} ${unidad} arriba` : `▼ ${puntos} ${unidad} abajo`;
+}
+
+/**
+ * El promedio de su categoría en el torneo y si quedó arriba o abajo (`FE-62`).
+ *
+ * El sentido lo dicen la flecha y el texto; el color sólo acompaña: `--ok` arriba, gris abajo.
+ * **Nunca rojo**: es color de estaca (regla 8), y quedar abajo del promedio no es un error.
+ */
+function DatoDeCategoria({
+  category,
+  comparacion,
+}: {
+  readonly category: BowCategory;
+  readonly comparacion: ComparacionConLaCategoria;
+}) {
+  const Glifo = ICONO_DE_CATEGORIA[category];
+  const unico = comparacion.sentido === 'unico';
+  return (
+    <div
+      className="rounded-[var(--radius-md)] bg-[var(--surface-2)] px-3 py-2"
+      data-testid="promedio-de-categoria"
+    >
+      <dt className="flex items-center gap-1 text-xs text-[var(--ink-muted)]">
+        <Glifo size={14} className="shrink-0" />
+        Promedio de {CATEGORY_INFO[category].label}
+      </dt>
+      <dd className="text-lg font-semibold tabular-nums">
+        {unico ? '—' : `${comparacion.promedio}%`}
+        <span
+          className={cn(
+            'block text-xs font-normal',
+            comparacion.sentido === 'arriba' ? 'text-[var(--ok)]' : 'text-[var(--ink-muted)]',
+          )}
+        >
+          {textoDeComparacion(comparacion)}
+        </span>
+      </dd>
+    </div>
+  );
 }
 
 type Flecha = NonNullable<TarjetaDePuntajes['rows'][number]['arrows']>[number];
@@ -295,7 +355,12 @@ export function ScorecardPage() {
           no cuatro: lo que se vino a ver son las flechas, y no tienen que quedar
           abajo de una pantalla de números. La X sólo si hubo 18 m o aire libre. */}
       <dl
-        className={cn('grid gap-2 grid-cols-2', conX ? 'sm:grid-cols-6' : 'sm:grid-cols-5')}
+        className={cn(
+          'grid gap-2 grid-cols-2 sm:grid-cols-4',
+          // Una columna por dato en escritorio: la X sólo si hubo 18 m o aire libre, el promedio
+          // de la categoría sólo si la respuesta lo trae. Clases escritas enteras, para Tailwind.
+          COLUMNAS_DEL_RESUMEN[(conX ? 1 : 0) + (t.categoria ? 1 : 0)],
+        )}
         data-testid="resumen"
       >
         <Dato etiqueta="Puntaje" valor={t.total} detalle={`de ${t.maxTotal}`} />
@@ -304,6 +369,7 @@ export function ScorecardPage() {
         <Dato etiqueta="2do anillo" valor={t.secondRingCount} />
         {conX && <Dato etiqueta="X" valor={t.xCount} />}
         <Dato etiqueta="M" valor={t.mCount} />
+        {t.categoria && <DatoDeCategoria category={t.archer.category} comparacion={t.categoria} />}
       </dl>
 
       {modalidades.length > 1 && <PorModalidad resumen={resumen} />}

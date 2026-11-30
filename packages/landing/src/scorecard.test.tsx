@@ -277,3 +277,66 @@ describe('ScorecardPage', () => {
     expect(screen.getByRole('link', { name: /torneo/i })).toHaveAttribute('href', '/torneos/t1');
   });
 });
+
+/**
+ * `FE-62`, Fase 12: el promedio de su categoría y si quedó arriba o abajo (decisión 9).
+ * El sentido lo dicen el ícono y el texto; el color sólo acompaña.
+ */
+describe('ScorecardPage · promedio de la categoría', () => {
+  const conCategoria = (categoria: unknown) => {
+    respuestas[RUTA] = { json: tarjeta({ categoria }) };
+    renderTarjeta();
+  };
+
+  it('arriba del promedio: el % de la categoría y cuántos puntos arriba', async () => {
+    conCategoria({ promedio: 60.79, diferencia: 37.29, sentido: 'arriba', arqueros: 3 });
+
+    const resumen = await screen.findByTestId('resumen');
+    expect(etiquetas(resumen)).toContain('Promedio de Raso');
+    const dato = within(resumen).getByText('Promedio de Raso', {
+      selector: 'dt',
+    }).nextElementSibling;
+    expect(dato).toHaveTextContent('60.79%');
+    expect(dato).toHaveTextContent('▲ 37 puntos arriba');
+  });
+
+  it('abajo del promedio, y «punto» en singular', async () => {
+    conCategoria({ promedio: 60, diferencia: -1.2, sentido: 'abajo', arqueros: 4 });
+
+    expect(await screen.findByTestId('promedio-de-categoria')).toHaveTextContent('▼ 1 punto abajo');
+  });
+
+  it('en el promedio, sin flecha', async () => {
+    conCategoria({ promedio: 60, diferencia: 0.3, sentido: 'igual', arqueros: 4 });
+
+    const dato = await screen.findByTestId('promedio-de-categoria');
+    expect(dato).toHaveTextContent('En el promedio');
+    expect(dato.textContent).not.toMatch(/[▲▼]/);
+  });
+
+  it('único en su categoría: sin con quién compararse, sin indicador', async () => {
+    conCategoria({ promedio: 98.08, diferencia: 0, sentido: 'unico', arqueros: 1 });
+
+    const dato = await screen.findByTestId('promedio-de-categoria');
+    expect(dato).toHaveTextContent('Único en su categoría');
+    expect(dato.textContent).not.toMatch(/[▲▼]|98.08%/);
+  });
+
+  it('una respuesta vieja sin el dato no lo muestra', async () => {
+    respuestas[RUTA] = { json: tarjeta() };
+    renderTarjeta();
+
+    await screen.findByTestId('resumen');
+    expect(screen.queryByTestId('promedio-de-categoria')).toBeNull();
+  });
+
+  it('el gráfico pinta cada barra con su modalidad y la leyenda las nombra', async () => {
+    respuestas[RUTA] = { json: tarjeta() };
+    renderTarjeta();
+
+    const grafico = await screen.findByTestId('grafico-recorrido');
+    const barras = within(grafico).getAllByTestId('barra-de-blanco');
+    expect(barras.every((b) => b.getAttribute('data-chip') === 'modalidad')).toBe(true);
+    expect(within(grafico).getByTestId('leyenda-del-recorrido')).toHaveTextContent('3D');
+  });
+});
