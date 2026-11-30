@@ -467,6 +467,12 @@ describe('historial del arquero para el gráfico de evolución', () => {
       { _id: new ObjectId(publicado) },
       { $set: { status: 'publicado', publishedAt: new Date() } },
     );
+    // Con puntos: un torneo en 0 tampoco es un punto de la evolución (`SH-19`), y este test es
+    // sobre los no publicados, no sobre eso.
+    await participants().updateMany(
+      { tournamentId: new ObjectId(publicado) },
+      { $set: { total: 120, normalizedPct: 60 } },
+    );
 
     await conAcumulados(seasonId, archerIds[0] as string);
 

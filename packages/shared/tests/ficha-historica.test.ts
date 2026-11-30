@@ -149,6 +149,44 @@ describe('fichaHistorica', () => {
     ]);
   });
 
+  /**
+   * `SH-19`: un torneo con 0 puntos se toma como que no participó. No baja el acumulado ni su
+   * % por modalidad, no es un punto de la evolución ni suma sus `M`. Sigue contando como torneo
+   * jugado (figura en «Puntajes») y su puesto, como en la liga.
+   */
+  it('un torneo en 0 no entra en las cuentas, pero sigue siendo un torneo jugado', () => {
+    const jugado = torneo({ seasonId: 's1' });
+    const enCero = torneo({
+      seasonId: 's2',
+      position: 3,
+      total: 0,
+      firstRingCount: 0,
+      secondRingCount: 0,
+      xCount: 0,
+      mCount: 12,
+      porModalidad: [
+        {
+          modality: 'sala',
+          targets: 4,
+          total: 0,
+          maxPossible: 100,
+          firstRingCount: 0,
+          secondRingCount: 0,
+          xCount: 0,
+          mCount: 12,
+        },
+      ],
+    });
+
+    const sinElCero = fichaHistorica([jugado]);
+    expect(fichaHistorica([jugado, enCero])).toEqual({
+      ...sinElCero,
+      torneos: 2,
+      temporadas: 2,
+      podios: { oro: 0, plata: 0, bronce: 1 },
+    });
+  });
+
   it('sin torneos no hay marcas', () => {
     const f = fichaHistorica([]);
     expect([f.mejorPct, f.mejorPuntaje]).toEqual([null, null]);

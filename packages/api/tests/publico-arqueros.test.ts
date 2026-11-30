@@ -277,6 +277,32 @@ describe('GET /api/public/archers/:id', () => {
     expect(archer.torneos[0]?.participantId).toBe(pid.toHexString());
   });
 
+  /**
+   * `BE-39`: un torneo con 0 puntos cuenta como jugado y sigue en la lista, pero no entra en el
+   * acumulado de cada modalidad (`SH-19`). El servicio ya le pasaba `total` al dominio: esto lo
+   * fija para que nadie lo saque de la entrada.
+   */
+  it('un torneo en 0 sigue en la lista pero no suma al acumulado de la modalidad', async () => {
+    const ana = new ObjectId();
+    const conPuntos = await torneo({ date: new Date('2026-05-01') });
+    const enCero = await torneo({ date: new Date('2026-06-01') });
+    const pid = await participa(conPuntos, ana);
+    const pidCero = await participa(enCero, ana, { total: 0, normalizedPct: 0, xCount: 0 });
+    await anota(pid, conPuntos, 1, 'sala', ['X', '10', '9']);
+    await anota(pid, conPuntos, 2, 'campo', ['6', '5', 'M']);
+    await anota(pidCero, enCero, 1, 'sala', ['M', 'M', 'M']);
+    await anota(pidCero, enCero, 2, 'campo', ['M', 'M', 'M']);
+
+    const { archer } = (await (await fichaDe(ana)).json()) as Ficha;
+    expect(archer.ficha.torneos).toBe(2);
+    expect(archer.torneos).toHaveLength(2);
+    // Sólo el torneo que sumó: con el de 0, sala daría 29 de 60 y campo 11 de 36, con 7 M.
+    expect(archer.ficha.porModalidad).toEqual([
+      expect.objectContaining({ modality: 'sala', total: 29, maxPossible: 30, mCount: 0 }),
+      expect.objectContaining({ modality: 'campo', total: 11, maxPossible: 18, mCount: 1 }),
+    ]);
+  });
+
   it('una flecha corrupta en un torneo no tumba la ficha: ese torneo queda sin desglose', async () => {
     const ana = new ObjectId();
     const t = await torneo();

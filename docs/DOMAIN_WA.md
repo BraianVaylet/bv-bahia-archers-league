@@ -378,12 +378,14 @@ Si persiste, puesto compartido.
 
 ## 10. Estadísticas derivadas
 
+**Quién entra** (`cuentaParaEstadisticas`, `SH-19`, 2026-11-30): un participante **activo que sumó puntos** en el torneo. Con 0 puntos se toma como que no participó: entraba con 0 % y arruinaba el promedio general y el de su categoría. Vale para las tres cuentas de esta sección —las del torneo, el promedio de la categoría en la tarjeta y la ficha histórica— y **sólo para ellas**: en «Puntajes» sigue apareciendo con su 0, y el podio y la liga no cambian. Lo que decide es el total del torneo: un 0 en **un blanco** de alguien que sumó en otros es un dato real y cuenta.
+
 ### Por participante en un torneo
 `total` · `normalizedPct` · promedio por flecha y por blanco · mejor y peor blanco · `xCount` · `tenCount` · `innerCount` · `mCount` · evolución blanco a blanco · distribución por anillo · desglose por modalidad (cuánto sumó en los 3D vs en los de campo).
 
 **La tarjeta pública** (`resumenDeTarjeta`, `SH-15`, 2026-11-29) muestra, para el recorrido entero y para cada modalidad tirada: puntaje sobre el máximo de lo tirado, `%`, 1er anillo, 2do anillo, `X` (`null` fuera de 18 m y aire libre: no es un cero) y `M`. Y la evolución en el **orden en que se tiró** —el recorrido rotado desde el blanco de inicio de la patrulla—, con el `%` de cada blanco y el `%` acumulado, cuyo último punto es el `%` del recorrido. Los blancos sin tirar no entran.
 
-**Contra su categoría** (`compararConLaCategoria`, `SH-18`, 2026-11-30): el promedio de los `normalizedPct` de los activos de su categoría en el torneo, **él incluido**, y la diferencia en puntos porcentuales. `igual` si la diferencia redondeada a entero es 0 (se redondea el valor absoluto: medio punto se ve igual de los dos lados); `unico` si no hay otro activo en la categoría.
+**Contra su categoría** (`compararConLaCategoria`, `SH-18`, 2026-11-30): el promedio de los `normalizedPct` de los activos de su categoría en el torneo, **él incluido**, y la diferencia en puntos porcentuales. `igual` si la diferencia redondeada a entero es 0 (se redondea el valor absoluto: medio punto se ve igual de los dos lados); `unico` si no hay otro en la categoría que cuente. Desde `SH-19`, los de 0 puntos no entran en el promedio, y si el propio hizo 0 el resultado es `sin-puntaje`: el promedio de los demás, sin diferencia.
 
 ### Por torneo — `estadisticasDelTorneo`, `SH-17`, 2026-11-30
 El `%` promedio por modalidad, por categoría y modalidad, por blanco y por categoría y blanco. **Cada arquero pesa lo mismo:** primero el `%` de cada uno —su puntaje sobre el máximo de los blancos **que tiró**—, después el promedio de esos `%`. Un recorrido a medias no rinde de menos y los ausentes no entran. Si todos completaron, da lo mismo que sumar puntos sobre máximos.
@@ -398,6 +400,8 @@ Cantidad de blancos completados por patrulla: `patrolProgress`.
 Toda la carrera, en torneos publicados y no archivados: temporadas y torneos disputados · **podios**, contados como puesto 1, 2 o 3 **en su categoría** (un puesto compartido cuenta: dos segundos son dos platas) · mejor `%` y mejor puntaje bruto, cada uno con su torneo (a igual valor, la primera vez que lo logró) · totales de 1er anillo, 2do anillo, `X` y `M` · por modalidad: blancos, `%` de todos sus blancos juntos, mejor `%` en un torneo, anillos, `X` (`null` fuera de 18 m y aire libre) y `M` · evolución del `%` por torneo, general y por modalidad, por fecha (dos el mismo día, por id).
 
 Las modalidades de cada torneo salen de sus flechas con `armarTarjetaDePuntajes` + `resumenDeTarjeta`: la misma cuenta que su tarjeta.
+
+Un torneo con **0 puntos** (`SH-19`) cuenta como disputado, con su temporada y su puesto, pero no entra en ninguna cuenta: mejores marcas, totales, modalidades ni evolución.
 
 Salvo las del torneo, que leen los `total` de `scores`, se calculan desde los **rollups denormalizados** de `participants`, sin recorrer las flechas. Ver [`TECHNICAL.md`](TECHNICAL.md).
 

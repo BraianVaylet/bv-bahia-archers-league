@@ -28,11 +28,12 @@ beforeEach(async () => {
   await clearDb(getDb());
 });
 
-const NOMBRES = ['Gómez', 'Pérez', 'Sosa', 'Ruiz'];
+const NOMBRES = ['Gómez', 'Pérez', 'Sosa', 'Ruiz', 'Vera'];
 
 /**
  * Un torneo de dos blancos (3D de 3 flechas, máx 33; campo de 3, máx 18) con
- * tres recurvos y un compuesto ausente.
+ * tres recurvos que sumaron, un compuesto ausente y un recurvo activo con 0
+ * puntos (`SH-19`: se toma como que no participó).
  */
 async function sembrar(
   estado: { status?: TournamentDoc['status']; archivedAt?: Date | null } = {},
@@ -58,12 +59,13 @@ async function sembrar(
     ['recurvo', 'activo', 0, 9, 17.65],
     ['recurvo', 'activo', 33, 0, 64.71],
     ['compuesto', 'ausente', 0, 0, 0],
+    ['recurvo', 'activo', 0, 0, 0],
   ] as const;
 
   const ids = filas.map(() => new ObjectId());
   await participants().insertMany(
     filas.map(
-      ([category, status, , , normalizedPct], i) =>
+      ([category, status, en3d, enCampo, normalizedPct], i) =>
         ({
           _id: ids[i],
           tournamentId,
@@ -74,6 +76,7 @@ async function sembrar(
           category,
           stake: 'azul',
           status,
+          total: en3d + enCampo,
           normalizedPct,
         }) as unknown as ParticipantDoc,
     ),
@@ -123,7 +126,8 @@ describe('GET /api/public/tournaments/:id/estadisticas', () => {
       };
     };
 
-    // 3D: 100, 0, 100 → 66,67. Campo: 100, 50, 0 → 50. El compuesto ausente no entra.
+    // 3D: 100, 0, 100 → 66,67. Campo: 100, 50, 0 → 50. Ni el compuesto ausente ni el recurvo
+    // con 0 puntos entran (`SH-19`).
     expect(e.porModalidad).toEqual([
       { modality: 'campo', pct: 50, arqueros: 3 },
       { modality: '3d', pct: 66.67, arqueros: 3 },
@@ -173,7 +177,8 @@ describe('tarjeta: promedio de la categoría (BE-38)', () => {
   it('lleva el promedio de su categoría, él incluido, y si quedó arriba o abajo', async () => {
     const { tournamentId, ids } = await sembrar();
 
-    // Recurvos: 100, 17,65 y 64,71 → 60,79. El primero queda 39,21 arriba.
+    // Recurvos: 100, 17,65 y 64,71 → 60,79; el de 0 puntos no entra (`SH-19`). El primero queda
+    // 39,21 arriba.
     expect(await tarjeta(tournamentId, ids[0] as string)).toEqual({
       promedio: 60.79,
       diferencia: 39.21,
@@ -188,12 +193,23 @@ describe('tarjeta: promedio de la categoría (BE-38)', () => {
     // Se pasa el compuesto a activo: el otro compuesto no existe.
     await participants().updateOne(
       { _id: new ObjectId(ids[3]) },
-      { $set: { status: 'activo', normalizedPct: 40 } },
+      { $set: { status: 'activo', total: 20, normalizedPct: 40 } },
     );
 
     expect(await tarjeta(tournamentId, ids[3] as string)).toMatchObject({
       sentido: 'unico',
       arqueros: 1,
+    });
+  });
+
+  it('`SH-19`: el arquero con 0 puntos no se compara, y ve el promedio de los demás', async () => {
+    const { tournamentId, ids } = await sembrar();
+
+    expect(await tarjeta(tournamentId, ids[4] as string)).toEqual({
+      promedio: 60.79,
+      diferencia: 0,
+      sentido: 'sin-puntaje',
+      arqueros: 3,
     });
   });
 });

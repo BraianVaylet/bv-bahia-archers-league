@@ -14,6 +14,27 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `SH-19` y `BE-39` — Los arqueros con 0 puntos no entran en las estadísticas
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `shared/sh-19-ceros`. Sin migración ni cambio de esquema.
+
+Un activo que no sumó puntos entraba con 0 % y bajaba el promedio general y el de su categoría. Ahora `cuentaParaEstadisticas` (activo y con total > 0) decide quién entra en las estadísticas del torneo, en el promedio de la categoría de la tarjeta y en la ficha de «Arqueros». «Puntajes», el podio y la liga no cambian (decisión 2 de la Fase 13).
+
+**Decisiones:**
+- El total que decide es el **del torneo**: un 0 en un blanco de alguien que sumó en otros cuenta en ese blanco.
+- Con 0 puntos, la tarjeta del propio arquero no se compara: `sentido: 'sin-puntaje'`, con el promedio de los demás. La landing muestra «Sin puntaje: no entra en el promedio», texto provisorio hasta `FE-64`.
+- En la ficha, el torneo en 0 sigue contando como disputado (con su temporada y su puesto): son hechos de «Puntajes» y de la liga.
+
+**Desvíos:** `estadisticasDelTorneo` saca el total de los puntajes del recorrido en vez de recibirlo en cada participante: no hay dos fuentes que puedan no coincidir, y el endpoint de estadísticas no cambia. `compararConLaCategoria` recibe al propio arquero, no sólo su `%`.
+
+**Encontrado en el camino:**
+- Un test de `edicion.test.ts` («no incluye torneos sin publicar») usaba un arquero sin puntaje en el torneo publicado: con esta regla no aparecía en la evolución. Se le cargó puntaje; la intención del test no cambia.
+- **`FE-65` dejó a `Cargando` sin la revisión de iconografía.** `app/src/components/iconografia.test.tsx` genera un caso por archivo de `app/src`; al mudarse a `@bal/ui`, `Cargando.tsx` quedó afuera (por eso la app pasó de 797 a 789 tests y no a 790). `@bal/ui` nunca tuvo esa revisión: se agregó `ui/src/iconografia.test.tsx`, que cubre sus 24 componentes y se vio fallar con un glifo de prueba.
+
+**Tests:** shared 528 (10 nuevos), api 684, landing con 2 nuevos de la tarjeta, ui con la revisión de iconografía (26). El test de la ficha en el API se vio fallar contra el dominio sin el filtro. E2E de las fases 11 y 12 verdes.
+
+---
+
 ## 2026-11-30 · `FE-65` — Esqueletos de carga en la landing
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-65-esqueletos`. Sin cambios de backend.

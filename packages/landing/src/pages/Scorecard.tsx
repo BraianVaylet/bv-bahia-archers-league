@@ -75,6 +75,8 @@ const COLUMNAS_DEL_RESUMEN = ['lg:grid-cols-5', 'lg:grid-cols-6', 'lg:grid-cols-
 /** «▲ 8 puntos arriba», «▼ 1 punto abajo», «En el promedio» (decisión 9 de la Fase 12). */
 function textoDeComparacion(c: ComparacionConLaCategoria): string {
   if (c.sentido === 'unico') return 'Único en su categoría';
+  // `SH-19`: con 0 puntos no participó. El texto para el arquero lo afina `FE-64`.
+  if (c.sentido === 'sin-puntaje') return 'Sin puntaje: no entra en el promedio';
   if (c.sentido === 'igual') return 'En el promedio';
   const puntos = Math.round(Math.abs(c.diferencia));
   const unidad = puntos === 1 ? 'punto' : 'puntos';
@@ -95,7 +97,10 @@ function DatoDeCategoria({
   readonly comparacion: ComparacionConLaCategoria;
 }) {
   const Glifo = ICONO_DE_CATEGORIA[category];
-  const unico = comparacion.sentido === 'unico';
+  // Sin promedio que mostrar: único en su categoría, o sin puntaje y nadie más que sumó.
+  const sinPromedio =
+    comparacion.sentido === 'unico' ||
+    (comparacion.sentido === 'sin-puntaje' && comparacion.arqueros === 0);
   return (
     <div
       className="rounded-[var(--radius-md)] bg-[var(--surface-2)] px-3 py-2"
@@ -106,7 +111,7 @@ function DatoDeCategoria({
         Promedio de {CATEGORY_INFO[category].label}
       </dt>
       <dd className="text-lg font-semibold tabular-nums">
-        {unico ? '—' : `${comparacion.promedio}%`}
+        {sinPromedio ? '—' : `${comparacion.promedio}%`}
         <span
           className={cn(
             'block text-xs font-normal',
