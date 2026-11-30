@@ -91,6 +91,13 @@ export {
   type ParDeColor,
   TONOS_DE_ESTACA,
 } from './paleta.js';
+export {
+  idDePanel,
+  idDePestaña,
+  type OpcionDePestaña,
+  Pestañas,
+  type PestañasProps,
+} from './Pestañas.js';
 export { RotuloDeSeccion, type RotuloDeSeccionProps } from './RotuloDeSeccion.js';
 export { StakeChip, type StakeChipProps } from './StakeChip.js';
 export {

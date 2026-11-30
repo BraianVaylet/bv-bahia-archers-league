@@ -12,7 +12,6 @@
 import {
   type BowCategory,
   CATEGORY_INFO,
-  distribucionDeCategorias,
   distribucionDeModalidades,
   ESTADO_DE_TORNEO,
   formatearFecha,
@@ -27,14 +26,16 @@ import {
   AnilloDeRecorrido,
   BadgeEstado,
   COLOR_DE_CATEGORIA,
-  COLOR_DE_MODALIDAD,
-  GraficoDeTorta,
+  ICONO_DE_CATEGORIA,
+  idDePanel,
+  idDePestaña,
+  Pestañas,
   RotuloDeSeccion,
   TarjetaDeTorneo,
   useTituloDePagina,
 } from '@bal/ui';
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { type CSSProperties, lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { BotonPreinscripcion } from '../components/BotonPreinscripcion.js';
 import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
 import { type ProximaFecha, ProximasFechas } from '../components/portada/ProximasFechas.js';
@@ -48,11 +49,18 @@ import {
   EnlaceInterno,
   Fallo,
   Fila,
+  FilaEnlazada,
   Screen,
   StakeChip,
   Tabla,
 } from '../components/ui.js';
 import { REFRESCO_EN_VIVO_MS, REFRESCO_LENTO_MS, useRecurso } from '../lib/useRecurso.js';
+import type { Resultado, TorneoDetalle } from './torneo/tipos.js';
+
+/** Bajo demanda: los gráficos de «Estadísticas» no pesan en quien sólo mira los puntajes. */
+const PanelDeEstadisticas = lazy(() =>
+  import('./torneo/Estadisticas.js').then((m) => ({ default: m.PanelDeEstadisticas })),
+);
 
 interface TorneoResumen {
   readonly id: string;
@@ -62,57 +70,6 @@ interface TorneoResumen {
   readonly targetCount: number;
   readonly participantCount: number;
   readonly modalities?: readonly ParteDeModalidad[];
-}
-
-interface Resultado {
-  /**
-   * La participación en este torneo: con esto se abre la tarjeta de puntajes.
-   *
-   * Opcional: una respuesta vieja en caché no lo trae, y el podio no puede
-   * quedar roto por eso. Sin id, el nombre se muestra sin enlace.
-   */
-  readonly id?: string;
-  readonly firstName: string;
-  readonly lastName: string;
-  readonly category: BowCategory;
-  readonly total: number;
-  readonly normalizedPct: number;
-  /** 1er y 2do anillo: desempatan el podio (`SH-14`) y son sus columnas (`FE-50`). */
-  readonly firstRingCount: number;
-  readonly secondRingCount: number;
-  /** Sólo dice algo si el torneo tiene blancos de 18 m o aire libre (decisión 8). */
-  readonly xCount: number;
-  readonly mCount: number;
-}
-
-interface TorneoDetalle {
-  readonly id: string;
-  readonly name: string;
-  readonly date: string;
-  readonly description: string;
-  /** Link de pre-inscripción (`BE-27`). Opcional: una respuesta vieja en caché no lo trae. */
-  readonly registrationUrl?: string | null;
-  readonly status: TournamentStatus;
-  readonly payment: { readonly required: boolean; readonly amount: number };
-  readonly targets: readonly { index: number; modality: keyof typeof SCORING; arrows: number }[];
-  readonly maxPossibleScore: number;
-  /**
-   * De una próxima fecha (`BE-29`) no vienen ni el estado ni el avance de la patrulla, ni la estaca
-   * de cada miembro: la lista blanca es nombre, apellido y categoría.
-   */
-  readonly patrols: readonly {
-    number: number;
-    startTargetIndex: number;
-    status?: TournamentStatus;
-    targetsCompleted?: number;
-    members: readonly {
-      firstName: string;
-      lastName: string;
-      category: BowCategory;
-      stake?: string;
-    }[];
-  }[];
-  readonly results?: readonly Resultado[];
 }
 
 /** Los estados que el listado público muestra, en este orden: lo que está pasando, primero. */
@@ -196,6 +153,45 @@ function columnaX(modalidades: readonly Modality[]): ColumnaX {
   return { visible: conX > 0, conNota: conX > 0 && conX < modalidades.length };
 }
 
+/** Con id, la fila entera abre la tarjeta (`FE-58`); sin id (respuesta vieja en caché), no. */
+function FilaDeResultado({
+  torneoId,
+  id,
+  children,
+}: {
+  readonly torneoId: string;
+  readonly id: string | undefined;
+  readonly children: ReactNode;
+}) {
+  return id ? (
+    <FilaEnlazada href={`/torneos/${torneoId}/participantes/${id}`}>{children}</FilaEnlazada>
+  ) : (
+    <Fila>{children}</Fila>
+  );
+}
+
+/**
+ * El nombre de la categoría con su ícono y su color (`FE-58`). El color va en el ícono, no en el
+ * texto: el nombre se lee con el contraste de siempre, y el color no es lo único que la nombra.
+ */
+function TituloDeCategoria({ category }: { readonly category: BowCategory }) {
+  const Glifo = ICONO_DE_CATEGORIA[category];
+  const { claro, oscuro } = COLOR_DE_CATEGORIA[category];
+  return (
+    <h2 className="text-h3 flex items-center gap-2">
+      {/* `--chip` / `--chip-oscuro`: el tema elige en CSS (`tokens.css`), como en los chips. */}
+      <span
+        data-chip="categoria"
+        className="inline-flex text-[color:var(--chip-actual)]"
+        style={{ '--chip': claro, '--chip-oscuro': oscuro } as CSSProperties}
+      >
+        <Glifo size={22} />
+      </span>
+      {CATEGORY_INFO[category].label}
+    </h2>
+  );
+}
+
 function Podios({
   torneoId,
   resultados,
@@ -219,7 +215,7 @@ function Podios({
     <>
       {Object.entries(porCategoria).map(([category, entradas]) => (
         <section key={category} className="flex flex-col gap-2" data-testid={`podio-${category}`}>
-          <h2 className="text-h3">{CATEGORY_INFO[category as BowCategory].label}</h2>
+          <TituloDeCategoria category={category as BowCategory} />
 
           <Tabla>
             <Cabecera>
@@ -245,7 +241,7 @@ function Podios({
             </Cabecera>
             <Cuerpo>
               {(entradas ?? []).map((e) => (
-                <Fila key={e.entry.participantId}>
+                <FilaDeResultado key={e.entry.participantId} torneoId={torneoId} id={e.entry.id}>
                   {/*
                     Puesto y nombre encabezan la tarjeta: son lo que identifica
                     la fila. Por eso van sin etiqueta —no hace falta decir
@@ -292,7 +288,7 @@ function Podios({
                   <Celda etiqueta="%" enLinea className="text-right font-mono">
                     {e.entry.normalizedPct}%
                   </Celda>
-                </Fila>
+                </FilaDeResultado>
               ))}
             </Cuerpo>
           </Tabla>
@@ -302,8 +298,18 @@ function Podios({
   );
 }
 
+const ID_DE_PESTANAS = 'torneo';
+
+/** Las tres pestañas (decisión 4). «Puntajes» sólo si hay resultados. */
+const VISTAS_DE_TORNEO = [
+  { clave: 'puntajes', texto: 'Puntajes' },
+  { clave: 'informacion', texto: 'Información' },
+  { clave: 'estadisticas', texto: 'Estadísticas' },
+] as const;
+
 export function TournamentPage() {
   const { id = '' } = useParams();
+  const [params, setParams] = useSearchParams();
   // Sólo uno en curso cambia mientras se mira: un publicado ya es definitivo.
   const [enCurso, setEnCurso] = useState(false);
   const torneo = useRecurso<{ tournament: TorneoDetalle }>(
@@ -341,6 +347,22 @@ export function TournamentPage() {
   const modalidadesDelRecorrido = t.targets.map((b) => b.modality);
   const modalidades = distribucionDeModalidades(modalidadesDelRecorrido);
 
+  // Decisión 4: sin resultados (en curso, próxima fecha) no hay «Puntajes». Decisión 5: la
+  // pestaña va en la URL; una que no existe cae en la primera.
+  const vistas = VISTAS_DE_TORNEO.filter((v) => v.clave !== 'puntajes' || t.results);
+  const pedida = params.get('vista');
+  const vista = vistas.find((v) => v.clave === pedida)?.clave ?? vistas[0]?.clave ?? 'informacion';
+  // `replace`: cambiar de pestaña no apila historia, y «atrás» desde la tarjeta vuelve a esta.
+  const elegir = (clave: string) =>
+    setParams(
+      (actuales) => {
+        const nuevos = new URLSearchParams(actuales);
+        nuevos.set('vista', clave);
+        return nuevos;
+      },
+      { replace: true },
+    );
+
   return (
     <Screen>
       <div className="pt-6">
@@ -376,68 +398,88 @@ export function TournamentPage() {
         <BotonPreinscripcion href={t.registrationUrl} className="pt-3" />
       </div>
 
-      {enProceso && (
-        <p
-          className="rounded-[var(--radius-md)] border p-3 text-sm text-[var(--warn)]"
-          data-testid="aviso-en-curso"
-        >
-          El torneo se está corriendo ahora. Los puntajes se publican cuando termina y el admin los
-          revisa.
-        </p>
-      )}
+      <Pestañas
+        etiqueta="Secciones del torneo"
+        idBase={ID_DE_PESTANAS}
+        opciones={vistas}
+        elegida={vista}
+        onElegir={elegir}
+      />
 
-      {proxima && (
-        <p
-          className="rounded-[var(--radius-md)] border p-3 text-sm text-[var(--ink-muted)]"
-          data-testid="aviso-proxima"
-        >
-          La inscripción sigue abierta: la lista y las patrullas pueden cambiar hasta el día del
-          torneo.
-        </p>
-      )}
+      <div
+        role="tabpanel"
+        id={idDePanel(ID_DE_PESTANAS, vista)}
+        aria-labelledby={idDePestaña(ID_DE_PESTANAS, vista)}
+        className="flex flex-col gap-8"
+      >
+        {vista === 'puntajes' && t.results && (
+          <>
+            <Podios torneoId={t.id} resultados={t.results} x={columnaX(modalidadesDelRecorrido)} />
+            <LeyendaDeAnillos modalidades={modalidadesDelRecorrido} />
+          </>
+        )}
 
-      {t.results && (
-        <>
-          <Podios torneoId={t.id} resultados={t.results} x={columnaX(modalidadesDelRecorrido)} />
-          <LeyendaDeAnillos modalidades={modalidadesDelRecorrido} />
-        </>
-      )}
+        {vista === 'informacion' && (
+          <>
+            {enProceso && (
+              <p
+                className="rounded-[var(--radius-md)] border p-3 text-sm text-[var(--warn)]"
+                data-testid="aviso-en-curso"
+              >
+                El torneo se está corriendo ahora. Los puntajes se publican cuando termina y el
+                admin los revisa.
+              </p>
+            )}
 
-      {proxima && <Inscriptos inscriptos={inscriptos} />}
+            {proxima && (
+              <p
+                className="rounded-[var(--radius-md)] border p-3 text-sm text-[var(--ink-muted)]"
+                data-testid="aviso-proxima"
+              >
+                La inscripción sigue abierta: la lista y las patrullas pueden cambiar hasta el día
+                del torneo.
+              </p>
+            )}
 
-      {inscriptos.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="font-display text-h2">Patrullas</h2>
+            {proxima && <Inscriptos inscriptos={inscriptos} />}
 
-          <ul className="flex flex-col gap-2">
-            {t.patrols.map((p) => (
-              <li key={p.number} className={clasesDeTarjeta()} data-testid={`patrulla-${p.number}`}>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-semibold">Patrulla {p.number}</span>
-                  <span className="flex items-center gap-2 text-sm text-[var(--ink-muted)] tabular-nums">
-                    {/* Una próxima fecha no tiene avance: se dice desde dónde arranca. */}
-                    {p.targetsCompleted === undefined
-                      ? `Arranca en el blanco ${p.startTargetIndex}`
-                      : `${p.targetsCompleted} de ${t.targets.length} blancos`}
-                    {/* El avance de un vistazo, con el dato real (§6.5): sólo en curso. */}
-                    {t.status === 'en_proceso' ? (
-                      <AnilloDeRecorrido
-                        total={t.targets.length}
-                        completados={p.targetsCompleted ?? 0}
-                        // `startTargetIndex` es el número del blanco (1-based); el anillo
-                        // cuenta posiciones en la lista.
-                        inicio={Math.max(
-                          t.targets.findIndex((b) => b.index === p.startTargetIndex),
-                          0,
-                        )}
-                        tamaño={44}
-                      />
-                    ) : null}
-                  </span>
-                </div>
+            {inscriptos.length > 0 && (
+              <section className="flex flex-col gap-2">
+                <h2 className="font-display text-h2">Patrullas</h2>
 
-                <ul className="pt-1 flex flex-col gap-1 text-sm">
-                  {/*
+                <ul className="flex flex-col gap-2">
+                  {t.patrols.map((p) => (
+                    <li
+                      key={p.number}
+                      className={clasesDeTarjeta()}
+                      data-testid={`patrulla-${p.number}`}
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="font-semibold">Patrulla {p.number}</span>
+                        <span className="flex items-center gap-2 text-sm text-[var(--ink-muted)] tabular-nums">
+                          {/* Una próxima fecha no tiene avance: se dice desde dónde arranca. */}
+                          {p.targetsCompleted === undefined
+                            ? `Arranca en el blanco ${p.startTargetIndex}`
+                            : `${p.targetsCompleted} de ${t.targets.length} blancos`}
+                          {/* El avance de un vistazo, con el dato real (§6.5): sólo en curso. */}
+                          {t.status === 'en_proceso' ? (
+                            <AnilloDeRecorrido
+                              total={t.targets.length}
+                              completados={p.targetsCompleted ?? 0}
+                              // `startTargetIndex` es el número del blanco (1-based); el anillo
+                              // cuenta posiciones en la lista.
+                              inicio={Math.max(
+                                t.targets.findIndex((b) => b.index === p.startTargetIndex),
+                                0,
+                              )}
+                              tamaño={44}
+                            />
+                          ) : null}
+                        </span>
+                      </div>
+
+                      <ul className="pt-1 flex flex-col gap-1 text-sm">
+                        {/*
                   **Dos filas, no una.**
 
                   Nombre, categoría y estaca en línea no entran en un celular:
@@ -450,88 +492,40 @@ export function TournamentPage() {
                   «Tradicional» más un nombre completo más el chip sigue sin
                   entrar a 320 px.
                 */}
-                  {p.members.map((m) => (
-                    <li key={`${m.lastName}-${m.firstName}`} className="flex flex-col gap-0.5">
-                      <div className="flex items-baseline gap-2 min-w-0">
-                        <span className="min-w-0 truncate">
-                          {m.lastName}, {m.firstName}
-                        </span>
-                        <span className="text-[var(--ink-muted)] shrink-0">
-                          {CATEGORY_INFO[m.category].label}
-                        </span>
-                      </div>
-                      {m.stake ? <StakeChip stake={m.stake} compacto /> : null}
+                        {p.members.map((m) => (
+                          <li
+                            key={`${m.lastName}-${m.firstName}`}
+                            className="flex flex-col gap-0.5"
+                          >
+                            <div className="flex items-baseline gap-2 min-w-0">
+                              <span className="min-w-0 truncate">
+                                {m.lastName}, {m.firstName}
+                              </span>
+                              <span className="text-[var(--ink-muted)] shrink-0">
+                                {CATEGORY_INFO[m.category].label}
+                              </span>
+                            </div>
+                            {m.stake ? <StakeChip stake={m.stake} compacto /> : null}
+                          </li>
+                        ))}
+                      </ul>
                     </li>
                   ))}
                 </ul>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+              </section>
+            )}
 
-      <DiagramaDelRecorrido targets={t.targets} />
+            <DiagramaDelRecorrido targets={t.targets} />
+          </>
+        )}
 
-      <DeQueEstuvoHecho torneo={t} />
-    </Screen>
-  );
-}
-
-/**
- * De qué estuvo hecho el torneo: modalidades y categorías, en dos donas.
- *
- * Va **al final**, después del recorrido. La ficha es larga y arranca por lo
- * que se busca —los resultados—; esto es la mirada de conjunto, que se lee
- * cuando ya se vio el detalle.
- *
- * Los dos repartos salen de datos que **ya vienen en la respuesta**: los
- * blancos con su modalidad y los miembros de cada patrulla con su categoría.
- * No hizo falta tocar el backend.
- */
-function DeQueEstuvoHecho({ torneo }: { readonly torneo: TorneoDetalle }) {
-  const modalidades = distribucionDeModalidades(torneo.targets.map((b) => b.modality));
-
-  // Las categorías salen de las patrullas: es donde está cada arquero con la
-  // suya, y viene igual en un torneo en proceso que en uno publicado.
-  const categorias = distribucionDeCategorias(
-    torneo.patrols.flatMap((p) => p.members.map((m) => m.category)),
-  );
-
-  if (modalidades.length === 0 && categorias.length === 0) return null;
-
-  return (
-    <section className="flex flex-col gap-4">
-      {/* En presente si todavía no se jugó (`FE-43`). */}
-      <h2 className="font-display text-h2">
-        {torneo.status === 'publicado' ? 'De qué estuvo hecho' : 'De qué está hecho'}
-      </h2>
-
-      <div className="grid gap-6 sm:grid-cols-2">
-        <GraficoDeTorta
-          titulo="Modalidades"
-          unidad="blancos"
-          partes={modalidades.map((m) => ({
-            clave: m.modality,
-            etiqueta: SCORING[m.modality].label,
-            pct: m.pct,
-            count: m.count,
-            color: COLOR_DE_MODALIDAD[m.modality],
-          }))}
-        />
-
-        <GraficoDeTorta
-          titulo="Categorías"
-          unidad="arqueros"
-          partes={categorias.map((c) => ({
-            clave: c.category,
-            etiqueta: CATEGORY_INFO[c.category].label,
-            pct: c.pct,
-            count: c.count,
-            color: COLOR_DE_CATEGORIA[c.category],
-          }))}
-        />
+        {vista === 'estadisticas' && (
+          <Suspense fallback={<Cargando />}>
+            <PanelDeEstadisticas torneo={t} />
+          </Suspense>
+        )}
       </div>
-    </section>
+    </Screen>
   );
 }
 

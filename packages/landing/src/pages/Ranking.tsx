@@ -12,7 +12,7 @@
  */
 
 import { type BowCategory, CATEGORY_INFO, etiquetaDeMejorDeN } from '@bal/shared';
-import { useTituloDePagina } from '@bal/ui';
+import { Pestañas, useTituloDePagina } from '@bal/ui';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -73,8 +73,11 @@ type Vista = (typeof VISTAS)[number]['key'];
  * rankeada por separado desde el servidor (`BE-21`) — no es el general
  * filtrado, así que el puesto 1 de Femenino es realmente el puesto 1 de esa
  * pool, no "el primero del general que da la casualidad que es mujer".
+ *
+ * Desde `FE-56` usa las `Pestañas` de `@bal/ui`, las mismas que la página del
+ * torneo. Es un filtro sobre la misma lista: sin paneles propios.
  */
-function Pestañas({
+function PestañasDeVista({
   vista,
   onElegir,
 }: {
@@ -82,25 +85,14 @@ function Pestañas({
   readonly onElegir: (v: Vista) => void;
 }) {
   return (
-    <div role="tablist" aria-label="Ver ranking" className="flex gap-2">
-      {VISTAS.map((v) => (
-        <button
-          key={v.key}
-          type="button"
-          role="tab"
-          aria-selected={vista === v.key}
-          onClick={() => onElegir(v.key)}
-          className={cn(
-            'flex-1 min-h-[44px] rounded-[var(--radius-md)] border',
-            vista === v.key
-              ? 'bg-[var(--nock-soft)] border-[var(--nock-soft)] text-[var(--ink)] font-semibold'
-              : 'bg-[var(--surface)] border-[var(--line-strong)] hover:bg-[var(--surface-2)]',
-          )}
-        >
-          {v.label}
-        </button>
-      ))}
-    </div>
+    <Pestañas
+      etiqueta="Ver ranking"
+      idBase="ranking"
+      opciones={VISTAS.map((v) => ({ clave: v.key, texto: v.label }))}
+      elegida={vista}
+      onElegir={(clave) => onElegir(clave as Vista)}
+      sinPaneles
+    />
   );
 }
 
@@ -236,7 +228,7 @@ export function RankingPage() {
       {ranking.estado === 'error' && <Fallo mensaje={ranking.mensaje} />}
 
       {ranking.estado === 'listo' && ranking.datos.categories.length > 0 && (
-        <Pestañas vista={vista} onElegir={setVista} />
+        <PestañasDeVista vista={vista} onElegir={setVista} />
       )}
 
       {/*

@@ -1,6 +1,6 @@
 import { CATEGORY_INFO, SCORING } from '@bal/shared';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Encabezado } from './components/ui.js';
 import { ArcherPage } from './pages/Archer.js';
@@ -764,7 +764,8 @@ describe('TournamentPage', () => {
     ...o,
   });
 
-  const renderDetalle = () => renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
+  const renderDetalle = (vista?: string) =>
+    renderEn(<TournamentPage />, `/torneos/t1${vista ? `?vista=${vista}` : ''}`, '/torneos/:id');
 
   /*
     `FE-43`, devolución de la prueba 1: «en los próximos torneos mostrar una página similar a la de
@@ -848,7 +849,8 @@ describe('TournamentPage', () => {
 
     it('las tortas van en presente: el torneo todavía no se jugó', async () => {
       conProxima();
-      renderDetalle();
+      // Desde `FE-57` las donas están en «Estadísticas».
+      renderDetalle('estadisticas');
 
       expect(
         await screen.findByRole('heading', { level: 2, name: 'De qué está hecho' }),
@@ -1305,7 +1307,7 @@ describe('TournamentPage', () => {
    */
   it('muestra las dos donas: modalidades y categorías', async () => {
     servidor({ '/api/public/tournaments/t1': () => ({ json: { tournament: detalle() } }) });
-    renderDetalle();
+    renderDetalle('estadisticas');
 
     expect(await screen.findByTestId('torta-modalidades')).toBeDefined();
     expect(screen.getByTestId('torta-categorías')).toBeDefined();
@@ -1318,7 +1320,7 @@ describe('TournamentPage', () => {
    */
   it('cada porción lleva su nombre y su porcentaje', async () => {
     servidor({ '/api/public/tournaments/t1': () => ({ json: { tournament: detalle() } }) });
-    renderDetalle();
+    renderDetalle('estadisticas');
 
     // Un blanco 3D y uno de sala: mitad y mitad.
     const torta = await screen.findByTestId('torta-modalidades');
@@ -1339,7 +1341,7 @@ describe('TournamentPage', () => {
 
   it('los porcentajes de cada dona suman 100', async () => {
     servidor({ '/api/public/tournaments/t1': () => ({ json: { tournament: detalle() } }) });
-    renderDetalle();
+    renderDetalle('estadisticas');
 
     const torta = await screen.findByTestId('torta-modalidades');
     const bloque = torta.parentElement?.parentElement?.textContent ?? '';
@@ -1368,6 +1370,237 @@ describe('TournamentPage', () => {
     // Cada caja dice su número, su modalidad y sus flechas.
     expect(cajas[0]).toHaveTextContent(/1/);
     expect(cajas[0]).toHaveTextContent(/flecha/);
+  });
+});
+
+// ── FE-57 · Página del torneo en pestañas ────────────────────────────────────
+
+/** Un testigo de la URL, para ver qué queda en `?vista=`. */
+function Ubicacion() {
+  const { search } = useLocation();
+  return <output data-testid="ubicacion">{search}</output>;
+}
+
+/**
+ * Pestañas «Puntajes», «Información» y «Estadísticas» (`FE-57`, Fase 12).
+ *
+ * El encabezado queda arriba de las pestañas (decisión 3). Publicado abre en
+ * «Puntajes»; en curso o próxima fecha no hay «Puntajes» y abre en
+ * «Información» (decisión 4). La pestaña va en `?vista=` (decisión 5).
+ */
+describe('TournamentPage · pestañas', () => {
+  const resultado = {
+    id: 'p-juan',
+    firstName: 'Juan',
+    lastName: 'Pérez',
+    category: 'raso',
+    total: 45,
+    normalizedPct: 86.54,
+    firstRingCount: 3,
+    secondRingCount: 4,
+    xCount: 1,
+    mCount: 0,
+  };
+  const torneo = (o: Record<string, unknown> = {}) => ({
+    id: 't1',
+    name: '3ª fecha',
+    date: '2026-08-08',
+    description: '',
+    status: 'publicado',
+    payment: { required: false, amount: 0 },
+    targets: [
+      { index: 1, modality: '3d', arrows: 2 },
+      { index: 2, modality: 'sala', arrows: 3 },
+    ],
+    maxPossibleScore: 52,
+    patrols: [
+      {
+        number: 1,
+        startTargetIndex: 1,
+        status: 'cerrada',
+        targetsCompleted: 2,
+        members: [{ firstName: 'Juan', lastName: 'Pérez', category: 'raso', stake: 'azul' }],
+      },
+    ],
+    results: [resultado],
+    ...o,
+  });
+
+  const abrir = (ruta = '/torneos/t1') =>
+    renderEn(
+      <>
+        <TournamentPage />
+        <Ubicacion />
+      </>,
+      ruta,
+      '/torneos/:id',
+    );
+  const con = (o: Record<string, unknown> = {}) =>
+    servidor({ '/api/public/tournaments/t1': () => ({ json: { tournament: torneo(o) } }) });
+
+  it('un torneo publicado abre en «Puntajes», con el encabezado arriba', async () => {
+    con();
+    abrir();
+
+    const puntajes = await screen.findByRole('tab', { name: 'Puntajes' });
+    expect(puntajes).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Información' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Estadísticas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: '3ª fecha' })).toBeInTheDocument();
+    expect(screen.getByTestId('datos-del-recorrido')).toBeInTheDocument();
+
+    expect(screen.getByTestId('podio-raso')).toBeInTheDocument();
+    expect(screen.queryByTestId('patrulla-1')).toBeNull();
+    expect(screen.queryByTestId('diagrama-recorrido')).toBeNull();
+  });
+
+  it('«Información» muestra las patrullas y el recorrido, y lo deja en la URL', async () => {
+    con();
+    abrir();
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Información' }));
+
+    expect(screen.getByTestId('patrulla-1')).toBeInTheDocument();
+    expect(screen.getByTestId('diagrama-recorrido')).toBeInTheDocument();
+    expect(screen.queryByTestId('podio-raso')).toBeNull();
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('?vista=informacion');
+  });
+
+  it('el panel visible está unido a su pestaña', async () => {
+    con();
+    abrir();
+
+    const panel = await screen.findByRole('tabpanel');
+    expect(panel).toHaveAttribute('aria-labelledby', 'torneo-pestana-puntajes');
+    expect(panel).toHaveAttribute('id', 'torneo-panel-puntajes');
+  });
+
+  it('`?vista=estadisticas` abre directamente en «Estadísticas», con las donas', async () => {
+    con();
+    abrir('/torneos/t1?vista=estadisticas');
+
+    expect(await screen.findByRole('tab', { name: 'Estadísticas' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(await screen.findByTestId('torta-modalidades')).toBeInTheDocument();
+    expect(screen.queryByTestId('podio-raso')).toBeNull();
+  });
+
+  it('una `?vista=` que no existe cae en la pestaña por defecto', async () => {
+    con();
+    abrir('/torneos/t1?vista=cualquiercosa');
+
+    expect(await screen.findByRole('tab', { name: 'Puntajes' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('una próxima fecha no tiene «Puntajes» y abre en «Información»', async () => {
+    con({
+      status: 'sin_iniciar',
+      results: undefined,
+      patrols: [
+        {
+          number: 1,
+          startTargetIndex: 1,
+          members: [{ firstName: 'Juan', lastName: 'Pérez', category: 'raso' }],
+        },
+      ],
+    });
+    abrir('/torneos/t1?vista=puntajes');
+
+    expect(await screen.findByRole('tab', { name: 'Información' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.queryByRole('tab', { name: 'Puntajes' })).toBeNull();
+    expect(screen.getByTestId('aviso-proxima')).toBeInTheDocument();
+  });
+
+  it('en curso: «Estadísticas» sólo trae las donas, sin pedir puntajes', async () => {
+    con({ status: 'en_proceso', results: undefined });
+    abrir('/torneos/t1?vista=estadisticas');
+
+    expect(await screen.findByTestId('torta-modalidades')).toBeInTheDocument();
+    expect(screen.getByText(/se ven cuando el torneo se publica/)).toBeInTheDocument();
+    expect(llamadas.some((u) => u.includes('/estadisticas'))).toBe(false);
+  });
+});
+
+// ── FE-58 · Puntajes: la fila entera abre la tarjeta ─────────────────────────
+
+describe('TournamentPage · fila de resultados tocable', () => {
+  const fila = (o: Record<string, unknown>) => ({
+    category: 'raso',
+    total: 40,
+    normalizedPct: 76.92,
+    firstRingCount: 1,
+    secondRingCount: 2,
+    xCount: 1,
+    mCount: 0,
+    ...o,
+  });
+  beforeEach(() => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: {
+            id: 't1',
+            name: '3ª fecha',
+            date: '2026-08-08',
+            description: '',
+            status: 'publicado',
+            payment: { required: false, amount: 0 },
+            targets: [{ index: 1, modality: 'sala', arrows: 3 }],
+            maxPossibleScore: 30,
+            patrols: [],
+            results: [
+              fila({ id: 'p-juan', firstName: 'Juan', lastName: 'Pérez', total: 45 }),
+              fila({ id: 'p-ana', firstName: 'Ana', lastName: 'Gómez' }),
+            ],
+          },
+        },
+      }),
+    });
+  });
+
+  function abrir() {
+    render(
+      <MemoryRouter initialEntries={['/torneos/t1']}>
+        <Routes>
+          <Route path="/torneos/:id" element={<TournamentPage />} />
+          <Route path="/torneos/:id/participantes/:pid" element={<p>Tarjeta abierta</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it('tocar el puntaje, no sólo el nombre, abre la tarjeta del arquero', async () => {
+    abrir();
+    const podio = await screen.findByTestId('podio-raso');
+
+    fireEvent.click(within(podio).getByText('45'));
+
+    expect(await screen.findByText('Tarjeta abierta')).toBeInTheDocument();
+  });
+
+  it('cada fila sigue teniendo un solo enlace: el lector oye uno por arquero', async () => {
+    abrir();
+    const podio = await screen.findByTestId('podio-raso');
+
+    for (const tr of podio.querySelectorAll('tbody tr')) {
+      expect(within(tr as HTMLElement).getAllByRole('link')).toHaveLength(1);
+    }
+  });
+
+  it('el encabezado de cada categoría lleva su ícono además del nombre', async () => {
+    abrir();
+    const podio = await screen.findByTestId('podio-raso');
+
+    const titulo = within(podio).getByRole('heading', { name: CATEGORY_INFO.raso.label });
+    expect(titulo.querySelector('svg')).not.toBeNull();
   });
 });
 
