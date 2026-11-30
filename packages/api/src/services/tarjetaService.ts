@@ -8,7 +8,7 @@
  * Ver `docs/FUNCTIONAL.md` §5.3.
  */
 
-import { armarTarjetaDePuntajes, resultadosVisibles } from '@bal/shared';
+import { armarTarjetaDePuntajes, compararConLaCategoria, resultadosVisibles } from '@bal/shared';
 import type { ObjectId } from 'mongodb';
 import { notFound } from '../lib/errors.js';
 import * as patrolRepo from '../repositories/patrolRepo.js';
@@ -31,9 +31,11 @@ export async function tarjetaDeParticipante(tournamentId: ObjectId, participantI
     throw notFound();
   }
 
-  const [puntajes, patrulla] = await Promise.all([
+  // La categoría va en el mismo `Promise.all`: sin otra ida a Mongo en serie (`BE-38`).
+  const [puntajes, patrulla, deSuCategoria] = await Promise.all([
     scoreRepo.listScoresOfParticipant(participante._id),
     patrolRepo.findById(participante.patrolId),
+    tournamentRepo.listPctsDeCategoria(torneo._id, participante.category),
   ]);
   const tarjeta = armarTarjetaDePuntajes(torneo.targets, puntajes);
 
@@ -61,6 +63,9 @@ export async function tarjetaDeParticipante(tournamentId: ObjectId, participantI
     // Desde dónde arrancó su patrulla: ordena el gráfico como se tiró (decisión 7 de la
     // Fase 11). Ya es público en el detalle del torneo. Sin patrulla, el recorrido en orden.
     startTargetIndex: patrulla?.startTargetIndex ?? 1,
+    // Cómo quedó respecto de su categoría (decisión 9 de la Fase 12): sólo el promedio y la
+    // diferencia, nunca el % de los demás.
+    categoria: compararConLaCategoria(participante.normalizedPct, deSuCategoria),
     rows: tarjeta.rows,
   };
 }

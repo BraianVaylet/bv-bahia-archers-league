@@ -45,6 +45,18 @@ export function listScoresOfParticipants(
     .toArray();
 }
 
+/**
+ * Lo que cada participante sumó en cada blanco de un torneo (`BE-37`): sólo el total, sin flechas.
+ * Para las estadísticas públicas, que se calculan en `@bal/shared`. Usa `ix_torneo_blanco`.
+ */
+export function listTotalesDelTorneo(
+  tournamentId: ObjectId,
+): Promise<Pick<ScoreDoc, 'participantId' | 'targetIndex' | 'total'>[]> {
+  return scores()
+    .find({ tournamentId }, { projection: { _id: 0, participantId: 1, targetIndex: 1, total: 1 } })
+    .toArray();
+}
+
 export async function upsertScore(doc: ScoreDoc, session: ClientSession): Promise<void> {
   await scores().replaceOne(
     { participantId: doc.participantId, targetIndex: doc.targetIndex },

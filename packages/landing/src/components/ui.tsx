@@ -18,8 +18,8 @@ import {
   type PropsDeEnlace,
   StakeChip,
 } from '@bal/ui';
-import type { ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import type { MouseEvent, ReactNode } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 
 /**
  * `cn`, `StakeChip` y `BotonTema` **se mudaron a `@bal/ui`**.
@@ -221,12 +221,14 @@ export interface FilaProps {
   readonly children: ReactNode;
   readonly className?: string;
   readonly 'data-testid'?: string;
+  readonly onClick?: (e: MouseEvent<HTMLTableRowElement>) => void;
 }
 
 /** En el celular cada fila es una tarjeta; desde `sm`, una fila de tabla. */
-export function Fila({ children, className, ...resto }: FilaProps) {
+export function Fila({ children, className, onClick, ...resto }: FilaProps) {
   return (
     <tr
+      onClick={onClick}
       // biome-ignore lint/a11y/noRedundantRoles: en `max-sm` la tabla pasa a `display: block` y el navegador le saca la semántica de tabla al árbol de accesibilidad. El rol deja de ser redundante justo ahí.
       role="row"
       className={cn(
@@ -239,6 +241,39 @@ export function Fila({ children, className, ...resto }: FilaProps) {
     >
       {children}
     </tr>
+  );
+}
+
+/**
+ * Una fila que **toda entera** lleva a `href` (`FE-58`): en el celular es una tarjeta, y tocar
+ * fuera del nombre no hacía nada.
+ *
+ * El enlace de verdad sigue siendo **uno solo**, el que la fila tiene adentro (el nombre): es el
+ * que se alcanza con `Tab` y el que oye un lector de pantalla. El clic en el resto de la fila es
+ * un atajo para el dedo y el mouse, por eso no lleva teclado propio.
+ *
+ * No es un enlace «estirado» con `::after` sobre la fila: `position: relative` en un `<tr>` no
+ * es confiable en todos los navegadores, y la fila deja de ser tabla en el celular.
+ */
+export function FilaEnlazada({ href, className, ...resto }: FilaProps & { readonly href: string }) {
+  const navegar = useNavigate();
+
+  function alTocar(e: MouseEvent<HTMLTableRowElement>) {
+    // El enlace del nombre ya navega solo; y quien arrastra para copiar un número no quiere irse.
+    if ((e.target as HTMLElement).closest('a')) return;
+    if (window.getSelection()?.toString()) return;
+    navegar(href);
+  }
+
+  return (
+    <Fila
+      {...resto}
+      onClick={alTocar}
+      className={cn(
+        'cursor-pointer hover:bg-[var(--surface-2)] focus-within:bg-[var(--surface-2)]',
+        className,
+      )}
+    />
   );
 }
 

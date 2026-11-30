@@ -14,6 +14,7 @@ export * from './constants.js';
 export * from './distribucion.js';
 export * from './domain.js';
 export * from './edicion.js';
+export * from './estadisticasDelTorneo.js';
 export * from './estados.js';
 export * from './fechas.js';
 export * from './fichaHistorica.js';

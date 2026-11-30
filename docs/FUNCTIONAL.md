@@ -107,8 +107,17 @@ Al entrar a un torneo:
 - **Si es una próxima fecha:** lo de arriba. Sin puntajes ni avance: no se jugó.
 - **Arriba, destacados:** cantidad de blancos y puntaje máximo posible, y la mezcla de modalidades si es multitarget («4 de campo · 2 de 3D…») — `FE-50`, 2026-11-29.
 - **Si está publicado:** configuración del recorrido (cantidad de blancos, modalidad y flechas de cada uno), podios por categoría y general, mejores puntajes por categoría, puntaje de cada arquero por blanco, estadísticas agregadas. Columnas de cada podio: puntaje, **1er anillo**, **2do anillo**, `X` (sólo si el torneo tiene blancos de 18 m o aire libre; con la aclaración si además tiene campo o 3D), `M` y `%`. Debajo, la leyenda plegada «¿Qué es el 1er y el 2do anillo?» (ver [`DOMAIN_WA.md`](DOMAIN_WA.md) §1).
-- **Si está publicado, además:** cada arquero de los podios es un enlace a su **tarjeta de puntajes** (§5.3.1).
+- **Si está publicado, además:** cada arquero de los podios es un enlace a su **tarjeta de puntajes** (§5.3.1). Desde `FE-58` (2026-11-30) **toda la fila** la abre, no sólo el nombre; el enlace sigue siendo uno por fila (el nombre), que es el que se alcanza con el teclado.
 - **Si está en proceso:** la distribución de patrullas (quién con quién, en qué estaca, desde qué blanco arranca) y el avance (cuántos blancos completó cada patrulla). **No se muestran puntajes** de un torneo sin publicar.
+
+**Pestañas** (`FE-57`, 2026-11-30, Fase 12). Debajo del encabezado —nombre, estado, fecha, blancos, puntaje máximo, mezcla de modalidades, descripción y pre-inscripción—, la página se reparte en tres:
+- **Puntajes:** los podios por categoría y la leyenda de los anillos. Sólo existe si hay resultados (publicado).
+- **Información:** los avisos de torneo en curso o de próxima fecha, los inscriptos, las patrullas y el recorrido. Cada blanco con el ícono y el color de su modalidad, y cada arquero con el chip de su categoría (`FE-61`).
+- **Estadísticas:** las donas de modalidades y categorías y, **sólo si está publicado**, las estadísticas de puntaje (`FE-60`): el `%` promedio de todos en cada modalidad; una tabla de cada categoría en cada modalidad, con la mejor de cada modalidad marcada; el `%` promedio de cada blanco —barras pintadas por modalidad, por número de blanco— con el más fácil y el más difícil; y lo mismo por categoría, eligiendo la categoría con un chip. Todos los `%` promedian a cada arquero por igual, sobre los blancos que tiró (`DOMAIN_WA.md` §10).
+
+Publicado abre en «Puntajes»; en curso o próxima fecha, en «Información». La pestaña queda en la URL (`?vista=puntajes|informacion|estadisticas`): un enlace compartido abre en la misma y «atrás» desde la tarjeta vuelve a ella.
+
+Las estadísticas de puntaje salen de `GET /api/public/tournaments/:id/estadisticas` (`BE-37`), que la página pide recién al abrir la pestaña. Responde **sólo agregados** —ningún id, nombre ni puntaje individual— y, como todo lo que tiene puntajes, 404 si el torneo no está publicado o está archivado.
 
 #### 5.3.1 Tarjeta de puntajes de un arquero — `2026-10-29`
 
@@ -117,6 +126,8 @@ Ruta `/torneos/:id/participantes/:participantId`. Se llega tocando el nombre de 
 Muestra, de ese arquero en ese torneo: quién es (categoría, estaca), el puntaje total sobre el máximo del recorrido, el porcentaje, los conteos de 1er anillo, 2do anillo, `X` (sólo si hubo blancos de 18 m o aire libre) y `M`, y **cada flecha de cada blanco**, en el orden del recorrido y de mayor a menor (notación de planilla).
 
 Desde `FE-51` (2026-11-29), además: **por modalidad** —sólo si el torneo es multitarget— el recorrido entero y cada modalidad con puntaje, `%`, anillos, `X` y `M`; y el **gráfico del recorrido** arriba de «Flechas por blanco»: barras con el `%` de cada blanco y una línea con el `%` acumulado, en el orden en que los tiró, con sus datos en una tabla plegada. Al pie, la leyenda de los anillos.
+
+Desde `FE-62` (2026-11-30): el resumen suma el **promedio de su categoría** en el torneo (él incluido) y cómo quedó: «▲ 8 puntos arriba», «▼ 3 puntos abajo», «En el promedio» o, si nadie más tiró en su categoría, «Único en su categoría». Las barras del gráfico se pintan con el color de su modalidad, con una leyenda de ícono y nombre; la línea del acumulado es de tinta neutra punteada.
 
 - Cada flecha lleva su token. Si el token no dice lo que vale —`X` vale 10, `M` vale 0— el valor va debajo; si ya lo dice (`9`), no se repite.
 - Un blanco donde al arquero no se le cargó nada dice «Sin puntaje»: **no es un cero**. Un blanco tirado todo a `M` sí vale cero, y muestra sus flechas.

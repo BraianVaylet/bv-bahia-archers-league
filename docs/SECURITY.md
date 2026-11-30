@@ -428,6 +428,16 @@ Debe estar **completamente verde** antes de cada release. Cada ítem es un test 
 - Los ids que se exponen son el del arquero (ya estaba en la ficha y en el ranking) y el de cada participación, que abre la tarjeta de un torneo **publicado**: es el mismo que ya traía el detalle del torneo.
 - El `:id` pasa por `toObjectId` antes de llegar a una consulta. Ninguna otra entrada del request llega a Mongo.
 
+## 15.2 Estadísticas del torneo y promedio de la categoría — `2026-11-30`
+
+`GET /api/public/tournaments/:id/estadisticas` (`BE-37`) y el campo `categoria` de la tarjeta (`BE-38`), Fase 12.
+
+- **Sólo agregados.** Las estadísticas devuelven `%` promedio por modalidad, categoría y blanco, y cuántos arqueros entran en cada uno. Ningún id de participante, nombre ni puntaje individual: un test busca los ids y los apellidos del fixture en la respuesta cruda. Una categoría con un solo arquero muestra, en la práctica, el `%` de esa persona; es el mismo dato que ya muestra el podio público de ese torneo, así que no expone nada nuevo.
+- **Misma regla que la tarjeta:** 404 si el torneo no existe, no está publicado o está archivado, sin distinguir. Ningún puntaje sale antes de publicar.
+- **Proyección mínima en el repositorio:** de los participantes sólo `_id`, `category` y `status` (nunca la firma ni el nombre); de los puntajes, `participantId`, `targetIndex` y `total`. Los ids se usan para agrupar en `@bal/shared` y no salen.
+- **La tarjeta** suma el promedio de su categoría y la diferencia, nunca el `%` de cada compañero. La consulta lee `normalizedPct` y `status` de la categoría del arquero en ese torneo.
+- El `:id` pasa por `toObjectId`; ninguna otra entrada llega a Mongo. Caché pública de 15 s, como el resto de `/tournaments/*`.
+
 ## 16. Link de pre-inscripción — un dato del admin que el sitio público usa como `href`
 
 `registrationUrl` del torneo (`BE-27`, `2026-11-10`): el link a un formulario o planilla externa donde los arqueros se pre-anotan. Lo carga el admin en WAFA y la landing lo dibuja como botón. Es **el primer dato que entra por un formulario y sale como enlace en el sitio público**; el resto de lo que carga el admin se renderiza como texto, que React escapa solo. Un `href`, no: React **no** bloquea un `javascript:` en un atributo.

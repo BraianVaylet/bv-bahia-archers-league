@@ -14,6 +14,45 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `SH-17`..`TEST-7` — Fase 12: página del torneo en pestañas y estadísticas de puntaje
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fase-12-estadisticas`. Sin migraciones ni cambios de esquema.
+
+`/torneos/:id` se reparte en «Puntajes», «Información» y «Estadísticas» (`?vista=`), con la fila de resultados entera tocable e íconos y colores de modalidad y categoría. «Estadísticas» suma el `%` promedio por modalidad, por categoría y modalidad, por blanco y por categoría y blanco, desde un endpoint nuevo de sólo agregados. La tarjeta del arquero suma el promedio de su categoría con su indicador, y sus barras se pintan por modalidad.
+
+**Decisiones:** las diez de la fase, confirmadas por el autor.
+**Desvíos:**
+- `SH-17`: modalidades en el orden de `MODALITIES`, no en el de `distribucionDeModalidades`.
+- `FE-56`: la pestaña elegida en `--nock-soft`, como el ranking, no subrayada.
+- `FE-58`: el resto de la fila navega con `onClick` (`FilaEnlazada`), no con un enlace estirado: `position: relative` en un `<tr>` no es confiable. Sigue habiendo un solo enlace por fila.
+- `FE-60`: la tabla de categoría por modalidad es la `Tabla` del proyecto; en el celular, una tarjeta **por categoría**. La primera versión, con scroll de costado propio, la descartó la verificación a 360 px (`DESIGN_SYSTEM.md` §7).
+- `TEST-7` punto 3 en `fase-10.spec.ts`.
+
+**Encontrado en el camino:**
+- La verificación a 360 px cortaba «Estadísticas» en la pestaña: texto chico en pantallas angostas.
+- **El E2E toma el puerto 8788 por defecto, el mismo del preview de la API** (`api-preview` en `.claude/launch.json`). Con el preview levantado, Playwright lo reutiliza (`reuseExistingServer`) contra la base local y fallan todos los specs. Se corre con `E2E_PORT=8799` o con el preview apagado.
+- En la base **local**, la tarjeta de un participante de «1er fecha» da 500: tiene un token `X6` guardado en un blanco de campo, y `armarTarjetaDePuntajes` corta. No lo trajo esta fase (pasa igual en `main`); es dato corrupto de pruebas viejas.
+
+**Deuda:** `--serie-1` y `--serie-2` quedan sin uso en el código (documentado en `DESIGN_SYSTEM.md`).
+**Tests:** shared 518, api 682, ui 509, landing 180, app 797; E2E fases 10-12 y tarjeta, 7 verdes. Presupuesto de la landing: 97,92 / 120 KB (antes 96,82). El panel de «Estadísticas» se carga bajo demanda.
+
+---
+
+## 2026-11-30 · Plan — Fase 12: página del torneo en pestañas y estadísticas de puntaje
+
+**Autor:** Claude Opus 5.5 · **Estado:** planificado. Sin código.
+
+Pedido del autor: pestañas «Puntajes», «Información» y «Estadísticas» en `/torneos/:id`, cuatro estadísticas nuevas (`%` promedio por modalidad, por categoría y modalidad, por blanco y por categoría y blanco), la fila de resultados entera tocable, el promedio de la categoría con indicador en la tarjeta del arquero, y barras e iconos con los colores de modalidad y categoría. Quedó como Fase 12 en [`ACTION_PLAN.md`](ACTION_PLAN.md) (`SH-17`..`TEST-7`, 12 tareas).
+
+**Lo que encontró el relevamiento:**
+- **Las estadísticas por blanco no se pueden calcular en el cliente**: el detalle público trae sólo totales por participante. Hace falta un endpoint nuevo (`BE-37`) que lea `scores`; se propone pedirlo al abrir la pestaña para no sumarle una consulta (~195 ms en producción) a todo visitante.
+- **`--serie-2`, el color de la línea del acumulado, es casi el violeta de `sala`.** Al pintar las barras por modalidad la línea se confundiría con las barras de 18 m: se propone pasarla a tinta neutra punteada.
+- `tournamentStats` (`stats.ts`) no sirve y nadie la usa: promedia puntajes brutos con `innerCount`/`tenCount`. `SH-17` la reemplaza.
+
+**Decisiones:** diez, en la sección de la fase; **el autor las confirmó el 2026-11-30**. Las que más cambian el resultado: cómo se promedia un `%` (cada arquero pesa igual, sobre los blancos que tiró), el orden de las barras del torneo (por número de blanco, no de tiro) y si el promedio de la categoría incluye al propio arquero (sí).
+
+---
+
 ## 2026-11-29 · Fix — Detalle del torneo sin las firmas y ficha con una ida a Mongo menos
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `api/detalle-sin-firmas`. Sin ID: sigue a la medición del fix anterior.
