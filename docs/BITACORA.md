@@ -14,6 +14,21 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `FE-67` — «Puntajes»: columnas alineadas entre categorías
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-67-columnas`. Sin cambios de backend.
+
+Cada categoría de «Puntajes» era una tabla con anchos automáticos y las columnas no coincidían de una a la otra. La `Tabla` de la landing acepta `columnas` (una clase de ancho por `<col>`) y pasa a `table-layout: fixed` desde `sm`; todas las categorías usan los mismos anchos.
+
+**Decisiones:**
+- El nombre se lleva lo que sobra y, desde `sm`, se corta con «…» con el nombre entero en el `title`. En el celular la fila es tarjeta y el nombre se parte en renglones, como antes.
+- Anchos en `rem` de Tailwind, no en `ch`: el encabezado (mono, 11 px, mayúsculas) y las cifras (mono, 14 px) no comparten tamaño, y un `ch` de la tabla no sirve para los dos.
+
+**Desvíos:** ninguno respecto del plan.
+**Tests:** dos de página: todas las tablas declaran el mismo `colgroup` y `table-fixed`; un nombre largo se corta y queda en el `title` (con y sin enlace a la tarjeta). Verificado en el navegador: a 768 y 1280 px los encabezados de dos categorías quedan en las mismas posiciones, también con un nombre de 70 caracteres; a 360 px sin scroll de costado. El ranking, que usa la misma `Tabla` sin `columnas`, no cambia. Landing 193, presupuesto 98,9 / 120 KB.
+
+---
+
 ## 2026-11-30 · `FE-63` — «Máx» y «2°» en lugar de «1er anillo» y «2do anillo»
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-63-anillos`. Sin cambios de backend.

@@ -344,6 +344,8 @@ El texto es material de diseño, no relleno.
 > - A 360×640, en la pantalla del blanco entran el encabezado del blanco, la primera unidad entera y el teclado de 12 teclas sin scroll (medido en `REF7-10`).
 > - Los títulos parten una palabra que no entra (`overflow-wrap: anywhere` en `h1`–`h3`): un apellido largo a 32px expandido pasaba los 328px útiles de un celular de 360.
 
+> **Tablas que van una debajo de otra** (`FE-67`, decisión 10 de la Fase 13): la `Tabla` de la landing acepta `columnas`, una clase de ancho por `<col>`, y con eso pasa a `table-layout: fixed` desde `sm`. Las tablas de «Puntajes» (una por categoría) comparten los mismos anchos y quedan alineadas: el nombre se lleva lo que sobra y se corta con «…» (el entero en el `title`), las cifras tienen ancho fijo. En el celular la tabla sigue siendo tarjetas y el nombre se parte en renglones. Se descartó juntar todas las categorías en una sola tabla: se perderían sus encabezados como títulos navegables.
+
 ---
 
 ## 8. Movimiento
