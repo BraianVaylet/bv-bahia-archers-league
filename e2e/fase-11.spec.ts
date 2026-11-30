@@ -115,8 +115,8 @@ test('fase 11: anillos en el torneo, tarjeta por modalidad y sección «Arqueros
       '#',
       'Arquero',
       'Puntaje',
-      '1er anillo',
-      '2do anillo',
+      'Máx',
+      '2°',
       'X',
       'M',
       '%',
@@ -130,7 +130,7 @@ test('fase 11: anillos en el torneo, tarjeta por modalidad y sección «Arqueros
     await expect(filas.nth(1)).toContainText(sinSegundo.lastName);
 
     const leyenda = page.getByTestId('leyenda-anillos');
-    await leyenda.getByText('¿Qué es el 1er y el 2do anillo?').click();
+    await leyenda.getByText('¿Qué cuentan Máx y 2°?').click();
     await expect(leyenda.getByRole('row', { name: /^Campo/ })).toContainText('6');
     await expect(leyenda.getByTestId('nota-x')).toBeVisible();
   });

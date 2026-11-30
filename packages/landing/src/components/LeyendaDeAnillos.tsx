@@ -1,5 +1,6 @@
 /**
- * Qué es el 1er y el 2do anillo (`FE-49`, decisión 9 de la Fase 11).
+ * Qué cuentan «Máx» y «2°», el 1er y el 2do anillo (`FE-49`, decisión 9 de la Fase 11; nombres
+ * cortos de `FE-63`, decisión 1 de la Fase 13).
  *
  * Las columnas de resultados dejaron de ser «X» y «10», que en campo y 3D daban
  * siempre 0, y pasaron a dos conteos que existen en las cuatro caras. Son
@@ -15,10 +16,15 @@
  */
 
 import { MODALITIES, type Modality, SCORING, tokensDeAnillo } from '@bal/shared';
+import { AbreviaturaDeAnillo, ROTULO_DE_ANILLO } from '@bal/ui';
 import { cn } from './ui.js';
 
 /** Modalidades con `X`: son las únicas donde la nota aplica. */
 const CON_X: readonly Modality[] = MODALITIES.filter((m) => SCORING[m].hasX);
+
+/** Los nombres cortos («Máx», «2°»); los tokens de cada cara salen de `tokensDeAnillo`. */
+const MAX = ROTULO_DE_ANILLO.primero.corto;
+const SEGUNDO = ROTULO_DE_ANILLO.segundo.corto;
 
 export interface LeyendaDeAnillosProps {
   /** Las modalidades del torneo. Se muestran en el orden canónico, sin repetir. */
@@ -36,14 +42,14 @@ export function LeyendaDeAnillos({ modalidades, className }: LeyendaDeAnillosPro
       data-testid="leyenda-anillos"
     >
       <summary className="flex min-h-[44px] cursor-pointer items-center px-3 font-medium">
-        ¿Qué es el 1er y el 2do anillo?
+        ¿Qué cuentan {MAX} y {SEGUNDO}?
       </summary>
 
       <div className="flex flex-col gap-2 px-3 pb-3">
         <p className="text-[var(--ink-muted)]">
-          El <strong>1er anillo</strong> cuenta las flechas que valen el máximo del blanco. El{' '}
-          <strong>2do anillo</strong>, las que valen el valor siguiente. Como cada modalidad tiene
-          su cara, se cuentan con la de cada blanco:
+          <strong>{MAX}</strong> cuenta las flechas que valen el máximo del blanco (el 1er anillo).{' '}
+          <strong>{SEGUNDO}</strong>, las que valen el valor siguiente (el 2do anillo). Como cada
+          modalidad tiene su cara, se cuentan con la de cada blanco:
         </p>
 
         <table className="w-full max-w-sm border-collapse">
@@ -53,10 +59,10 @@ export function LeyendaDeAnillos({ modalidades, className }: LeyendaDeAnillosPro
                 Modalidad
               </th>
               <th scope="col" className="py-1 pr-2 font-medium">
-                1er anillo
+                <AbreviaturaDeAnillo anillo="primero" />
               </th>
               <th scope="col" className="py-1 font-medium">
-                2do anillo
+                <AbreviaturaDeAnillo anillo="segundo" />
               </th>
             </tr>
           </thead>
@@ -77,14 +83,14 @@ export function LeyendaDeAnillos({ modalidades, className }: LeyendaDeAnillosPro
         </table>
 
         <p className="text-[var(--ink-muted)]">
-          Un empate en puntaje se desempata por más 1er anillo, después por más 2do anillo y después
-          por menos <span className="font-mono">M</span> (flechas fuera del blanco).
+          Un empate en puntaje se desempata por más {MAX}, después por más {SEGUNDO} y después por
+          menos <span className="font-mono">M</span> (flechas fuera del blanco).
         </p>
 
         {hayX && (
           <p className="text-[var(--ink-muted)]" data-testid="nota-x">
-            La <span className="font-mono">X</span> vale 10 y cuenta como 1er anillo. Se muestra
-            aparte porque sólo existe en 18 m y aire libre, y no desempata por su cuenta.
+            La <span className="font-mono">X</span> vale 10 y cuenta en {MAX}. Se muestra aparte
+            porque sólo existe en 18 m y aire libre, y no desempata por su cuenta.
           </p>
         )}
       </div>

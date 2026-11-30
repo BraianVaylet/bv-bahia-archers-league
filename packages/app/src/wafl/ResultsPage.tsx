@@ -6,7 +6,7 @@
  */
 
 import { validateTargetScore } from '@bal/shared';
-import { Cargando, useTituloDePagina } from '@bal/ui';
+import { Cargando, ROTULO_DE_ANILLO, useTituloDePagina } from '@bal/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { Button, clasesDeTarjeta, cn, Encabezado, Pantalla, Screen } from '../components/ui.js';
 import type { StoredBundle, StoredScore, StoredSignature } from '../offline/db.js';
@@ -182,11 +182,11 @@ export function ResultsPage({ bundle, onVolver, onCerrado }: ResultsPageProps) {
 
                 <dl className="flex gap-4 text-sm text-[var(--ink-muted)]">
                   <div className="flex gap-1">
-                    <dt>1er anillo</dt>
+                    <dt>{ROTULO_DE_ANILLO.primero.corto}</dt>
                     <dd className="tabular-nums">{r.primero}</dd>
                   </div>
                   <div className="flex gap-1">
-                    <dt>2do anillo</dt>
+                    <dt>{ROTULO_DE_ANILLO.segundo.corto}</dt>
                     <dd className="tabular-nums">{r.segundo}</dd>
                   </div>
                   <div className="flex gap-1">

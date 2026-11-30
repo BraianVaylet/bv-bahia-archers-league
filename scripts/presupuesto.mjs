@@ -38,9 +38,12 @@ const FRONTENDS = [
     exigeCss: true,
     precacheaFuentes: true,
     cargas: [
-      // 90 y no 105 (`REF6-15`): sin Zod, que esta pantalla no usa, mide 83. Un tope más alto dejaba
-      // que volviera a colarse por un `import` que arrastre un barril, y nadie se enteraba.
-      { nombre: 'pantalla de elegir rol', chunk: null, excluye: /^Waf[al]App-/, maxKb: 90 },
+      // 91 y no 105 (`REF6-15`): sin Zod, que esta pantalla no usa, medía 83; con Zod son ~23 KB más.
+      // Un tope más alto dejaba que volviera a colarse por un `import` que arrastre un barril, y
+      // nadie se enteraba. Era 90 hasta `FE-63` (2026-11-30, decisión del autor): había quedado con
+      // 0,02 KB de margen, y rolldown pone en el chunk compartido todo lo que la app toma de
+      // `@bal/ui`, aunque lo use una sola pantalla. Ver `docs/TECHNICAL.md` §5.
+      { nombre: 'pantalla de elegir rol', chunk: null, excluye: /^Waf[al]App-/, maxKb: 91 },
       { nombre: 'WAFL (líder de patrulla)', chunk: /^WaflApp-/, excluye: /^WafaApp-/, maxKb: 125 },
       // 145 desde la tanda de dependencias del 2026-11-29 (decisión del autor; antes 140 desde
       // `FE-34`, 2026-11-11): ver `docs/TECHNICAL.md` §5.

@@ -23,6 +23,7 @@ import {
   type TournamentStatus,
 } from '@bal/shared';
 import {
+  AbreviaturaDeAnillo,
   AnilloDeRecorrido,
   BadgeEstado,
   ChipCategoria,
@@ -34,6 +35,7 @@ import {
   idDePanel,
   idDePestaña,
   Pestañas,
+  ROTULO_DE_ANILLO,
   RotuloDeSeccion,
   TarjetaDeTorneo,
   useTituloDePagina,
@@ -229,8 +231,12 @@ function Podios({
               <th className="py-1 pr-2 font-medium">Arquero</th>
               <th className="py-1 pr-2 font-medium text-right">Puntaje</th>
               {/* Qué cuenta cada anillo lo explica la leyenda de abajo (`FE-49`). */}
-              <th className="py-1 pr-2 font-medium text-right">1er anillo</th>
-              <th className="py-1 pr-2 font-medium text-right">2do anillo</th>
+              <th className="py-1 pr-2 font-medium text-right">
+                <AbreviaturaDeAnillo anillo="primero" />
+              </th>
+              <th className="py-1 pr-2 font-medium text-right">
+                <AbreviaturaDeAnillo anillo="segundo" />
+              </th>
               {x.visible && (
                 <th className="py-1 pr-2 font-medium text-right">
                   {x.conNota ? (
@@ -277,10 +283,18 @@ function Podios({
                   <Celda etiqueta="Puntaje" className="text-right font-mono font-semibold">
                     {e.entry.total}
                   </Celda>
-                  <Celda etiqueta="1er anillo" enLinea className="text-right font-mono">
+                  <Celda
+                    etiqueta={ROTULO_DE_ANILLO.primero.largo}
+                    enLinea
+                    className="text-right font-mono"
+                  >
                     {e.entry.firstRingCount}
                   </Celda>
-                  <Celda etiqueta="2do anillo" enLinea className="text-right font-mono">
+                  <Celda
+                    etiqueta={ROTULO_DE_ANILLO.segundo.largo}
+                    enLinea
+                    className="text-right font-mono"
+                  >
                     {e.entry.secondRingCount}
                   </Celda>
                   {x.visible && (

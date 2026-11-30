@@ -342,15 +342,15 @@ describe('ResultsPage', () => {
   });
 
   /** `FE-54`: los mismos rótulos que la landing (decisión 1 de la Fase 11). */
-  it('cuenta 1er anillo, 2do anillo y emes', async () => {
+  it('cuenta Máx, 2° y emes (`FE-63`)', async () => {
     await writeScore(P1, 2, ['X', '9', 'M']);
     renderResultados();
 
     // En 18 m la X es 1er anillo (vale lo mismo que un 10) y el 9 es 2do.
     await waitFor(() => {
       const fila = screen.getByTestId('resultado-Pérez');
-      expect(fila.textContent).toMatch(/1er anillo1/);
-      expect(fila.textContent).toMatch(/2do anillo1/);
+      expect(fila.textContent).toMatch(/Máx1/);
+      expect(fila.textContent).toMatch(/2°1/);
       expect(fila.textContent).toMatch(/M1/);
       expect(fila.textContent).not.toMatch(/Inner/);
     });
