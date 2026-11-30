@@ -1668,6 +1668,192 @@ describe('TournamentPage · iconos de modalidad y categoría', () => {
   });
 });
 
+// ── FE-60 · Pestaña «Estadísticas» ───────────────────────────────────────────
+
+describe('TournamentPage · estadísticas de puntaje', () => {
+  const blancos = [
+    { index: 1, modality: '3d', arrows: 3 },
+    { index: 2, modality: '3d', arrows: 3 },
+    { index: 3, modality: 'campo', arrows: 3 },
+  ];
+  const torneo = (o: Record<string, unknown> = {}) => ({
+    id: 't1',
+    name: '3ª fecha',
+    date: '2026-08-08',
+    description: '',
+    status: 'publicado',
+    payment: { required: false, amount: 0 },
+    targets: blancos,
+    maxPossibleScore: 84,
+    patrols: [],
+    results: [],
+    ...o,
+  });
+  const estadisticas = (o: Record<string, unknown> = {}) => ({
+    porModalidad: [
+      { modality: 'campo', pct: 55.5, arqueros: 3 },
+      { modality: '3d', pct: 70.25, arqueros: 3 },
+    ],
+    porCategoriaYModalidad: [
+      { category: 'recurvo', modality: 'campo', pct: 60, arqueros: 2 },
+      { category: 'recurvo', modality: '3d', pct: 65, arqueros: 2 },
+      { category: 'compuesto', modality: 'campo', pct: 46.5, arqueros: 1 },
+      { category: 'compuesto', modality: '3d', pct: 80.75, arqueros: 1 },
+    ],
+    porBlanco: [
+      { index: 1, modality: '3d', pct: 90, tiraron: 3 },
+      { index: 2, modality: '3d', pct: 50.5, tiraron: 3 },
+      { index: 3, modality: 'campo', pct: 55.5, tiraron: 3 },
+    ],
+    porCategoriaYBlanco: [
+      {
+        category: 'recurvo',
+        arqueros: 2,
+        blancos: [
+          { index: 1, modality: '3d', pct: 85, tiraron: 2 },
+          { index: 2, modality: '3d', pct: 45, tiraron: 2 },
+          { index: 3, modality: 'campo', pct: 60, tiraron: 2 },
+        ],
+      },
+      {
+        category: 'compuesto',
+        arqueros: 1,
+        blancos: [
+          { index: 1, modality: '3d', pct: 100, tiraron: 1 },
+          { index: 2, modality: '3d', pct: 61.5, tiraron: 1 },
+          { index: 3, modality: 'campo', pct: 46.5, tiraron: 1 },
+        ],
+      },
+    ],
+    ...o,
+  });
+  const con = (t: Record<string, unknown> = {}, e: Record<string, unknown> = {}) =>
+    servidor({
+      '/api/public/tournaments/t1': () => ({ json: { tournament: torneo(t) } }),
+      '/api/public/tournaments/t1/estadisticas': () => ({
+        json: { estadisticas: estadisticas(e) },
+      }),
+    });
+  const abrir = () =>
+    renderEn(<TournamentPage />, '/torneos/t1?vista=estadisticas', '/torneos/:id');
+
+  it('multitarget: las cuatro secciones y las donas', async () => {
+    con();
+    abrir();
+
+    expect(await screen.findByTestId('est-modalidades')).toBeInTheDocument();
+    expect(screen.getByTestId('est-categoria-modalidad')).toBeInTheDocument();
+    expect(screen.getByTestId('est-blancos')).toBeInTheDocument();
+    expect(screen.getByTestId('est-por-categoria')).toBeInTheDocument();
+    expect(screen.getByTestId('torta-modalidades')).toBeInTheDocument();
+  });
+
+  it('cada modalidad con su ícono, su nombre y su % promedio', async () => {
+    con();
+    abrir();
+
+    const seccion = await screen.findByTestId('est-modalidades');
+    const filas = within(seccion).getAllByRole('listitem');
+    expect(filas[0]).toHaveTextContent(SCORING.campo.label);
+    expect(filas[0]).toHaveTextContent('55.5%');
+    expect(filas[1]).toHaveTextContent('70.25%');
+    expect(filas[0]?.querySelector('svg')).not.toBeNull();
+  });
+
+  it('marca, con texto, la categoría que rindió mejor en cada modalidad', async () => {
+    con();
+    abrir();
+
+    const tabla = await screen.findByTestId('est-categoria-modalidad');
+    // En campo, recurvo (60); en 3D, compuesto (80,75).
+    const mejores = within(tabla).getAllByText('mejor');
+    expect(mejores).toHaveLength(2);
+    expect(mejores[0]?.closest('td')).toHaveTextContent('60%');
+    expect(mejores[1]?.closest('td')).toHaveTextContent('80.75%');
+  });
+
+  it('el gráfico de blancos va por número y dice el más fácil y el más difícil', async () => {
+    con();
+    abrir();
+
+    const seccion = await screen.findByTestId('est-blancos');
+    const barras = within(seccion).getAllByTestId('barra-de-blanco');
+    expect(barras.map((b) => b.getAttribute('data-blanco'))).toEqual(['1', '2', '3']);
+    expect(within(seccion).getByTestId('blanco-mas-facil')).toHaveTextContent('Blanco 1');
+    expect(within(seccion).getByTestId('blanco-mas-dificil')).toHaveTextContent('Blanco 2');
+  });
+
+  it('por categoría: se elige con un chip y cambia el gráfico', async () => {
+    con();
+    abrir();
+
+    const seccion = await screen.findByTestId('est-por-categoria');
+    expect(within(seccion).getByText('Blanco 1 · 3D: 85%')).toBeInTheDocument();
+
+    fireEvent.click(within(seccion).getByRole('button', { name: /Compuesto/ }));
+
+    expect(within(seccion).getByRole('button', { name: /Compuesto/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(seccion).getByText('Blanco 1 · 3D: 100%')).toBeInTheDocument();
+  });
+
+  it('una sola modalidad: sin la tabla de categoría y modalidad, y el % como dato', async () => {
+    con(
+      { targets: [{ index: 1, modality: '3d', arrows: 3 }] },
+      {
+        porModalidad: [{ modality: '3d', pct: 70.25, arqueros: 3 }],
+        porCategoriaYModalidad: [{ category: 'recurvo', modality: '3d', pct: 70.25, arqueros: 3 }],
+      },
+    );
+    abrir();
+
+    const seccion = await screen.findByTestId('est-modalidades');
+    expect(within(seccion).queryAllByRole('listitem')).toHaveLength(0);
+    expect(seccion).toHaveTextContent('70.25%');
+    expect(screen.queryByTestId('est-categoria-modalidad')).toBeNull();
+  });
+
+  it('una sola categoría: sin selector', async () => {
+    con(
+      {},
+      {
+        porCategoriaYBlanco: [
+          {
+            category: 'recurvo',
+            arqueros: 2,
+            blancos: [{ index: 1, modality: '3d', pct: 85, tiraron: 2 }],
+          },
+        ],
+      },
+    );
+    abrir();
+
+    const seccion = await screen.findByTestId('est-por-categoria');
+    expect(within(seccion).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('si falla, lo dice y deja reintentar; las donas se ven igual', async () => {
+    let intentos = 0;
+    servidor({
+      '/api/public/tournaments/t1': () => ({ json: { tournament: torneo() } }),
+      '/api/public/tournaments/t1/estadisticas': () => {
+        intentos++;
+        return intentos === 1
+          ? { status: 500, json: { error: { message: 'Se cayó.' } } }
+          : { json: { estadisticas: estadisticas() } };
+      },
+    });
+    abrir();
+
+    expect(await screen.findByTestId('torta-modalidades')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByTestId('est-modalidades')).toBeInTheDocument();
+  });
+});
+
 // ── FE-20 · Ficha de arquero ─────────────────────────────────────────────────
 
 describe('ArcherPage', () => {
