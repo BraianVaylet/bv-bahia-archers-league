@@ -37,8 +37,8 @@ Lo que se evita deliberadamente: fondo crema con serif de alto contraste, negro 
 | `--danger` | `#B3200E` | `#F06449` | Errores, acciones destructivas |
 | `--warn` | `#8A5A00` | `#E8A33D` | Pendiente de sincronizar, advertencias |
 | `--ok` | `#2F6B2F` | `#7CC47C` | Sincronizado, completo |
-| `--serie-1` | `#1BAF7A` | `#199E70` | Serie 1 de un gráfico (barras del recorrido, `FE-51`). Validada con el script de dataviz; en claro da 2.8:1, así que el gráfico lleva su tabla de datos |
-| `--serie-2` | `#6250D6` | `#9085E9` | Serie 2 de un gráfico (% acumulado). Ninguna de las dos es un tono de estaca (regla 8) |
+| `--serie-1` | `#1BAF7A` | `#199E70` | Serie 1 de un gráfico. Eran las barras del recorrido (`FE-51`); desde `FE-59` (2026-11-30) esas barras van en el color de su modalidad y el token queda sin uso, disponible para un gráfico de una sola serie. En claro da 2.8:1: un gráfico que lo use lleva su tabla de datos |
+| `--serie-2` | `#6250D6` | `#9085E9` | Serie 2 de un gráfico. Era la línea del % acumulado; **no se combina con barras por modalidad**: es casi el violeta de `sala` (`#5f39ad`). Desde `FE-59` esa línea es `--ink` punteada. Ninguna de las dos es un tono de estaca (regla 8) |
 
 **Tokens agregados en `REF7-2`** (ningún valor de arriba cambió):
 
@@ -280,6 +280,8 @@ Agregados o rediseñados en `ref-7` (especificación completa en [`post/ref-7/DI
 | `RotuloDeSeccion` (`SectionHeader`) | `@bal/ui` | Eyebrow en mono, contador y filete; acción opcional. Es un encabezado (o un antetítulo con `nivel={false}`) |
 | `TarjetaDeTorneo` (`TournamentCard`) | `@bal/ui` | Estado y fecha, nombre, tamaño, barra de modalidades y un pie que dice qué vas a encontrar. Se usa en la landing y en WAFA |
 | `AnilloDeRecorrido` (`CircuitRing`) | `@bal/ui` | Ver §6.5 |
+| `Pestañas` | `@bal/ui` | `FE-56`, 2026-11-30. Patrón de pestañas de WAI-ARIA: una sola pestaña en el orden de `Tab` (la elegida), flechas, Inicio y Fin mueven y activan. Cada pestaña apunta a su panel (`idDePestaña`/`idDePanel`); `sinPaneles` para un filtro sobre la misma lista, como el ranking. 44 px, la elegida en `--nock-soft`. Ícono opcional. En pantallas angostas el texto baja a `text-sm` para que «Estadísticas» entre a 360 px. La usan el ranking y la página del torneo |
+| `GraficoDelRecorrido` | `@bal/ui` | `FE-51`; desde `FE-59` las barras van en el color de su modalidad (`COLOR_DE_MODALIDAD` vía `[data-chip]`), con leyenda de ícono y nombre de las que aparecen. La línea del acumulado es opcional y en `--ink` punteada. Un punto con `pct: null` deja su lugar sin barra. Lo usan la tarjeta del arquero (orden de tiro) y las estadísticas del torneo (por número de blanco) |
 | `AnillosDeFondo` | `@bal/ui` | Los anillos decorativos de la banda `monte` (§1) |
 | `TarjetaDeRol` (`RoleCard`) | `app/src/components` | Las dos entradas de la puerta `/app`: título, qué hace la app, ícono sobre `monte`; la de líder es la principal y avisa que funciona sin señal. Mínimo 96px |
 | `Encabezado` de la landing (`SiteHeader`) | `landing/src/components/ui.tsx` | Una fila, sticky: marca, Inicio · Ranking · Torneos · Sumate con la activa marcada, tema e «Ingresar». Debajo de 760px la navegación se esconde |

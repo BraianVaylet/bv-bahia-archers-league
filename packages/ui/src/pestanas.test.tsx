@@ -43,10 +43,7 @@ describe('Pestañas', () => {
       'aria-selected',
       'true',
     );
-    expect(screen.getByRole('tab', { name: 'Puntajes' })).toHaveAttribute(
-      'aria-selected',
-      'false',
-    );
+    expect(screen.getByRole('tab', { name: 'Puntajes' })).toHaveAttribute('aria-selected', 'false');
   });
 
   it('cada pestaña apunta a su panel por id', () => {

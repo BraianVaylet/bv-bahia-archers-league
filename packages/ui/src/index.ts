@@ -86,18 +86,18 @@ export * from './iconos/navegacion.js';
 export { Logo, type LogoProps } from './Logo.js';
 export { NOMBRE_DEL_SITIO, useAlCambiarDeRuta, useTituloDePagina } from './navegacion.js';
 export {
-  COLOR_DE_CATEGORIA,
-  COLOR_DE_MODALIDAD,
-  type ParDeColor,
-  TONOS_DE_ESTACA,
-} from './paleta.js';
-export {
   idDePanel,
   idDePestaña,
   type OpcionDePestaña,
   Pestañas,
   type PestañasProps,
 } from './Pestañas.js';
+export {
+  COLOR_DE_CATEGORIA,
+  COLOR_DE_MODALIDAD,
+  type ParDeColor,
+  TONOS_DE_ESTACA,
+} from './paleta.js';
 export { RotuloDeSeccion, type RotuloDeSeccionProps } from './RotuloDeSeccion.js';
 export { StakeChip, type StakeChipProps } from './StakeChip.js';
 export {

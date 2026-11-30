@@ -1223,7 +1223,8 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 
 ### Hilo A — Dominio y datos
 
-### `[ ] SH-17` · Dominio: estadísticas del torneo por modalidad, categoría y blanco · **TDD**
+### `[x] SH-17` · Dominio: estadísticas del torneo por modalidad, categoría y blanco · **TDD**
+_(Hecho. **Desvío:** las modalidades van en el orden de `MODALITIES`, como en `resumenDeTarjeta`, no en el de `distribucionDeModalidades` (que ordena por cantidad). Un blanco que nadie tiró queda con `pct: null`. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/shared/src/estadisticasDelTorneo.ts` (nuevo) y su test
 **Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §10 · decisiones 1 y 2
 - `estadisticasDelTorneo(blancos, participantes, puntajes)`. Entrada: los blancos del torneo (`index`, `modality`, `arrows`), los participantes (`id`, `category`, `status`) y los puntajes (`participantId`, `targetIndex`, `total`). Sin I/O.
@@ -1232,13 +1233,15 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 - Reemplaza a `tournamentStats`, que nadie usa y depende de `innerCount`/`tenCount`: se borra en esta tarea (como `archerCareerStats` en `SH-16`).
 **DoD:** tests vistos fallar primero: dos arqueros, 3D y campo → un `%` por modalidad; un ausente no baja el promedio; un blanco que nadie tiró no aparece en `porBlanco` (o aparece con `tiraron: 0` y `pct: null`, a definir en el test); un arquero que no terminó el recorrido no rinde de menos (decisión 1); categoría sin arqueros no aparece; los `%` de un torneo donde todos completaron coinciden con sumar puntos sobre máximos; `DOMAIN_WA.md` §10 «Por torneo» reescrito.
 
-### `[ ] SH-18` · Dominio: comparación con el promedio de la categoría · **TDD**
+### `[x] SH-18` · Dominio: comparación con el promedio de la categoría · **TDD**
+_(Hecho. Se redondea el valor absoluto de la diferencia: medio punto se ve igual arriba que abajo. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/shared/src/estadisticasDelTorneo.ts`, su test
 **Referencia:** decisión 9
 - `compararConLaCategoria(pctPropio, pctsDeLaCategoria)` → `{ promedio, diferencia, sentido: 'arriba' | 'abajo' | 'igual' | 'unico', arqueros }`. `diferencia` en puntos porcentuales, redondeada a entero con `redondear`.
 **DoD:** tests vistos fallar primero: solo en su categoría → `unico`; diferencia de 0,4 → `igual`; el propio arquero cuenta en el promedio; los ausentes no.
 
-### `[ ] BE-37` · Estadísticas públicas del torneo · P1
+### `[x] BE-37` · Estadísticas públicas del torneo · P1
+_(Hecho, en `tournamentQueryService.estadisticasPublicas`. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/api/src/routes/publico.ts`, `services/tournamentQueryService.ts` (o `estadisticasService.ts` nuevo), `repositories/scoreRepo.ts`, `participantRepo.ts`
 **Referencia:** [`SECURITY.md`](SECURITY.md) §15 · decisión 6
 **Depende de:** `SH-17`.
@@ -1247,7 +1250,8 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 - La respuesta es **sólo agregados**: ningún id de participante, nombre ni puntaje individual. Caché pública de 60 s, como el ranking. `:id` validado con Zod `.strict()` (regla 5).
 **DoD:** tests de servicio: torneo no publicado o archivado → 404; la respuesta no trae ids ni nombres (test de lista blanca); un torneo multitarget de fixture da los `%` esperados; dos idas a Mongo, no tres (se cuenta en el test o se documenta); `FUNCTIONAL.md` §5.3 actualizado; `/security-review`.
 
-### `[ ] BE-38` · Tarjeta con el promedio de su categoría · P1
+### `[x] BE-38` · Tarjeta con el promedio de su categoría · P1
+_(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/api/src/services/tarjetaService.ts`, `repositories/participantRepo.ts`
 **Depende de:** `SH-18`.
 - La tarjeta suma `categoria: { promedioPct, diferencia, sentido, arqueros }`. Los `normalizedPct` de la categoría salen de una consulta (proyección `normalizedPct`, `status`, filtro torneo + categoría) **dentro del `Promise.all` que ya existe**: sin ida a Mongo en serie.
@@ -1255,7 +1259,8 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 
 ### Hilo B — Landing
 
-### `[ ] FE-56` · Pestañas compartidas · P1
+### `[x] FE-56` · Pestañas compartidas · P1
+_(Hecho. **Desvío:** la pestaña elegida va en `--nock-soft`, como ya la tenía el ranking, y no subrayada: es el mismo componente en las dos páginas. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/ui/src/Pestañas.tsx` (nuevo), `landing/src/pages/Ranking.tsx`, test de componente
 **Referencia:** [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · decisión 5
 - Un componente de pestañas para la landing, con el patrón de WAI-ARIA: `role="tablist"`/`tab`/`tabpanel`, `aria-selected`, `aria-controls`, foco itinerante (flechas, Inicio, Fin), 44 px (regla 9). Cada pestaña puede llevar un ícono.
@@ -1263,7 +1268,8 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 - Ningún color de estaca para la pestaña activa (regla 8): subrayado con el acento.
 **DoD:** test de componente: flechas mueven el foco y activan; `Tab` entra a la pestaña activa y sale al panel; tests del ranking verdes sin tocarlos; `DESIGN_SYSTEM.md` documenta el componente.
 
-### `[ ] FE-57` · Página del torneo en tres pestañas · P1
+### `[x] FE-57` · Página del torneo en tres pestañas · P1
+_(Hecho. Los tipos del detalle pasaron a `pages/torneo/tipos.ts` y el panel a `pages/torneo/Estadisticas.tsx`. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/landing/src/pages/Tournaments.tsx` (partir en `pages/torneo/` si pasa de ~700 líneas)
 **Depende de:** `FE-56`.
 **Referencia:** decisiones 3, 4 y 5
@@ -1273,7 +1279,8 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 - `?vista=` según la decisión 5. Un torneo en curso que se refresca cada tanto no salta de pestaña.
 **DoD:** tests de página: publicado abre en «Puntajes»; próxima fecha no tiene «Puntajes» y abre en «Información»; `?vista=estadisticas` abre ahí; `?vista=cualquiercosa` cae en la por defecto; «atrás» desde la tarjeta vuelve a la pestaña; captura a 360 y 1280 px en claro y oscuro; presupuesto de la landing verde.
 
-### `[ ] FE-58` · Puntajes: fila entera tocable, con categoría a la vista · P1
+### `[x] FE-58` · Puntajes: fila entera tocable, con categoría a la vista · P1
+_(Hecho. **Desvío:** el resto de la fila navega con un `onClick` (`FilaEnlazada`) en vez de un enlace estirado con `::after`: `position: relative` en un `<tr>` no es confiable, y la fila deja de ser tabla en el celular. Sigue habiendo un solo enlace por fila. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/landing/src/pages/Tournaments.tsx`, `components/ui.tsx` (`Fila`)
 **Depende de:** `FE-57`.
 - Toda la fila (tarjeta en el celular) abre la tarjeta del arquero. **Un solo enlace por fila**, el del nombre, estirado sobre la fila con un pseudoelemento (`after:absolute after:inset-0` sobre una fila `relative`): un lector de pantalla oye un enlace por arquero, no seis celdas tocables, y no hay elementos interactivos anidados.
@@ -1281,7 +1288,8 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 - Cada encabezado de categoría lleva su ícono y su color (`ICONO_DE_CATEGORIA`, `COLOR_DE_CATEGORIA`).
 **DoD:** test de página: tocar la celda del puntaje navega a la tarjeta; hay un solo enlace por fila; el foco visible abarca la fila; `web-design-guidelines`.
 
-### `[ ] FE-59` · Gráfico de barras por blanco, coloreado por modalidad · P1
+### `[x] FE-59` · Gráfico de barras por blanco, coloreado por modalidad · P1
+_(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/ui/src/GraficoDelRecorrido.tsx`, `grafico-recorrido.test.tsx`, `paleta.ts`
 **Referencia:** decisión 10 · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) (tokens de serie)
 - Cada barra toma el color de su modalidad (`COLOR_DE_MODALIDAD`, por tema). El punto pasa a traer la clave de la modalidad, no sólo la etiqueta.
@@ -1290,7 +1298,8 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 - Si el torneo tiene una sola modalidad, una sola leyenda; el gráfico se ve igual que hoy salvo el color.
 **DoD:** tests de componente: barras de dos modalidades con dos colores; sin `pctAcumulado` no dibuja línea; la leyenda lista sólo las modalidades presentes; test de contraste de cada color de modalidad contra `--bg` en los dos temas (3:1 para marcas gráficas); la tarjeta del arquero (`FE-51`) sigue verde.
 
-### `[ ] FE-60` · Pestaña «Estadísticas» · P1
+### `[x] FE-60` · Pestaña «Estadísticas» · P1
+_(Hecho. **Desvío:** la tabla de categoría por modalidad usa la `Tabla` del proyecto: en el celular es una tarjeta **por categoría** (no por modalidad) con una fila por modalidad. Un solo DOM y sin scroll de costado. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/landing/src/pages/torneo/Estadisticas.tsx` (nuevo, carga bajo demanda)
 **Depende de:** `BE-37`, `FE-57`, `FE-59`.
 **Referencia:** decisiones 2, 7 y 8
@@ -1302,14 +1311,16 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 - Las donas de hoy, al final de la pestaña.
 **DoD:** tests de página contra un fixture de `BE-37`: multitarget muestra las cuatro secciones; una sola modalidad oculta la 2 y muestra la 1 como dato; una sola categoría oculta el selector; error con «Reintentar»; sin scroll horizontal del cuerpo a 320 px (la tabla en su contenedor); captura a 360 y 1280 px en claro y oscuro; `web-design-guidelines`; presupuesto de la landing verde (el chunk no cuenta en el inicial).
 
-### `[ ] FE-61` · Información: iconos y colores de modalidad y categoría · P2
+### `[x] FE-61` · Información: iconos y colores de modalidad y categoría · P2
+_(Hecho. Los inscriptos de una próxima fecha también llevan el chip de su categoría. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/landing/src/pages/Tournaments.tsx` (`DiagramaDelRecorrido`, patrullas, inscriptos, mezcla de modalidades)
 **Depende de:** `FE-57`.
 - Cada caja del recorrido lleva el ícono de su modalidad y un borde de su color; la mezcla de modalidades del encabezado pasa a `ChipModalidad`.
 - En patrullas e inscriptos, la categoría con su ícono (`ChipCategoria` compacto o el ícono junto al nombre). **La estaca sigue con `StakeChip`**: es el único lugar con color de estaca (regla 8).
 **DoD:** test de página: cada blanco del diagrama nombra su modalidad con texto además del ícono; captura a 320 px sin desbordes en patrullas de cuatro; `web-design-guidelines`.
 
-### `[ ] FE-62` · Tarjeta del arquero: promedio de su categoría y barras por modalidad · P1
+### `[x] FE-62` · Tarjeta del arquero: promedio de su categoría y barras por modalidad · P1
+_(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/landing/src/pages/Scorecard.tsx`
 **Depende de:** `BE-38`, `FE-59`.
 **Referencia:** decisión 9
@@ -1319,7 +1330,8 @@ _(Hecho. WAFA no mostraba «X» ni «10» en ninguna pantalla: sólo los usaba p
 
 ### Hilo C — Cierre
 
-### `[ ] TEST-7` · E2E de la fase
+### `[x] TEST-7` · E2E de la fase
+_(Hecho: `e2e/fase-12.spec.ts`, verde en chromium junto con las fases 10 y 11. El punto 3 (próxima fecha sin «Puntajes») quedó en `fase-10.spec.ts`, que ya arma la próxima fecha. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `e2e/fase-12.spec.ts`
 1. Torneo multitarget publicado: abre en «Puntajes»; tocar el puntaje de una fila (no el nombre) abre la tarjeta; «atrás» vuelve a «Puntajes».
 2. «Estadísticas»: se ven las cuatro secciones y las donas; `?vista=estadisticas` abre ahí directamente; la respuesta de la API no trae ids ni nombres.
