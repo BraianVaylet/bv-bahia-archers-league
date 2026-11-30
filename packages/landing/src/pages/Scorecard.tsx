@@ -25,10 +25,12 @@ import {
   type TarjetaDePuntajes,
 } from '@bal/shared';
 import {
+  AbreviaturaDeAnillo,
   ChipCategoria,
   ChipModalidad,
   GraficoDelRecorrido,
   ICONO_DE_CATEGORIA,
+  ROTULO_DE_ANILLO,
   useTituloDePagina,
 } from '@bal/ui';
 import { Link, useParams } from 'react-router-dom';
@@ -206,8 +208,12 @@ function PorModalidad({ resumen }: { readonly resumen: ResumenDeTarjeta }) {
           <th className="py-1 pr-2 font-medium">Modalidad</th>
           <th className="py-1 pr-2 font-medium text-right">Puntaje</th>
           <th className="py-1 pr-2 font-medium text-right">%</th>
-          <th className="py-1 pr-2 font-medium text-right">1er anillo</th>
-          <th className="py-1 pr-2 font-medium text-right">2do anillo</th>
+          <th className="py-1 pr-2 font-medium text-right">
+            <AbreviaturaDeAnillo anillo="primero" />
+          </th>
+          <th className="py-1 pr-2 font-medium text-right">
+            <AbreviaturaDeAnillo anillo="segundo" />
+          </th>
           <th className="py-1 pr-2 font-medium text-right">X</th>
           <th className="py-1 font-medium text-right">M</th>
         </Cabecera>
@@ -227,10 +233,18 @@ function PorModalidad({ resumen }: { readonly resumen: ResumenDeTarjeta }) {
               <Celda etiqueta="%" enLinea className="text-right font-mono">
                 {r.pct}%
               </Celda>
-              <Celda etiqueta="1er anillo" enLinea className="text-right font-mono">
+              <Celda
+                etiqueta={ROTULO_DE_ANILLO.primero.largo}
+                enLinea
+                className="text-right font-mono"
+              >
                 {r.firstRingCount}
               </Celda>
-              <Celda etiqueta="2do anillo" enLinea className="text-right font-mono">
+              <Celda
+                etiqueta={ROTULO_DE_ANILLO.segundo.largo}
+                enLinea
+                className="text-right font-mono"
+              >
                 {r.secondRingCount}
               </Celda>
               <Celda etiqueta="X" enLinea className="text-right font-mono">
@@ -370,8 +384,8 @@ export function ScorecardPage() {
       >
         <Dato etiqueta="Puntaje" valor={t.total} detalle={`de ${t.maxTotal}`} />
         <Dato etiqueta="Porcentaje" valor={`${t.normalizedPct}%`} />
-        <Dato etiqueta="1er anillo" valor={t.firstRingCount} />
-        <Dato etiqueta="2do anillo" valor={t.secondRingCount} />
+        <Dato etiqueta={ROTULO_DE_ANILLO.primero.corto} valor={t.firstRingCount} />
+        <Dato etiqueta={ROTULO_DE_ANILLO.segundo.corto} valor={t.secondRingCount} />
         {conX && <Dato etiqueta="X" valor={t.xCount} />}
         <Dato etiqueta="M" valor={t.mCount} />
         {t.categoria && <DatoDeCategoria category={t.archer.category} comparacion={t.categoria} />}

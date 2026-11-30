@@ -115,21 +115,14 @@ const valorDe = (el: HTMLElement, etiqueta: string) =>
 
 describe('ScorecardPage', () => {
   /** `FE-51`: los anillos reemplazan a «X» y «10» (decisión 1 de la Fase 11). */
-  it('el resumen muestra 1er anillo, 2do anillo, X y M, y no los dieces', async () => {
+  it('el resumen muestra Máx, 2°, X y M, y no los dieces', async () => {
     respuestas[RUTA] = { json: tarjeta() };
     renderTarjeta();
 
     const resumen = await screen.findByTestId('resumen');
-    expect(etiquetas(resumen)).toEqual([
-      'Puntaje',
-      'Porcentaje',
-      '1er anillo',
-      '2do anillo',
-      'X',
-      'M',
-    ]);
-    expect(valorDe(resumen, '1er anillo')).toBe('4');
-    expect(valorDe(resumen, '2do anillo')).toBe('1');
+    expect(etiquetas(resumen)).toEqual(['Puntaje', 'Porcentaje', 'Máx', '2°', 'X', 'M']);
+    expect(valorDe(resumen, 'Máx')).toBe('4');
+    expect(valorDe(resumen, '2°')).toBe('1');
   });
 
   it('sin blancos de 18 m ni aire libre, el resumen no muestra la X', async () => {

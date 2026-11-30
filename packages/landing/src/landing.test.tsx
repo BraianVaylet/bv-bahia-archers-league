@@ -1075,7 +1075,7 @@ describe('TournamentPage', () => {
       .map((h) => h.textContent);
 
   /** `FE-50`, decisiones 1 y 8: los anillos reemplazan a «X» y «10». */
-  it('las columnas son puntaje, 1er anillo, 2do anillo, X, M y %', async () => {
+  it('las columnas son puntaje, Máx, 2°, X, M y %', async () => {
     servidor({
       '/api/public/tournaments/t1': () => ({
         json: { tournament: detalle({ results: [resultado({})] }) },
@@ -1084,16 +1084,12 @@ describe('TournamentPage', () => {
     renderDetalle();
 
     const podio = await screen.findByTestId('podio-raso');
-    expect(encabezados(podio)).toEqual([
-      '#',
-      'Arquero',
-      'Puntaje',
-      '1er anillo',
-      '2do anillo',
-      'X',
-      'M',
-      '%',
-    ]);
+    expect(encabezados(podio)).toEqual(['#', 'Arquero', 'Puntaje', 'Máx', '2°', 'X', 'M', '%']);
+    // `FE-63`: los rótulos cortos llevan el nombre largo, para el que no los conoce.
+    expect(within(podio).getByTitle('Flechas al máximo')).toHaveTextContent('Máx');
+    expect(within(podio).getByTitle('Flechas al valor siguiente')).toHaveTextContent('2°');
+    // En el celular la fila es tarjeta: la etiqueta es el nombre largo, no el corto.
+    expect(podio.querySelector('[data-etiqueta="Flechas al máximo"]')).not.toBeNull();
     // Multitarget con 18 m: la X lleva la aclaración.
     expect(
       within(podio).getByTitle('Sólo en los blancos de 18 m y aire libre'),
@@ -1117,15 +1113,7 @@ describe('TournamentPage', () => {
     renderDetalle();
 
     const podio = await screen.findByTestId('podio-raso');
-    expect(encabezados(podio)).toEqual([
-      '#',
-      'Arquero',
-      'Puntaje',
-      '1er anillo',
-      '2do anillo',
-      'M',
-      '%',
-    ]);
+    expect(encabezados(podio)).toEqual(['#', 'Arquero', 'Puntaje', 'Máx', '2°', 'M', '%']);
   });
 
   /** `SH-14`: el podio de la landing desempata igual que el servidor. */
@@ -1159,9 +1147,7 @@ describe('TournamentPage', () => {
     renderDetalle();
 
     await screen.findByTestId('podio-raso');
-    expect(screen.getByTestId('leyenda-anillos')).toHaveTextContent(
-      '¿Qué es el 1er y el 2do anillo?',
-    );
+    expect(screen.getByTestId('leyenda-anillos')).toHaveTextContent('¿Qué cuentan Máx y 2°?');
   });
 
   // Es una regla del backend —el endpoint no los manda— pero la pantalla lo
@@ -2049,8 +2035,8 @@ describe('ArcherPage', () => {
     expect(temporada).toHaveTextContent('81.2%');
     expect(temporada).toHaveTextContent('84.5%');
     expect(temporada).toHaveTextContent('279 puntos');
-    expect(valorDe(temporada, '1er anillo')).toHaveTextContent('40');
-    expect(valorDe(temporada, '2do anillo')).toHaveTextContent('22');
+    expect(valorDe(temporada, 'Máx')).toHaveTextContent('40');
+    expect(valorDe(temporada, '2°')).toHaveTextContent('22');
   });
 
   // El padrón del club no se filtra hacia afuera.
