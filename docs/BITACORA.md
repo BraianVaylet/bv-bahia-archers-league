@@ -14,6 +14,14 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `TEST-6` — E2E de la Fase 11
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado.
+
+`e2e/fase-11.spec.ts` estaba escrito desde el cierre de la Fase 11 pero la tarea seguía abierta. Cubre los cuatro puntos del plan (columnas de anillos y nota de la `X`, leyenda; «Por modalidad» y gráfico en orden de tiro; desempate por 2do anillo; «Arqueros» con la lista blanca de la API) y pasó en verde en chromium el 2026-11-30, en la misma corrida que los E2E de las fases 10 y 12. Sólo se marca la tarea; no cambia código.
+
+---
+
 ## 2026-11-30 · `SH-17`..`TEST-7` — Fase 12: página del torneo en pestañas y estadísticas de puntaje
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fase-12-estadisticas`. Sin migraciones ni cambios de esquema.
