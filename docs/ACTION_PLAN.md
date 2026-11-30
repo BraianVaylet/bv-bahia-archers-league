@@ -1376,7 +1376,8 @@ _(Hecho: `e2e/fase-12.spec.ts`, verde en chromium junto con las fases 10 y 11. E
 
 ### Hilo A — 0 puntos fuera de las estadísticas
 
-### `[ ] SH-19` · Dominio: quién cuenta para las estadísticas · **TDD**
+### `[x] SH-19` · Dominio: quién cuenta para las estadísticas · **TDD**
+_(Hecho. **Desvíos:** `estadisticasDelTorneo` no suma `total` a los participantes: lo saca de sumar sus puntajes del recorrido, así `BE-37` no cambia. `compararConLaCategoria` recibe al propio arquero (`{ normalizedPct, total }`) en vez de su `%`. En la ficha, un torneo en 0 sigue contando en `torneos`, `temporadas` y `podios`. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/shared/src/estadisticasDelTorneo.ts`, `fichaHistorica.ts`, sus tests
 **Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §10 · decisión 2
 - `cuentaParaEstadisticas(p)`: `status === 'activo'` **y** `total > 0`. Un solo predicado, exportado, usado por las tres cuentas; nadie vuelve a escribir el filtro a mano.
@@ -1385,7 +1386,8 @@ _(Hecho: `e2e/fase-12.spec.ts`, verde en chromium junto con las fases 10 y 11. E
 - Ficha histórica: un torneo con 0 no entra en el acumulado, el mejor `%` ni la evolución por modalidad. Sigue en la lista de torneos jugados, porque figura en «Puntajes».
 **DoD:** tests vistos fallar primero: un arquero con 0 no baja el `%` de su modalidad ni el de su categoría; un 0 en un blanco de alguien que sumó en otros **sí** cuenta en ese blanco; el promedio de la categoría ignora al de 0; arquero con 0 → `sin-puntaje`; la ficha con un torneo en 0 da el mismo acumulado que sin él; `DOMAIN_WA.md` §10 lo dice.
 
-### `[ ] BE-39` · Las tres lecturas usan el predicado · P1
+### `[x] BE-39` · Las tres lecturas usan el predicado · P1
+_(Hecho. Sólo la tarjeta cambió de consulta (proyecta `total`); estadísticas y ficha ya le pasaban al dominio lo que necesita. La tarjeta de la landing muestra `sin-puntaje` sin indicador, con un texto provisorio hasta `FE-64`. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/api/src/services/tournamentQueryService.ts` (`estadisticasPublicas`), `tarjetaService.ts`, el servicio de la ficha (`BE-35`), `repositories/participantRepo.ts`
 **Depende de:** `SH-19`.
 - Las proyecciones suman `total` donde haga falta. Ninguna ida a Mongo nueva ni en serie.
