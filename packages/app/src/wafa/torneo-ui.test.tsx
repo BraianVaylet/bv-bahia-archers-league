@@ -453,6 +453,39 @@ describe('acceso a corregir puntajes', () => {
   });
 });
 
+/**
+ * `FE-71`, decisión 8 de la Fase 13: «Arqueros y pagos» sólo tiene sentido si el torneo cobra.
+ * En uno gratuito era una pantalla que decía «no cobra inscripción» y nada más.
+ */
+describe('acceso a «Arqueros y pagos»', () => {
+  it('un torneo que cobra lo ofrece', async () => {
+    servidor({
+      'GET /api/admin/tournaments/t1': () => ({
+        json: { tournament: { ...TORNEO, payment: { required: true, amount: 15000 } } },
+      }),
+    });
+    renderPantalla(TournamentPage);
+
+    const enlace = await screen.findByRole('link', { name: 'Arqueros y pagos' });
+    expect(enlace).toHaveAttribute('href', '/wafa/torneos/t1/pagos');
+  });
+
+  it.each([
+    ['gratuito', { required: false, amount: 0 }],
+    // Desactivó el cobro y quedó el monto guardado: sigue sin cobrar.
+    ['gratuito con un monto guardado', { required: false, amount: 15000 }],
+    ['sin el dato', undefined],
+  ])('un torneo %s no lo ofrece', async (_caso, payment) => {
+    servidor({
+      'GET /api/admin/tournaments/t1': () => ({ json: { tournament: { ...TORNEO, payment } } }),
+    });
+    renderPantalla(TournamentPage);
+    await screen.findByTestId('estado');
+
+    expect(screen.queryByRole('link', { name: 'Arqueros y pagos' })).toBeNull();
+  });
+});
+
 // ── REF-5 · Editar y eliminar un torneo sin iniciar ──────────────────────────
 
 /**
