@@ -218,10 +218,34 @@ export function Dato({
  * La landing es la única superficie que también se ve en escritorio, así que
  * desde `sm` vuelve a ser una tabla, que es lo correcto ahí.
  */
-export function Tabla({ children }: { readonly children: ReactNode }) {
+export function Tabla({
+  children,
+  columnas,
+}: {
+  readonly children: ReactNode;
+  /**
+   * El ancho de cada columna, en orden: una clase por `<col>` (`''` para la que se lleva el resto).
+   * Con esto la tabla pasa a `table-layout: fixed` desde `sm` (`FE-67`): varias tablas con las
+   * mismas `columnas` quedan alineadas entre sí, y un contenido largo ya no corre las columnas.
+   * En el celular la tabla es tarjetas y no se usa.
+   */
+  readonly columnas?: readonly string[];
+}) {
   return (
-    // biome-ignore lint/a11y/noRedundantRoles: en `max-sm` la tabla pasa a `display: block` y el navegador le saca la semántica de tabla al árbol de accesibilidad. El rol deja de ser redundante justo ahí.
-    <table role="table" className="w-full text-sm border-collapse max-sm:block">
+    <table
+      // biome-ignore lint/a11y/noRedundantRoles: en `max-sm` la tabla pasa a `display: block` y el navegador le saca la semántica de tabla al árbol de accesibilidad. El rol deja de ser redundante justo ahí.
+      role="table"
+      className={cn('w-full text-sm border-collapse max-sm:block', columnas && 'sm:table-fixed')}
+    >
+      {columnas && (
+        <colgroup className="max-sm:hidden">
+          {columnas.map((ancho, i) => (
+            // Las columnas no cambian de orden: la posición es su identidad.
+            // biome-ignore lint/suspicious/noArrayIndexKey: ver el comentario de arriba
+            <col key={i} className={ancho} />
+          ))}
+        </colgroup>
+      )}
       {children}
     </table>
   );

@@ -1437,7 +1437,8 @@ _(Hecho. **Desvío:** `tabla` y `tarjetas` no viven dentro de `Cargando` sino en
 - Regla: el texto visible cabe en dos líneas a 360 px; lo que no, va a «Más info».
 **DoD:** test del componente (plegado por defecto, se abre con teclado, `aria-expanded` del `summary`); tests de la portada verdes con los textos nuevos; la tabla de textos en el PR aprobada por el autor; `web-design-guidelines`.
 
-### `[ ] FE-67` · «Puntajes»: columnas alineadas entre categorías · P2
+### `[x] FE-67` · «Puntajes»: columnas alineadas entre categorías · P2
+_(Hecho. Anchos en `rem` de Tailwind (`w-12`, `w-16`, `w-20`) en vez de `ch`: el encabezado es de otra fuente y otro tamaño que las cifras. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/landing/src/components/ui.tsx` (`Tabla`), `pages/Tournaments.tsx`
 **Referencia:** decisión 10
 - `Tabla` acepta un `<colgroup>` y `table-layout: fixed` (a partir de `sm`; en el celular sigue siendo tarjeta). Las tablas de categorías comparten el mismo: `#` angosta, el nombre se lleva el resto, las numéricas con ancho fijo en `ch` y números `tabular-nums`.
