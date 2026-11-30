@@ -132,7 +132,7 @@ export function BadgeEstado({ status, publico, compacto, sobreMonte }: BadgeEsta
 
   const enVivo = status === 'en_proceso';
   // El color sigue saliendo del catálogo (`paleta.test.ts` lo exige); sólo sobre
-  // monte el punto vivo pasa al chartreuse pleno, que es el que se ve ahí.
+  // monte el punto vivo pasa al celeste del club, que es el que se ve ahí.
   const color = sobreMonte && enVivo ? 'var(--monte-accent)' : info.color;
 
   return (

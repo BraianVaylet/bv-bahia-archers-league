@@ -6,15 +6,17 @@
 
 La app se usa **caminando por el monte, con guantes, al sol de la mañana**. Eso no es un detalle de accesibilidad: es la restricción que define el lenguaje visual entero.
 
+> **Desde 2026-11-29 la paleta es la del club** (Círculo Bahiense de Arquería): sale del escudo y de la indumentaria, medida en su logo (verde `#029946`, celeste `#07a3e4`, lima del degradé `#c4da7d`, negro `#2b2a29`). Reemplaza al chartreuse `#c6f000` / olivo `#8fa800` y a los negros oliváceos (`#16170F`, `#0D0E05`) de la dirección original: los puntos de abajo cuentan cómo se llegó a esa paleta, no son los valores vigentes (§2.1). El amarillo del escudo **no se usa** y el rojo sólo en dos lugares, sin dato: son colores de estaca (regla 8). Ver §2.1.0.
+
 La dirección sale de los objetos reales del deporte, no de una paleta de moda:
 
-- **La cara de blanco de campo** es negra con centro amarillo. Es, sin coincidencia, la combinación de mayor contraste que existe en el equipamiento de arquería — porque tiene que leerse a 50 metros bajo el sol. Ese mismo par gobierna la interfaz.
+- **La cara de blanco de campo** es negra con centro amarillo. Es, sin coincidencia, la combinación de mayor contraste que existe en el equipamiento de arquería — porque tiene que leerse a 50 metros bajo el sol. Ese principio —fondo muy oscuro, acento muy claro— gobierna la interfaz, ahora con los colores del club.
 - **Las estacas roja, azul y amarilla** son objetos físicos clavados en el piso que determinan dónde se para cada arquero. En esta app esos tres colores son **semántica reservada**: significan estaca y nada más.
-- **El verde fluorescente del nock** es el color que los arqueros eligen para poder encontrar sus flechas en el pasto. Es el color más encontrable que existe en la cancha. Es el color de la acción primaria.
+- **El verde** es el color de la acción primaria. Hasta 2026-11-29 era el verde fluorescente del nock (el que los arqueros eligen para encontrar sus flechas en el pasto); hoy es el verde del club, más brillante que el del escudo para sostener tinta oscura (§2.1).
 - **Los anillos concéntricos** del blanco son la estructura del deporte. Son el elemento de firma de la interfaz (§7).
-- **La banda `monte`** (`ref-7`): la cara negra del blanco de campo como superficie de identidad. Es oscura en los dos temas y lleva encima el chartreuse pleno. Va en el hero de la landing y en el panel de la puerta `/app`, **nunca dentro de WAFA ni de WAFL**, donde manda el fondo claro que gana bajo el sol.
+- **La banda `monte`** (`ref-7`): el verde profundo del club como superficie de identidad. Es oscura en los dos temas y lleva encima el celeste del escudo. Va en el hero de la landing y en el panel de la puerta `/app`, **nunca dentro de WAFA ni de WAFL**, donde manda el fondo claro que gana bajo el sol.
 
-> **Agregado en `ref-7`.** Sobre la banda `monte` van **anillos concéntricos de fondo** (`AnillosDeFondo`, en `--monte-line`, el interior en `--monte-accent` al 50%). Son decoración, van `aria-hidden` y **no portan datos**: no rompen §6.5, que reserva el anillo con datos (`AnilloDeRecorrido`) a sus lugares. Nunca pasan por detrás del texto (en la puerta se miden con geometría a 360, 390, 768, 1024 y 1280 px).
+> **Agregado en `ref-7`.** Sobre la banda `monte` van **anillos concéntricos de fondo** (`AnillosDeFondo`, los cuatro arcos celestes en `--monte-ring`, el interior en `--monte-accent` al 50%). Son decoración, van `aria-hidden` y **no portan datos**: no rompen §6.5, que reserva el anillo con datos (`AnilloDeRecorrido`) a sus lugares. Nunca pasan por detrás del texto (en la puerta se miden con geometría a 360, 390, 768, 1024 y 1280 px).
 
 Lo que se evita deliberadamente: fondo crema con serif de alto contraste, negro con un único acento ácido, y retículas tipo diario con filetes finos. Son defaults, no decisiones.
 
@@ -26,45 +28,55 @@ Lo que se evita deliberadamente: fondo crema con serif de alto contraste, negro 
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--bg` | `#FBFAF5` | `#16170F` | Fondo de página |
-| `--surface` | `#FFFFFF` | `#1F211A` | Tarjetas, paneles |
-| `--surface-2` | `#F1F0E8` | `#2A2D24` | Fondos anidados, filas alternas |
-| `--ink` | `#16170F` | `#F4F3EC` | Texto principal |
-| `--ink-muted` | `#5A5F4E` | `#A8AD99` | Texto secundario, etiquetas |
-| `--line` | `#DEDDD2` | `#333629` | Bordes, divisores |
-| `--nock` | `#8FA800` | `#c6f000` | **Acción primaria** |
-| `--nock-ink` | `#0D0E05` | `#16170F` | Texto sobre `--nock`. **Oscuro en los dos temas** |
+| `--bg` | `#F8FAF7` | `#0F1511` | Fondo de página |
+| `--surface` | `#FFFFFF` | `#18201B` | Tarjetas, paneles |
+| `--surface-2` | `#ECF1EC` | `#232D27` | Fondos anidados, filas alternas |
+| `--ink` | `#171A18` | `#F1F5F2` | Texto principal |
+| `--ink-muted` | `#4F5B53` | `#A3B0A8` | Texto secundario, etiquetas |
+| `--line` | `#D8E0D9` | `#2D3932` | Bordes, divisores |
+| `--nock` | `#00B85C` | `#2FD07A` | **Acción primaria** |
+| `--nock-ink` | `#06150C` | `#06150C` | Texto sobre `--nock`. **Oscuro en los dos temas** |
 | `--danger` | `#B3200E` | `#F06449` | Errores, acciones destructivas |
 | `--warn` | `#8A5A00` | `#E8A33D` | Pendiente de sincronizar, advertencias |
-| `--ok` | `#2F6B2F` | `#7CC47C` | Sincronizado, completo |
+| `--ok` | `#466800` | `#C4DA7D` | Sincronizado, completo. Lima del club (74°): a 25° o más de `--nock-text`, para que «Publicado» y «En curso» se distingan |
 | `--serie-1` | `#1BAF7A` | `#199E70` | Serie 1 de un gráfico. Eran las barras del recorrido (`FE-51`); desde `FE-59` (2026-11-30) esas barras van en el color de su modalidad y el token queda sin uso, disponible para un gráfico de una sola serie. En claro da 2.8:1: un gráfico que lo use lleva su tabla de datos |
 | `--serie-2` | `#6250D6` | `#9085E9` | Serie 2 de un gráfico. Era la línea del % acumulado; **no se combina con barras por modalidad**: es casi el violeta de `sala` (`#5f39ad`). Desde `FE-59` esa línea es `--ink` punteada. Ninguna de las dos es un tono de estaca (regla 8) |
 
-**Tokens agregados en `REF7-2`** (ningún valor de arriba cambió):
+**Tokens agregados en `REF7-2`** (`--monte-ring` se sumó el 2026-11-29 con la paleta del club):
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--line-strong` | `#7F8372` | `#7A7F6C` | Borde de **todo lo que se toca**: inputs, botón secundario, teclas, tarjeta de rol. `--line` daba 1.3:1 |
-| `--nock-text` | `#556500` | `#C6F000` | El verde cuando tiene que **leerse**: enlaces, sección activa, segmentos del anillo, unidad activa |
-| `--nock-soft` | `#EEF4CC` | `#2C3410` | Tinte de selección: pestaña activa, podio, banda «Sumate al padrón» |
-| `--focus-ring` | `#556500` | `#C6F000` | Anillo de foco (§10) |
+| `--line-strong` | `#748078` | `#74827A` | Borde de **todo lo que se toca**: inputs, botón secundario, teclas, tarjeta de rol. `--line` daba 1.3:1 |
+| `--nock-text` | `#00682F` | `#2FD07A` | El verde cuando tiene que **leerse**: enlaces, sección activa, segmentos del anillo, unidad activa |
+| `--nock-soft` | `#DCF3E4` | `#113A23` | Tinte de selección: pestaña activa, podio, banda «Sumate al padrón» |
+| `--focus-ring` | `#00682F` | `#2FD07A` | Anillo de foco (§10) |
 | `--danger-ink` | `#FFFFFF` | `#16170F` | Texto sobre `--danger`. Blanco sobre el rojo oscuro daba ≈3:1 |
-| `--monte` | `#16170F` | `#0D0E05` | Banda de identidad (§1) |
-| `--monte-2` | `#1F211A` | `#16170F` | Superficie elevada sobre `monte` |
-| `--monte-line` | `#333629` | `#2A2D24` | Anillos de fondo |
-| `--monte-ink` | `#F4F3EC` | `#F4F3EC` | Texto sobre `monte` |
-| `--monte-muted` | `#A8AD99` | `#A8AD99` | Texto secundario sobre `monte` |
-| `--monte-accent` | `#C6F000` | `#C6F000` | Palabra destacada, anillo interior, punto vivo |
+| `--monte` | `#06351D` | `#042414` | Banda de identidad (§1) |
+| `--monte-2` | `#0B4527` | `#08331D` | Superficie elevada sobre `monte` |
+| `--monte-line` | `#1C5C38` | `#174A2D` | Bordes sobre `monte` |
+| `--monte-ring` | `#145868` | `#145868` | Los arcos de `AnillosDeFondo` (decoración). Oscuro a propósito: en el celular pasan por detrás del texto del hero, y `--monte-muted` sobre el trazo da 4.66:1 |
+| `--monte-ink` | `#F4FAF6` | `#F4FAF6` | Texto sobre `monte` |
+| `--monte-muted` | `#AECDB9` | `#AECDB9` | Texto secundario sobre `monte` |
+| `--monte-accent` | `#6FD6EE` | `#6FD6EE` | Palabra destacada, anillo interior, punto vivo |
 
-El negro no es negro puro: `#16170F` tiene una caída olivácea. Es el negro de la cara de campo y la sombra del monte. El papel no es crema: `#FBFAF5` es claro y casi neutro, para exprimir la luminancia máxima de la pantalla bajo el sol.
+Los neutros llevan una caída verdosa, la del verde del club, y no son ni negro ni blanco puros. El papel (`#F8FAF7`) es claro y casi neutro, para exprimir la luminancia máxima de la pantalla bajo el sol.
 
-`--nock` cambia de tono entre temas a propósito. El chartreuse fluorescente `#c6f000` es glorioso sobre fondo oscuro e ilegible sobre blanco; en tema claro se oscurece a `#8FA800`.
+`--nock` cambia de tono entre temas a propósito: `#00B85C` en claro y `#2FD07A` en oscuro. Es el verde del club (147°) **más brillante** que el del escudo (`#029946`): con un verde más oscuro la tinta oscura no llegaría al AAA que §2.4 exige en scoring. El verde que **se lee** sobre fondo claro es `--nock-text` (`#00682F`, 6.62:1 sobre `--bg`); en oscuro es el mismo `#2FD07A` (9.18:1).
 
-> **La tinta encima es oscura en los dos temas, y esto estuvo mal escrito hasta `REF5-5`.** Este párrafo afirmaba que `#8FA800` «llega a contraste AA», pero la tinta que tenía al lado era blanca y el par daba **2.70:1** — ni AA ni cerca. Afectaba a todo botón primario de las tres apps, en el tema claro, que es el default de WAFL. Con `#0D0E05` el par llega a **7.18:1**, que es el AAA que §2.4 exige en scoring.
+> **La tinta encima es oscura en los dos temas.** `#06150C` sobre `--nock` da **7.15:1** en claro y **9.30:1** en oscuro, el AAA que §2.4 exige en scoring. Blanco sobre un verde de este brillo no llegaría ni a AA, que es lo que pasaba con el verde anterior (`REF5-5`). Lo verifica `packages/ui/src/accion-primaria.test.ts`, que lee `tokens.css`.
 >
-> Se cambió la tinta y **no** el verde: `--nock` también dibuja el anillo de foco sobre el fondo claro, y aclararlo lo habría empeorado. Lo verifica `packages/ui/src/accion-primaria.test.ts`, que lee `tokens.css`.
+> **El foco no usa `--nock`** (`REF7-2`): `#00B85C` sobre `#F8FAF7` da sólo **2.50:1** y WCAG 2.4.11 pide 3:1. El foco usa `--focus-ring` (§10) y `--nock` queda sólo para la acción primaria.
 >
-> **Corregido en `REF7-2`:** el foco **ya estaba** por debajo: `#8FA800` sobre `#FBFAF5` da **2.59:1** y WCAG 2.4.11 pide 3:1. Desde `REF7-2` el foco usa `--focus-ring` (§10) y `--nock` queda sólo para la acción primaria.
+> **Contrastes de la paleta del club:** `--ink` sobre `--bg` 16.71:1; `--ink-muted` sobre `--surface-2` 6.22:1; `--nock-text` sobre `--nock-soft` 5.95:1; `--ok` sobre `--bg` 6.17:1 (claro) y 12.04:1 (oscuro); `--monte-ink` sobre `--monte` 12.93:1; `--monte-accent` sobre `--monte` 8.16:1 (claro) y 9.88:1 (oscuro); `--nock` sobre `--monte` 5.22:1 (claro) y 8.22:1 (oscuro). Los valida `contraste.test.ts`.
+
+### 2.1.0 El club y la regla 8
+
+El amarillo del escudo **queda fuera** y el rojo entra **sólo como excepción acotada** (abajo): son colores de estaca (regla 8). De los colores medidos se usan además el verde, el celeste y el lima. El negro `#2B2A29` no se usa literal: `--ink` es un paso más oscuro, por contraste al sol.
+
+- **El rojo del club (`--rojo-club`, `#E41D23`) aparece en dos lugares y en ninguno más** (2026-11-30, `FE-73`; excepción a la regla 8 pedida por el club, **pendiente de confirmación del autor**): el centro del logo de la Liga y el ribete blanco y rojo (`.ribete-club`) al pie de la banda `monte`, en el hero de la landing y en la puerta `/app`. Es el ribete de la camiseta. **No se distingue de la estaca por el tono**: está a 2° de `--stake-roja`. Lo que lo separa es el lugar y que no lleva dato: el ribete no aparece en WAFA ni en WAFL, y el centro del logo es la marca. El filete blanco no es opcional: el rojo da 2.93:1 sobre `--monte` en claro, y 4.67:1 contra el blanco. `rojo-del-club.test.ts` recorre el código y falla si el rojo aparece en otro archivo.
+- **El celeste vive sólo sobre `monte`** (banda y placas de los íconos de rol). El exacto del escudo (`#07a3e4`, 198°) está a 21° del azul de estaca (`#1D5FD6`), y el mínimo del repo es 25°. Se usa **corrido a 191°**: `--monte-accent` `#6FD6EE`, `--monte-ring` `#145868`.
+- **El lima del degradé es `--ok`**, y no un segundo verde: «Publicado» (`--ok`) y «En curso» (`--nock-text`) son dos puntos que conviven, y dos verdes iguales no se distinguen. Están a 25° o más entre sí.
+- **Los tokens que salen del club están a 25° o más de las cuatro estacas:** `nock`, `nock-text`, `focus-ring`, `ok`, `monte-accent` y `monte-ring`, en los dos temas. El chartreuse anterior estaba a 23.5° del amarillo de estaca y fallaba esta vara. Lo verifica `contraste.test.ts`.
 
 ### 2.1.1 Acento de desarrollo
 
@@ -79,7 +91,7 @@ El negro no es negro puro: `#16170F` tiene una caída olivácea. Es el negro de 
 | `--focus-ring` | `#A50971` | `#FF6BCE` |
 | `--monte-accent` | `#FF6BCE` | `#FF6BCE` |
 
-**Fucsia y no rojo ni naranja:** esos son colores de estaca (§2.2), y el rojo además se confunde con `--danger`. El fucsia queda a más de 25° de tono de las cuatro estacas y de `--danger`. Cumple los mismos pares de §2.4 que el verde, AAA en la tecla del inner incluido. En claro la tinta del botón primario es blanca, porque el fucsia que llega a AAA es oscuro. El logo no cambia: es la marca. Lo verifican `contraste.test.ts` y `accion-primaria.test.ts`.
+**Fucsia y no rojo ni naranja:** esos son colores de estaca (§2.2), y el rojo además se confunde con `--danger`. El fucsia queda a más de 25° de tono de las cuatro estacas y de `--danger`. Cumple los mismos pares de §2.4 que el verde, AAA en la tecla del inner incluido. En claro la tinta del botón primario es blanca, porque el fucsia que llega a AAA es oscuro. El logo no cambia con el ambiente: es la marca. Lo verifican `contraste.test.ts` y `accion-primaria.test.ts`.
 
 ### 2.2 Colores de estaca — reservados
 
@@ -89,7 +101,7 @@ El negro no es negro puro: `#16170F` tiene una caída olivácea. Es el negro de 
 --stake-amarilla: #F5C518;
 ```
 
-**Regla absoluta: estos tres colores no se usan para nada más.** Ni para botones, ni para estados, ni para gráficos, ni para decorar. Si aparece rojo en la pantalla, es una estaca. Es lo que permite que el líder identifique la estaca de un vistazo, sin leer, con el sol de frente.
+**Regla absoluta: estos tres colores no se usan para nada más.** Ni para botones, ni para estados, ni para gráficos, ni para decorar. Si aparece rojo **con un dato**, es una estaca (o un error: `--danger`). La única excepción decorativa es la de §2.1.0, y está cerrada por un test. Es lo que permite que el líder identifique la estaca de un vistazo, sin leer, con el sol de frente.
 
 El color nunca va solo: el chip de estaca lleva **siempre** el nombre escrito. Un daltónico lee "Azul"; el resto ve el color. Ninguno de los dos depende del otro.
 
@@ -406,7 +418,7 @@ Una fecha que no se puede interpretar se devuelve **tal cual**. Es un bug, pero 
 ## 10. Accesibilidad
 
 - Contraste AA mínimo, AAA en scoring.
-- Foco visible global: `:focus-visible` con anillo de 3px en **`--focus-ring`**, con desplazamiento. Hasta `REF7-2` era `--nock`, que en el tema claro da 2.59:1 sobre el fondo (WCAG 2.4.11 pide 3:1); `--focus-ring` da 6.19:1 en claro y 13.6:1 en oscuro. Ninguna transición anima `outline-color`: el anillo arrancaba en el color del texto.
+- Foco visible global: `:focus-visible` con anillo de 3px en **`--focus-ring`**, con desplazamiento. Hasta `REF7-2` era `--nock`, que en el tema claro no llegaba (hoy daría 2.50:1 sobre el fondo; WCAG 2.4.11 pide 3:1); `--focus-ring` da 6.62:1 en claro y 9.18:1 en oscuro. Ninguna transición anima `outline-color`: el anillo arrancaba en el color del texto.
 - Todos los inputs con `<label>` asociado. Grupos de radio y checkbox en `<fieldset>` con `<legend>`.
 - El color **nunca** es el único portador de información: estaca, estado de sincronización y modalidad llevan siempre texto o forma.
 - `aria-live="polite"` en el `SyncBadge` y en los totales que cambian.
@@ -425,7 +437,7 @@ Lo verifica un test que **recorre el código de las pantallas** y marca cualquie
 
 ### Logo
 
-El de la **Liga** es un SVG original en `@bal/ui/assets/liga.svg`: tres anillos con los colores de estaca y una flecha clavada, sin degradados ni filtros, para que se lea a 24px en el header y en blanco y negro en una planilla impresa. Va siempre **acompañando al nombre**, nunca reemplazándolo, y con `alt=""` porque el texto de al lado ya lo dice.
+El de la **Liga** es un SVG original en `@bal/ui/assets/liga.svg`: un blanco sobre placa negra `#000`, con anillo `#00B85C`, medio `#F4FAF6` y centro `#E41D23` (verde, blanco y rojo del club; el rojo, por la excepción de §2.1.0), sin degradados ni filtros, para que se lea a 24px en el header y en blanco y negro en una planilla impresa. Va siempre **acompañando al nombre**, nunca reemplazándolo, y con `alt=""` porque el texto de al lado ya lo dice.
 
 ---
 

@@ -5,9 +5,12 @@
  * separados; si cada una tuviera su copia, los colores se irían separando sin
  * que nadie lo note hasta ver las dos pantallas juntas.
  *
- * La dirección sale de los objetos reales del deporte: la cara de blanco de
- * campo (negra con centro amarillo) y el verde fluorescente del nock, que es el
- * color más encontrable que existe en la cancha.
+ * La paleta es la del club (Círculo Bahiense de Arquería, 2026-11-29): sale del
+ * escudo y de la indumentaria. El verde `#029946` (tono 147°) es la acción; el
+ * celeste `#07a3e4` (198°) vive sólo en la banda `monte`; el lima del degradé
+ * (`#c4da7d`, 74°) es `--ok`. El amarillo del escudo no se usa: es color de
+ * estaca (regla 8). El rojo `#e41d23` tampoco, salvo en dos lugares: el centro
+ * del logo y el ribete `.ribete-club` (excepción acotada, ver `--rojo-club`).
  *
  * Se importa DESPUÉS de `tailwindcss`, porque `@theme` extiende su tema.
  */
@@ -106,30 +109,27 @@
 :root {
   color-scheme: light;
 
-  --bg: #fbfaf5;
+  --bg: #f8faf7;
   --surface: #ffffff;
-  --surface-2: #f1f0e8;
-  --ink: #16170f;
-  --ink-muted: #5a5f4e;
-  --line: #deddd2;
+  --surface-2: #ecf1ec;
+  --ink: #171a18;
+  --ink-muted: #4f5b53;
+  --line: #d8e0d9;
 
   /*
     Acción primaria.
 
-    La tinta es OSCURA, no blanca. Blanco sobre este verde daba **2.70:1**: por
-    debajo de AA, y muy por debajo del AAA que §2.4 exige en la pantalla de
-    scoring. Afectaba a todos los botones primarios de las tres apps, en el tema
-    claro — que es el default de WAFL porque es el que gana bajo el sol.
+    La tinta es OSCURA, no blanca: un verde brillante con tinta oscura llega al AAA
+    que §2.4 exige en la pantalla de scoring (blanco sobre un verde de este brillo
+    queda muy por debajo). El verde es el del club, aclarado a `#00b85c` para que
+    sostenga esa tinta; `#06150c` es un negro verdoso más profundo que `--ink`, y
+    el par llega a 7.15:1 en claro y 9.30:1 en oscuro.
 
-    Se cambió la tinta y NO el verde a propósito: `--nock` también dibuja el
-    anillo de foco sobre el fondo claro, y aclararlo habría empeorado eso.
-    (Desde `REF7-2` el foco ya no es `--nock`: ver `:focus-visible` y `A-1`.)
-
-    `#0d0e05` es el negro oliva del proyecto un paso más profundo que `--ink`;
-    llega a 7.18:1, con margen sobre el 7 de AAA.
+    `--nock` no dibuja el foco ni el texto: sobre el fondo claro da sólo 2.50:1.
+    Eso lo hacen `--focus-ring` y `--nock-text` (`A-1`, ver `:focus-visible`).
   */
-  --nock: #8fa800;
-  --nock-ink: #0d0e05;
+  --nock: #00b85c;
+  --nock-ink: #06150c;
 
   /*
     Series de gráficos (`FE-51`). Aqua y violeta de la paleta de referencia de
@@ -143,7 +143,9 @@
 
   --danger: #b3200e;
   --warn: #8a5a00;
-  --ok: #2f6b2f;
+  /* El lima del degradé del club (74°), a 25° o más del verde: `ok` («Publicado») y
+     `nock-text` («En curso») son dos puntos que tienen que distinguirse. 6.17:1 sobre `--bg`. */
+  --ok: #466800;
 
   /*
     Tokens de `REF7-2` (`docs/post/ref-7/DISENO.md` §2.2). Se agregan sin tocar ningún valor de
@@ -151,69 +153,76 @@
   */
 
   /* Borde de todo lo que se toca (inputs, botón secundario, teclas): `--line` daba 1.3:1 (`A-2`). */
-  --line-strong: #7f8372;
+  --line-strong: #748078;
   /* El verde cuando tiene que leerse (enlaces, nav activa, segmentos del CircuitRing): `--nock`
-     sobre el fondo claro no llega a 3:1. */
-  --nock-text: #556500;
+     sobre el fondo claro no llega a 3:1. 6.62:1 sobre `--bg`. */
+  --nock-text: #00682f;
   /* Tinte de selección: pestaña activa, posiciones 1–3 del ranking, banda "Sumate al padrón". */
-  --nock-soft: #eef4cc;
+  --nock-soft: #dcf3e4;
   /* El anillo de foco. Ver el comentario de `:focus-visible`. */
-  --focus-ring: #556500;
+  --focus-ring: #00682f;
   /* Texto sobre `--danger`. */
   --danger-ink: #ffffff;
 
   /*
-    La banda `monte`: la cara negra del blanco de campo como superficie de identidad (hero de la
+    La banda `monte`: el verde profundo del club como superficie de identidad (hero de la
     landing y panel de la puerta `/app`). Oscura en los dos temas. Nunca dentro de WAFA ni WAFL,
     donde manda el fondo claro, que gana bajo el sol.
+
+    Es donde vive el celeste del club (corrido de 198° a 191°: el exacto queda a
+    21° del azul de estaca y el mínimo es 25°): `--monte-accent` (8.16:1 sobre `--monte`) y
+    `--monte-ring`, los arcos de `AnillosDeFondo`. Son decoración y van oscuros a propósito: en el
+    celular pasan por detrás del texto del hero, que sobre el trazo tiene que dar 4.5:1.
   */
-  --monte: #16170f;
-  --monte-2: #1f211a;
-  --monte-line: #333629;
-  --monte-ink: #f4f3ec;
-  --monte-muted: #a8ad99;
-  --monte-accent: #c6f000;
+  --monte: #06351d;
+  --monte-2: #0b4527;
+  --monte-line: #1c5c38;
+  --monte-ring: #145868;
+  --monte-ink: #f4faf6;
+  --monte-muted: #aecdb9;
+  --monte-accent: #6fd6ee;
 
   /* El panel del teclado de scoring, sobre la lista. */
   --shadow-dock: 0 -2px 12px rgba(0, 0, 0, 0.08);
   /* Sólo la tarjeta "En curso" que flota sobre la foto del hero, en escritorio. */
-  --shadow-float: 0 12px 32px rgba(22, 23, 15, 0.18);
+  --shadow-float: 0 12px 32px rgba(6, 53, 29, 0.18);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #16170f;
-  --surface: #1f211a;
-  --surface-2: #2a2d24;
-  --ink: #f4f3ec;
-  --ink-muted: #a8ad99;
-  --line: #333629;
+  --bg: #0f1511;
+  --surface: #18201b;
+  --surface-2: #232d27;
+  --ink: #f1f5f2;
+  --ink-muted: #a3b0a8;
+  --line: #2d3932;
 
-  --nock: #c6f000;
-  --nock-ink: #16170f;
+  --nock: #2fd07a;
+  --nock-ink: #06150c;
 
   --serie-1: #199e70;
   --serie-2: #9085e9;
 
   --danger: #f06449;
   --warn: #e8a33d;
-  --ok: #7cc47c;
+  --ok: #c4da7d;
 
   /* Tokens de `REF7-2`: ver el tema claro. */
-  --line-strong: #7a7f6c;
-  --nock-text: #c6f000;
-  --nock-soft: #2c3410;
-  --focus-ring: #c6f000;
+  --line-strong: #74827a;
+  --nock-text: #2fd07a;
+  --nock-soft: #113a23;
+  --focus-ring: #2fd07a;
   /* Blanco sobre este `--danger` daba ≈3:1 (`A-3`). */
   --danger-ink: #16170f;
 
-  --monte: #0d0e05;
-  --monte-2: #16170f;
-  --monte-line: #2a2d24;
-  --monte-ink: #f4f3ec;
-  --monte-muted: #a8ad99;
-  --monte-accent: #c6f000;
+  --monte: #042414;
+  --monte-2: #08331d;
+  --monte-line: #174a2d;
+  --monte-ring: #145868;
+  --monte-ink: #f4faf6;
+  --monte-muted: #aecdb9;
+  --monte-accent: #6fd6ee;
 
   --shadow-dock: 0 -2px 12px rgba(0, 0, 0, 0.4);
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.5);
@@ -274,8 +283,10 @@
 /**
  * Colores de estaca. SEMÁNTICA RESERVADA.
  *
- * No se usan para nada más en toda la interfaz. Si aparece rojo en la pantalla,
- * es una estaca. Es lo que permite identificarla de un vistazo, con el sol de
+ * No se usan para nada más en toda la interfaz. Si aparece rojo en la pantalla
+ * que lleva un dato, es una estaca; las únicas excepciones son el centro del logo
+ * y el ribete del hero y la puerta (`--rojo-club`, más abajo), que son marca y no
+ * llevan dato. Es lo que permite identificarla de un vistazo, con el sol de
  * frente. Ver docs/DESIGN_SYSTEM.md §2.2.
  */
 :root {
@@ -283,6 +294,53 @@
   --stake-azul: #1d5fd6;
   --stake-amarilla: #f5c518;
   --stake-naranja: #e8650a;
+}
+
+/**
+ * El rojo del club (`#e41d23`, medido en el escudo): el ribete de la camiseta.
+ *
+ * Única excepción a la regla 8 junto con el centro del logo, y falta que la confirme el autor.
+ * Sólo en el hero de la landing y en la puerta `/app`, donde no hay estacas; decorativo, sin
+ * dato. Va en CSS y no en una utilidad de Tailwind porque la pantalla de elegir rol está a 0,05 KB
+ * de su tope de JS. El filete blanco separa el rojo del `monte`: sin él, el rojo sobre `--monte`
+ * en claro da 2.93:1; el blanco da 4.67:1 contra el rojo y 13.68:1 contra `--monte`.
+ * Es una capa propia (quien lo usa va `relative`) para quedar por encima de `AnillosDeFondo`: como
+ * borde y sombra, los arcos cortaban el filete. `rojo-del-club.test.ts` limita dónde aparece.
+ */
+:root {
+  --rojo-club: #e41d23;
+}
+
+.ribete-club::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  height: 10px;
+  background: linear-gradient(#ffffff 3px, var(--rojo-club) 3px);
+}
+
+/**
+ * El escudo del club (CBA) al lado de su nombre escrito.
+ *
+ * Placa blanca literal en los dos temas, como en `Footer.tsx`: `cba.webp` es tinta oscura sobre
+ * transparente y sin placa desaparece en oscuro. Va como fondo y no como `<img>` por el tope de JS
+ * de la pantalla de elegir rol. Es decorativo porque SIEMPRE acompaña al nombre escrito. El
+ * tamaño se fija por lugar con `[--escudo:56px]`; por defecto, 40px.
+ */
+.escudo-cba {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.escudo-cba::before {
+  content: '';
+  flex: none;
+  width: var(--escudo, 40px);
+  height: var(--escudo, 40px);
+  border-radius: var(--radius-sm);
+  background: #fff url('../assets/cba.webp') center / 86% no-repeat;
 }
 
 /**
@@ -345,10 +403,10 @@
   /*
     Foco visible global. Ver docs/DESIGN_SYSTEM.md §10.
 
-    Hasta `REF7-2` el anillo era `--nock`, y en el tema claro `#8fa800` sobre `#fbfaf5` da
-    **2.59:1**: por debajo del 3:1 de WCAG 2.4.11 (`A-1`). El comentario de `--nock` asumía que el
-    foco estaba bien; no lo estaba. `--focus-ring` es el verde oscuro de `--nock-text` en claro
-    (6.19:1) y el chartreuse pleno en oscuro (13.6:1). El verde del botón primario no cambia.
+    Hasta `REF7-2` el anillo era `--nock`, por debajo del 3:1 de WCAG 2.4.11 en el tema claro
+    (`A-1`). Sigue sin poder serlo: `#00b85c` sobre `#f8faf7` da **2.50:1**.
+    `--focus-ring` es el verde oscuro de `--nock-text` en claro (6.62:1) y el verde pleno en
+    oscuro (9.18:1). El verde del botón primario no cambia.
   */
   :focus-visible {
     outline: 3px solid var(--focus-ring);

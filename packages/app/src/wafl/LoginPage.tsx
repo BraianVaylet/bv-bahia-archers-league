@@ -13,7 +13,6 @@
 
 import { formatearFechaCorta } from '@bal/shared';
 import { Logo, useTituloDePagina } from '@bal/ui';
-import cba from '@bal/ui/assets/cba.webp';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Button, clasesDeTarjeta, cn, Field, Screen } from '../components/ui.js';
 import { VolverALaLiga } from '../components/VolverALaLiga.js';
@@ -158,11 +157,12 @@ export function LoginPage({ onEntro }: LoginPageProps) {
           confirma que abrió la app de la liga y no otra cosa — y la única que
           ve antes de tener el recorrido descargado.
         */}
-        <p className="pt-3 flex items-center gap-2 text-sm text-[var(--ink-muted)]">
-          <Logo size={20} className="shrink-0" />
-          Liga Bahiense
-          <img src={cba} alt="" width={20} height={20} className="shrink-0" />
-          Círculo Bahiense de Arquería
+        <p className="pt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--ink-muted)]">
+          <span className="flex items-center gap-2">
+            <Logo size={20} className="shrink-0" />
+            Liga Bahiense
+          </span>
+          <span className="escudo-cba [--escudo:28px]">Círculo Bahiense de Arquería</span>
         </p>
       </div>
 

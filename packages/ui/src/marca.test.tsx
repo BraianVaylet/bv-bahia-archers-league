@@ -35,18 +35,47 @@ describe('Logo', () => {
     const componente = container.innerHTML;
 
     // Los tres círculos y la placa, con sus radios y sus colores.
-    for (const rasgo of ['#16170f', '#c6f000', '#f4f3ec', 'r="21"', 'r="12.5"', 'r="4.5"']) {
+    for (const rasgo of [
+      'fill="#000"',
+      '#00b85c',
+      '#f4faf6',
+      '#e41d23',
+      'r="21"',
+      'r="12.5"',
+      'r="6"',
+    ]) {
       expect(archivo, `el archivo no tiene ${rasgo}`).toContain(rasgo);
       expect(componente, `el componente no tiene ${rasgo}`).toContain(rasgo);
     }
+
+    // Que un color esté en alguna parte no prueba que esté en su anillo: se compara, círculo por
+    // círculo y en orden, el par [radio, color].
+    const anillos = (marcado: string) =>
+      [...marcado.matchAll(/<circle\b[^>]*>/g)].map(([circulo]) => [
+        /\sr="([^"]+)"/.exec(circulo as string)?.[1],
+        /\s(?:stroke|fill)="(#[0-9a-fA-F]{6})"/.exec(circulo as string)?.[1]?.toLowerCase(),
+      ]);
+    const esperado = [
+      ['21', '#00b85c'],
+      ['12.5', '#f4faf6'],
+      ['6', '#e41d23'],
+    ];
+
+    expect(anillos(archivo), 'anillos del archivo').toEqual(esperado);
+    expect(anillos(componente), 'anillos del componente').toEqual(esperado);
   });
 
   /**
-   * La regla 8: rojo, azul y amarillo son sólo estaca. El logo anterior los
-   * usaba como identidad —era la única excepción de toda la interfaz— y el
-   * nuevo la saca.
+   * La regla 8: los colores de estaca son sólo estaca. Este test prohíbe los hex literales de las
+   * estacas en la marca.
+   *
+   * El centro del logo **es rojo**: `#e41d23`, el rojo del club medido en el escudo. Es una
+   * excepción acotada a la regla 8 (falta la confirmación del autor), y casi tiene el mismo tono
+   * que la estaca roja: no se distinguen por tono. Lo que lo hace distinto es que es la marca y no
+   * lleva dato: nadie lee «estaca roja» en el centro del logo. Dónde más puede aparecer ese rojo lo
+   * limita `rojo-del-club.test.ts`.
    */
-  it('no usa ningún color de estaca', () => {
+  it('no usa el hex de ninguna estaca', () => {
     const archivo = readFileSync(SVG_CANONICO, 'utf8');
     const { container } = render(<Logo />);
 

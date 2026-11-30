@@ -80,7 +80,7 @@ describe('BotonTema', () => {
     render(<BotonTema />);
     fireEvent.click(boton());
 
-    expect(meta.getAttribute('content')).toBe('#16170f');
+    expect(meta.getAttribute('content')).toBe('#0f1511');
     meta.remove();
   });
 

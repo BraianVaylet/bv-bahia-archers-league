@@ -63,6 +63,9 @@ export function LoginPage({ onEntro }: LoginPageProps) {
           WAFA
         </h1>
         <p className="text-[var(--ink-muted)]">Administración de la Liga Bahiense</p>
+        <p className="escudo-cba [--escudo:28px] pt-3 text-sm text-[var(--ink-muted)]">
+          Círculo Bahiense de Arquería
+        </p>
       </div>
 
       <form onSubmit={(e) => void enviar(e)} className="flex flex-col gap-4">
