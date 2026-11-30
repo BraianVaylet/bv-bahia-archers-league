@@ -1038,7 +1038,9 @@ describe('TournamentPage', () => {
     const datos = await screen.findByTestId('datos-del-recorrido');
     expect(within(datos).getByText('Blancos').nextElementSibling).toHaveTextContent('2');
     expect(within(datos).getByText('Puntaje máximo').nextElementSibling).toHaveTextContent('52');
-    expect(screen.getByTestId('mezcla-de-modalidades')).toHaveTextContent('1 de 18 m · 1 de 3D');
+    // Desde `FE-61`, cada modalidad es un chip con su ícono: una por renglón de la lista.
+    const mezcla = within(screen.getByTestId('mezcla-de-modalidades')).getAllByRole('listitem');
+    expect(mezcla.map((m) => m.textContent)).toEqual(['1 de 18 m', '1 de 3D']);
   });
 
   it('un torneo de una sola modalidad no muestra la mezcla', async () => {
@@ -1601,6 +1603,68 @@ describe('TournamentPage · fila de resultados tocable', () => {
 
     const titulo = within(podio).getByRole('heading', { name: CATEGORY_INFO.raso.label });
     expect(titulo.querySelector('svg')).not.toBeNull();
+  });
+});
+
+// ── FE-61 · Información con iconos y colores ─────────────────────────────────
+
+describe('TournamentPage · iconos de modalidad y categoría', () => {
+  beforeEach(() => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: {
+            id: 't1',
+            name: '3ª fecha',
+            date: '2026-08-08',
+            description: '',
+            status: 'en_proceso',
+            payment: { required: false, amount: 0 },
+            targets: [
+              { index: 1, modality: '3d', arrows: 2 },
+              { index: 2, modality: 'campo', arrows: 3 },
+            ],
+            maxPossibleScore: 40,
+            patrols: [
+              {
+                number: 1,
+                startTargetIndex: 1,
+                status: 'en_proceso',
+                targetsCompleted: 1,
+                members: [
+                  { firstName: 'Juan', lastName: 'Pérez', category: 'raso', stake: 'azul' },
+                ],
+              },
+            ],
+          },
+        },
+      }),
+    });
+  });
+
+  it('la mezcla de modalidades del encabezado va en chips con su ícono', async () => {
+    renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
+
+    const mezcla = await screen.findByTestId('mezcla-de-modalidades');
+    expect(mezcla.querySelectorAll('[data-chip="modalidad"] svg')).toHaveLength(2);
+  });
+
+  it('cada blanco del recorrido lleva el ícono de su modalidad y la nombra con texto', async () => {
+    renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
+
+    const cajas = within(await screen.findByTestId('diagrama-recorrido')).getAllByRole('listitem');
+    expect(cajas[0]?.querySelector('svg')).not.toBeNull();
+    expect(cajas[0]).toHaveTextContent(SCORING['3d'].label);
+    expect(cajas[1]).toHaveTextContent(SCORING.campo.label);
+  });
+
+  it('la categoría de cada miembro de la patrulla va con su ícono', async () => {
+    renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
+
+    const patrulla = await screen.findByTestId('patrulla-1');
+    const chip = patrulla.querySelector('[data-chip="categoria"]');
+    expect(chip).toHaveTextContent(CATEGORY_INFO.raso.label);
+    expect(chip?.querySelector('svg')).not.toBeNull();
   });
 });
 

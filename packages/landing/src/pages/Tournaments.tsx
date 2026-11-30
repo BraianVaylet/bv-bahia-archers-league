@@ -25,8 +25,12 @@ import {
 import {
   AnilloDeRecorrido,
   BadgeEstado,
+  ChipCategoria,
+  ChipModalidad,
   COLOR_DE_CATEGORIA,
+  COLOR_DE_MODALIDAD,
   ICONO_DE_CATEGORIA,
+  ICONO_DE_MODALIDAD,
   idDePanel,
   idDePestaña,
   Pestañas,
@@ -390,9 +394,15 @@ export function TournamentPage() {
           <Dato etiqueta="Puntaje máximo" valor={t.maxPossibleScore} />
         </dl>
         {modalidades.length > 1 && (
-          <p className="pt-2 text-sm text-[var(--ink-muted)]" data-testid="mezcla-de-modalidades">
-            {modalidades.map((m) => `${m.count} de ${SCORING[m.modality].label}`).join(' · ')}
-          </p>
+          // `FE-61`: cada modalidad con su chip (ícono, color y nombre), como en la tarjeta del listado.
+          <ul className="flex flex-wrap gap-x-3 gap-y-2 pt-2" data-testid="mezcla-de-modalidades">
+            {modalidades.map((m) => (
+              <li key={m.modality} className="inline-flex items-center gap-1.5 text-sm">
+                <span className="tabular-nums text-[var(--ink-muted)]">{m.count} de</span>{' '}
+                <ChipModalidad modality={m.modality} compacto />
+              </li>
+            ))}
+          </ul>
         )}
         {t.description && <p className="pt-2">{t.description}</p>}
         <BotonPreinscripcion href={t.registrationUrl} className="pt-3" />
@@ -501,8 +511,8 @@ export function TournamentPage() {
                               <span className="min-w-0 truncate">
                                 {m.lastName}, {m.firstName}
                               </span>
-                              <span className="text-[var(--ink-muted)] shrink-0">
-                                {CATEGORY_INFO[m.category].label}
+                              <span className="shrink-0">
+                                <ChipCategoria category={m.category} compacto />
                               </span>
                             </div>
                             {m.stake ? <StakeChip stake={m.stake} compacto /> : null}
@@ -576,8 +586,8 @@ function Inscriptos({
               <span className="min-w-0 break-words">
                 {m.lastName}, {m.firstName}
               </span>
-              <span className="shrink-0 text-sm text-[var(--ink-muted)]">
-                {CATEGORY_INFO[m.category].label}
+              <span className="shrink-0">
+                <ChipCategoria category={m.category} compacto />
               </span>
             </li>
           ))}
@@ -601,6 +611,16 @@ function EstadoChip({ status }: { readonly status: TournamentStatus }) {
  * Las cajas van en grilla y no en una fila: catorce blancos en línea obligarían
  * a scrollear de costado, y la página nunca scrollea de costado.
  */
+/** El ícono de la modalidad, en su color. Decorativo: el nombre va escrito al lado. */
+function IconoDeModalidad({ modality }: { readonly modality: Modality }) {
+  const Glifo = ICONO_DE_MODALIDAD[modality];
+  return (
+    <span className="inline-flex shrink-0 text-[color:var(--chip-actual)]">
+      <Glifo size={14} />
+    </span>
+  );
+}
+
 function DiagramaDelRecorrido({
   targets,
 }: {
@@ -613,9 +633,20 @@ function DiagramaDelRecorrido({
       <ol className="flex flex-wrap items-stretch gap-y-3" data-testid="diagrama-recorrido">
         {targets.map((b, i) => (
           <li key={b.index} className="flex items-stretch">
-            <div className="w-24 rounded-[var(--radius-md)] border bg-[var(--surface)] p-2 text-center">
+            {/* `FE-61`: el borde y el ícono, del color de la modalidad; el nombre, escrito igual. */}
+            <div
+              data-chip="modalidad"
+              style={
+                {
+                  '--chip': COLOR_DE_MODALIDAD[b.modality].claro,
+                  '--chip-oscuro': COLOR_DE_MODALIDAD[b.modality].oscuro,
+                } as CSSProperties
+              }
+              className="w-24 rounded-[var(--radius-md)] border-2 border-[color:var(--chip-actual)] bg-[var(--surface)] p-2 text-center"
+            >
               <p className="font-display text-xl font-bold tabular-nums leading-none">{b.index}</p>
-              <p className="pt-1 text-xs text-[var(--ink-muted)] leading-tight">
+              <p className="pt-1 flex items-center justify-center gap-1 text-xs text-[var(--ink-muted)] leading-tight">
+                <IconoDeModalidad modality={b.modality} />
                 {SCORING[b.modality].label}
               </p>
               <p className="text-xs text-[var(--ink-muted)] tabular-nums">
