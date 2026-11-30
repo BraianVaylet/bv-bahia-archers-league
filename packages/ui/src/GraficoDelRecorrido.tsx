@@ -1,33 +1,44 @@
 /**
- * Cómo le fue a un arquero blanco a blanco (`FE-51`, decisión 7 de la Fase 11).
+ * Cómo le fue a un arquero —o a todo el torneo— blanco a blanco (`FE-51`, decisión 7 de la
+ * Fase 11; `FE-59`, Fase 12).
  *
- * **Barras**: el % de cada blanco sobre su máximo, que es lo que se compara
- * entre un 3D y un campo. **Línea**: el % acumulado, que termina en el % del
- * recorrido. Las dos series viven en **un solo eje** (0-100 %): nunca dos
- * escalas.
+ * **Barras**: el % de cada blanco sobre su máximo, que es lo que se compara entre un 3D y un
+ * campo, **pintadas con el color de su modalidad** (`COLOR_DE_MODALIDAD`): así se ve de un
+ * vistazo qué modalidad costó. **Línea** (opcional): el % acumulado, que termina en el % del
+ * recorrido. Las dos series viven en **un solo eje** (0-100 %): nunca dos escalas.
  *
- * El orden es el que recibe, que es el **de tiro** (desde el blanco de inicio de
- * la patrulla, ver `resumenDeTarjeta`); cada barra se rotula con su número de
- * blanco, así se ve el salto de 8 a 1.
+ * La línea es de **tinta neutra punteada** (decisión 10 de la Fase 12): antes iba en
+ * `--serie-2`, un violeta casi igual al de 18 m, y con las barras por modalidad se confundían.
  *
- * SVG puro, sin librería, como `GraficoDeEvolucion`: el presupuesto de la
- * landing es de 120 KB. Colores `--serie-1` y `--serie-2`, validados para
- * daltonismo y contraste en los dos temas; ninguno es de estaca (regla 8).
- * Identidad nunca sólo por color: leyenda arriba, y el dato de cada blanco en
- * el `title` (mouse) y en la tabla que la página pone al lado.
+ * El orden es el que recibe: el **de tiro** en la tarjeta (ver `resumenDeTarjeta`), el número de
+ * blanco en las estadísticas del torneo. Cada barra se rotula con su número de blanco. Un blanco
+ * sin % (nadie lo tiró) queda en su lugar, sin barra.
+ *
+ * SVG puro, sin librería, como `GraficoDeEvolucion`: el presupuesto de la landing es de 120 KB.
+ * Identidad nunca sólo por color: leyenda con ícono y nombre de cada modalidad, y el dato de cada
+ * blanco en el `title` (mouse) y en la tabla que la página pone al lado. Los colores de la paleta
+ * pasan 4.5:1 contra el fondo en los dos temas (`paleta.test.ts`), más que el 3:1 de una marca.
  */
+
+import { MODALITIES, type Modality, SCORING } from '@bal/shared';
+import type { CSSProperties } from 'react';
+import { ICONO_DE_MODALIDAD } from './iconos/modalidad.js';
+import { COLOR_DE_MODALIDAD } from './paleta.js';
 
 export interface PuntoDelRecorrido {
   /** Número del blanco: rotula el eje. */
   readonly index: number;
-  /** La modalidad del blanco, ya en texto («Campo», «3D»…). */
-  readonly etiqueta: string;
-  readonly pct: number;
-  readonly pctAcumulado: number;
+  readonly modality: Modality;
+  /** `null`: nadie lo tiró. Queda su lugar en el eje, sin barra. */
+  readonly pct: number | null;
+  /** Si **todos** los puntos lo traen, se dibuja la línea del acumulado. */
+  readonly pctAcumulado?: number;
 }
 
 export interface GraficoDelRecorridoProps {
   readonly puntos: readonly PuntoDelRecorrido[];
+  /** Qué miden las barras, para la descripción accesible. Por defecto, «Recorrido». */
+  readonly titulo?: string;
 }
 
 const ANCHO = 320;
@@ -57,7 +68,17 @@ function caminoDeBarra(x: number, ancho: number, alto: number): string {
   ].join(' ');
 }
 
-export function GraficoDelRecorrido({ puntos }: GraficoDelRecorridoProps) {
+/** Las variables que `tokens.css` resuelve en `--chip-actual` según el tema (`[data-chip]`). */
+const colorDe = (m: Modality) =>
+  ({
+    '--chip': COLOR_DE_MODALIDAD[m].claro,
+    '--chip-oscuro': COLOR_DE_MODALIDAD[m].oscuro,
+  }) as CSSProperties;
+
+const nombre = (m: Modality) => SCORING[m].label;
+const valor = (pct: number | null) => (pct === null ? 'sin tirar' : `${pct}%`);
+
+export function GraficoDelRecorrido({ puntos, titulo = 'Recorrido' }: GraficoDelRecorridoProps) {
   if (puntos.length === 0) return null;
 
   const n = puntos.length;
@@ -65,30 +86,47 @@ export function GraficoDelRecorrido({ puntos }: GraficoDelRecorridoProps) {
   // Barras finas, con al menos 2 px de aire entre una y otra.
   const anchoDeBarra = Math.max(2, Math.min(22, columna * 0.7, columna - 2));
   const centro = (i: number) => PAD.izquierda + columna * i + columna / 2;
+  const conLinea = puntos.every((p) => p.pctAcumulado !== undefined);
   const ultimo = puntos[n - 1];
+  // En el orden del catálogo, no en el de aparición: dos gráficos se leen igual.
+  const modalidades = MODALITIES.filter((m) => puntos.some((p) => p.modality === m));
 
-  const linea = puntos.map((p, i) => `${centro(i)},${y(p.pctAcumulado)}`).join(' ');
-  const descripcion = `Recorrido de ${n} blancos en el orden en que se tiraron: ${puntos
-    .map((p) => `blanco ${p.index}, ${p.pct}%`)
-    .join('; ')}. El acumulado termina en ${ultimo?.pctAcumulado ?? 0}%.`;
+  const linea = puntos.map((p, i) => `${centro(i)},${y(p.pctAcumulado ?? 0)}`).join(' ');
+  const datos = puntos.map((p) => `blanco ${p.index}, ${valor(p.pct)}`).join('; ');
+  const descripcion = `${titulo} de ${n} blancos: ${datos}.${
+    conLinea ? ` El acumulado termina en ${ultimo?.pctAcumulado ?? 0}%.` : ''
+  }`;
 
   return (
     <figure className="flex w-full max-w-xl flex-col gap-2" data-testid="grafico-recorrido">
       <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--ink-muted)]">
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="inline-block size-2.5 rounded-sm bg-[var(--serie-1)]"
-          />
-          % del blanco
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="inline-block h-0.5 w-4 rounded-full bg-[var(--serie-2)]"
-          />
-          % acumulado
-        </span>
+        <ul className="contents" data-testid="leyenda-del-recorrido">
+          {modalidades.map((m) => {
+            const Glifo = ICONO_DE_MODALIDAD[m];
+            return (
+              <li
+                key={m}
+                data-chip="modalidad"
+                style={colorDe(m)}
+                className="inline-flex items-center gap-1.5"
+              >
+                <span className="inline-flex text-[color:var(--chip-actual)]">
+                  <Glifo size={14} />
+                </span>
+                {nombre(m)}
+              </li>
+            );
+          })}
+        </ul>
+        {conLinea && (
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-block w-4 border-t-2 border-dashed border-[var(--ink)]"
+            />
+            % acumulado
+          </span>
+        )}
       </figcaption>
 
       <svg
@@ -124,7 +162,13 @@ export function GraficoDelRecorrido({ puntos }: GraficoDelRecorridoProps) {
 
         {/* Cada blanco aparece una sola vez en el recorrido: su número es la clave. */}
         {puntos.map((p, i) => (
-          <g key={p.index} data-testid="barra-de-blanco" data-blanco={p.index}>
+          <g
+            key={p.index}
+            data-testid="barra-de-blanco"
+            data-blanco={p.index}
+            data-chip="modalidad"
+            style={colorDe(p.modality)}
+          >
             {/* El blanco entero es el blanco del mouse, no sólo la barra (que puede medir 0). */}
             <rect
               x={PAD.izquierda + columna * i}
@@ -133,13 +177,19 @@ export function GraficoDelRecorrido({ puntos }: GraficoDelRecorridoProps) {
               height={INTERNO_ALTO}
               fill="transparent"
             >
-              <title>{`Blanco ${p.index} · ${p.etiqueta}: ${p.pct}% · acumulado ${p.pctAcumulado}%`}</title>
+              <title>
+                {`Blanco ${p.index} · ${nombre(p.modality)}: ${valor(p.pct)}${
+                  p.pctAcumulado === undefined ? '' : ` · acumulado ${p.pctAcumulado}%`
+                }`}
+              </title>
             </rect>
-            <path
-              d={caminoDeBarra(centro(i) - anchoDeBarra / 2, anchoDeBarra, BASE - y(p.pct))}
-              fill="var(--serie-1)"
-              pointerEvents="none"
-            />
+            {p.pct !== null && (
+              <path
+                d={caminoDeBarra(centro(i) - anchoDeBarra / 2, anchoDeBarra, BASE - y(p.pct))}
+                fill="var(--chip-actual)"
+                pointerEvents="none"
+              />
+            )}
             {(n <= ROTULOS_COMPLETOS || i % 2 === 0 || i === n - 1) && (
               <text
                 x={centro(i)}
@@ -154,27 +204,32 @@ export function GraficoDelRecorrido({ puntos }: GraficoDelRecorridoProps) {
           </g>
         ))}
 
-        <polyline
-          points={linea}
-          fill="none"
-          stroke="var(--serie-2)"
-          strokeWidth={2}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          pointerEvents="none"
-        />
-        {puntos.map((p, i) => (
-          <circle
-            key={`m-${p.index}`}
-            cx={centro(i)}
-            cy={y(p.pctAcumulado)}
-            r={4}
-            fill="var(--serie-2)"
-            stroke="var(--surface)"
-            strokeWidth={2}
-            pointerEvents="none"
-          />
-        ))}
+        {conLinea && (
+          <>
+            <polyline
+              points={linea}
+              fill="none"
+              stroke="var(--ink)"
+              strokeWidth={1.5}
+              strokeDasharray="4 3"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              pointerEvents="none"
+            />
+            {puntos.map((p, i) => (
+              <circle
+                key={`m-${p.index}`}
+                cx={centro(i)}
+                cy={y(p.pctAcumulado ?? 0)}
+                r={3}
+                fill="var(--ink)"
+                stroke="var(--surface)"
+                strokeWidth={1.5}
+                pointerEvents="none"
+              />
+            ))}
+          </>
+        )}
       </svg>
     </figure>
   );

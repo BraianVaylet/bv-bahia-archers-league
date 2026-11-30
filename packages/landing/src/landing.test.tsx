@@ -1,6 +1,6 @@
 import { CATEGORY_INFO, SCORING } from '@bal/shared';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Encabezado } from './components/ui.js';
 import { ArcherPage } from './pages/Archer.js';
@@ -764,7 +764,8 @@ describe('TournamentPage', () => {
     ...o,
   });
 
-  const renderDetalle = () => renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
+  const renderDetalle = (vista?: string) =>
+    renderEn(<TournamentPage />, `/torneos/t1${vista ? `?vista=${vista}` : ''}`, '/torneos/:id');
 
   /*
     `FE-43`, devolución de la prueba 1: «en los próximos torneos mostrar una página similar a la de
@@ -848,7 +849,8 @@ describe('TournamentPage', () => {
 
     it('las tortas van en presente: el torneo todavía no se jugó', async () => {
       conProxima();
-      renderDetalle();
+      // Desde `FE-57` las donas están en «Estadísticas».
+      renderDetalle('estadisticas');
 
       expect(
         await screen.findByRole('heading', { level: 2, name: 'De qué está hecho' }),
@@ -1036,7 +1038,9 @@ describe('TournamentPage', () => {
     const datos = await screen.findByTestId('datos-del-recorrido');
     expect(within(datos).getByText('Blancos').nextElementSibling).toHaveTextContent('2');
     expect(within(datos).getByText('Puntaje máximo').nextElementSibling).toHaveTextContent('52');
-    expect(screen.getByTestId('mezcla-de-modalidades')).toHaveTextContent('1 de 18 m · 1 de 3D');
+    // Desde `FE-61`, cada modalidad es un chip con su ícono: una por renglón de la lista.
+    const mezcla = within(screen.getByTestId('mezcla-de-modalidades')).getAllByRole('listitem');
+    expect(mezcla.map((m) => m.textContent)).toEqual(['1 de 18 m', '1 de 3D']);
   });
 
   it('un torneo de una sola modalidad no muestra la mezcla', async () => {
@@ -1305,7 +1309,7 @@ describe('TournamentPage', () => {
    */
   it('muestra las dos donas: modalidades y categorías', async () => {
     servidor({ '/api/public/tournaments/t1': () => ({ json: { tournament: detalle() } }) });
-    renderDetalle();
+    renderDetalle('estadisticas');
 
     expect(await screen.findByTestId('torta-modalidades')).toBeDefined();
     expect(screen.getByTestId('torta-categorías')).toBeDefined();
@@ -1318,7 +1322,7 @@ describe('TournamentPage', () => {
    */
   it('cada porción lleva su nombre y su porcentaje', async () => {
     servidor({ '/api/public/tournaments/t1': () => ({ json: { tournament: detalle() } }) });
-    renderDetalle();
+    renderDetalle('estadisticas');
 
     // Un blanco 3D y uno de sala: mitad y mitad.
     const torta = await screen.findByTestId('torta-modalidades');
@@ -1339,7 +1343,7 @@ describe('TournamentPage', () => {
 
   it('los porcentajes de cada dona suman 100', async () => {
     servidor({ '/api/public/tournaments/t1': () => ({ json: { tournament: detalle() } }) });
-    renderDetalle();
+    renderDetalle('estadisticas');
 
     const torta = await screen.findByTestId('torta-modalidades');
     const bloque = torta.parentElement?.parentElement?.textContent ?? '';
@@ -1368,6 +1372,485 @@ describe('TournamentPage', () => {
     // Cada caja dice su número, su modalidad y sus flechas.
     expect(cajas[0]).toHaveTextContent(/1/);
     expect(cajas[0]).toHaveTextContent(/flecha/);
+  });
+});
+
+// ── FE-57 · Página del torneo en pestañas ────────────────────────────────────
+
+/** Un testigo de la URL, para ver qué queda en `?vista=`. */
+function Ubicacion() {
+  const { search } = useLocation();
+  return <output data-testid="ubicacion">{search}</output>;
+}
+
+/**
+ * Pestañas «Puntajes», «Información» y «Estadísticas» (`FE-57`, Fase 12).
+ *
+ * El encabezado queda arriba de las pestañas (decisión 3). Publicado abre en
+ * «Puntajes»; en curso o próxima fecha no hay «Puntajes» y abre en
+ * «Información» (decisión 4). La pestaña va en `?vista=` (decisión 5).
+ */
+describe('TournamentPage · pestañas', () => {
+  const resultado = {
+    id: 'p-juan',
+    firstName: 'Juan',
+    lastName: 'Pérez',
+    category: 'raso',
+    total: 45,
+    normalizedPct: 86.54,
+    firstRingCount: 3,
+    secondRingCount: 4,
+    xCount: 1,
+    mCount: 0,
+  };
+  const torneo = (o: Record<string, unknown> = {}) => ({
+    id: 't1',
+    name: '3ª fecha',
+    date: '2026-08-08',
+    description: '',
+    status: 'publicado',
+    payment: { required: false, amount: 0 },
+    targets: [
+      { index: 1, modality: '3d', arrows: 2 },
+      { index: 2, modality: 'sala', arrows: 3 },
+    ],
+    maxPossibleScore: 52,
+    patrols: [
+      {
+        number: 1,
+        startTargetIndex: 1,
+        status: 'cerrada',
+        targetsCompleted: 2,
+        members: [{ firstName: 'Juan', lastName: 'Pérez', category: 'raso', stake: 'azul' }],
+      },
+    ],
+    results: [resultado],
+    ...o,
+  });
+
+  const abrir = (ruta = '/torneos/t1') =>
+    renderEn(
+      <>
+        <TournamentPage />
+        <Ubicacion />
+      </>,
+      ruta,
+      '/torneos/:id',
+    );
+  const con = (o: Record<string, unknown> = {}) =>
+    servidor({ '/api/public/tournaments/t1': () => ({ json: { tournament: torneo(o) } }) });
+
+  it('un torneo publicado abre en «Puntajes», con el encabezado arriba', async () => {
+    con();
+    abrir();
+
+    const puntajes = await screen.findByRole('tab', { name: 'Puntajes' });
+    expect(puntajes).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Información' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Estadísticas' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: '3ª fecha' })).toBeInTheDocument();
+    expect(screen.getByTestId('datos-del-recorrido')).toBeInTheDocument();
+
+    expect(screen.getByTestId('podio-raso')).toBeInTheDocument();
+    expect(screen.queryByTestId('patrulla-1')).toBeNull();
+    expect(screen.queryByTestId('diagrama-recorrido')).toBeNull();
+  });
+
+  it('«Información» muestra las patrullas y el recorrido, y lo deja en la URL', async () => {
+    con();
+    abrir();
+
+    fireEvent.click(await screen.findByRole('tab', { name: 'Información' }));
+
+    expect(screen.getByTestId('patrulla-1')).toBeInTheDocument();
+    expect(screen.getByTestId('diagrama-recorrido')).toBeInTheDocument();
+    expect(screen.queryByTestId('podio-raso')).toBeNull();
+    expect(screen.getByTestId('ubicacion')).toHaveTextContent('?vista=informacion');
+  });
+
+  it('el panel visible está unido a su pestaña', async () => {
+    con();
+    abrir();
+
+    const panel = await screen.findByRole('tabpanel');
+    expect(panel).toHaveAttribute('aria-labelledby', 'torneo-pestana-puntajes');
+    expect(panel).toHaveAttribute('id', 'torneo-panel-puntajes');
+  });
+
+  it('`?vista=estadisticas` abre directamente en «Estadísticas», con las donas', async () => {
+    con();
+    abrir('/torneos/t1?vista=estadisticas');
+
+    expect(await screen.findByRole('tab', { name: 'Estadísticas' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(await screen.findByTestId('torta-modalidades')).toBeInTheDocument();
+    expect(screen.queryByTestId('podio-raso')).toBeNull();
+  });
+
+  it('una `?vista=` que no existe cae en la pestaña por defecto', async () => {
+    con();
+    abrir('/torneos/t1?vista=cualquiercosa');
+
+    expect(await screen.findByRole('tab', { name: 'Puntajes' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('una próxima fecha no tiene «Puntajes» y abre en «Información»', async () => {
+    con({
+      status: 'sin_iniciar',
+      results: undefined,
+      patrols: [
+        {
+          number: 1,
+          startTargetIndex: 1,
+          members: [{ firstName: 'Juan', lastName: 'Pérez', category: 'raso' }],
+        },
+      ],
+    });
+    abrir('/torneos/t1?vista=puntajes');
+
+    expect(await screen.findByRole('tab', { name: 'Información' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.queryByRole('tab', { name: 'Puntajes' })).toBeNull();
+    expect(screen.getByTestId('aviso-proxima')).toBeInTheDocument();
+  });
+
+  it('en curso: «Estadísticas» sólo trae las donas, sin pedir puntajes', async () => {
+    con({ status: 'en_proceso', results: undefined });
+    abrir('/torneos/t1?vista=estadisticas');
+
+    expect(await screen.findByTestId('torta-modalidades')).toBeInTheDocument();
+    expect(screen.getByText(/se ven cuando el torneo se publica/)).toBeInTheDocument();
+    expect(llamadas.some((u) => u.includes('/estadisticas'))).toBe(false);
+  });
+});
+
+// ── FE-58 · Puntajes: la fila entera abre la tarjeta ─────────────────────────
+
+describe('TournamentPage · fila de resultados tocable', () => {
+  const fila = (o: Record<string, unknown>) => ({
+    category: 'raso',
+    total: 40,
+    normalizedPct: 76.92,
+    firstRingCount: 1,
+    secondRingCount: 2,
+    xCount: 1,
+    mCount: 0,
+    ...o,
+  });
+  beforeEach(() => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: {
+            id: 't1',
+            name: '3ª fecha',
+            date: '2026-08-08',
+            description: '',
+            status: 'publicado',
+            payment: { required: false, amount: 0 },
+            targets: [{ index: 1, modality: 'sala', arrows: 3 }],
+            maxPossibleScore: 30,
+            patrols: [],
+            results: [
+              fila({ id: 'p-juan', firstName: 'Juan', lastName: 'Pérez', total: 45 }),
+              fila({ id: 'p-ana', firstName: 'Ana', lastName: 'Gómez' }),
+            ],
+          },
+        },
+      }),
+    });
+  });
+
+  function abrir() {
+    render(
+      <MemoryRouter initialEntries={['/torneos/t1']}>
+        <Routes>
+          <Route path="/torneos/:id" element={<TournamentPage />} />
+          <Route path="/torneos/:id/participantes/:pid" element={<p>Tarjeta abierta</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  }
+
+  it('tocar el puntaje, no sólo el nombre, abre la tarjeta del arquero', async () => {
+    abrir();
+    const podio = await screen.findByTestId('podio-raso');
+
+    fireEvent.click(within(podio).getByText('45'));
+
+    expect(await screen.findByText('Tarjeta abierta')).toBeInTheDocument();
+  });
+
+  it('cada fila sigue teniendo un solo enlace: el lector oye uno por arquero', async () => {
+    abrir();
+    const podio = await screen.findByTestId('podio-raso');
+
+    for (const tr of podio.querySelectorAll('tbody tr')) {
+      expect(within(tr as HTMLElement).getAllByRole('link')).toHaveLength(1);
+    }
+  });
+
+  it('el encabezado de cada categoría lleva su ícono además del nombre', async () => {
+    abrir();
+    const podio = await screen.findByTestId('podio-raso');
+
+    const titulo = within(podio).getByRole('heading', { name: CATEGORY_INFO.raso.label });
+    expect(titulo.querySelector('svg')).not.toBeNull();
+  });
+});
+
+// ── FE-61 · Información con iconos y colores ─────────────────────────────────
+
+describe('TournamentPage · iconos de modalidad y categoría', () => {
+  beforeEach(() => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: {
+            id: 't1',
+            name: '3ª fecha',
+            date: '2026-08-08',
+            description: '',
+            status: 'en_proceso',
+            payment: { required: false, amount: 0 },
+            targets: [
+              { index: 1, modality: '3d', arrows: 2 },
+              { index: 2, modality: 'campo', arrows: 3 },
+            ],
+            maxPossibleScore: 40,
+            patrols: [
+              {
+                number: 1,
+                startTargetIndex: 1,
+                status: 'en_proceso',
+                targetsCompleted: 1,
+                members: [
+                  { firstName: 'Juan', lastName: 'Pérez', category: 'raso', stake: 'azul' },
+                ],
+              },
+            ],
+          },
+        },
+      }),
+    });
+  });
+
+  it('la mezcla de modalidades del encabezado va en chips con su ícono', async () => {
+    renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
+
+    const mezcla = await screen.findByTestId('mezcla-de-modalidades');
+    expect(mezcla.querySelectorAll('[data-chip="modalidad"] svg')).toHaveLength(2);
+  });
+
+  it('cada blanco del recorrido lleva el ícono de su modalidad y la nombra con texto', async () => {
+    renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
+
+    const cajas = within(await screen.findByTestId('diagrama-recorrido')).getAllByRole('listitem');
+    expect(cajas[0]?.querySelector('svg')).not.toBeNull();
+    expect(cajas[0]).toHaveTextContent(SCORING['3d'].label);
+    expect(cajas[1]).toHaveTextContent(SCORING.campo.label);
+  });
+
+  it('la categoría de cada miembro de la patrulla va con su ícono', async () => {
+    renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
+
+    const patrulla = await screen.findByTestId('patrulla-1');
+    const chip = patrulla.querySelector('[data-chip="categoria"]');
+    expect(chip).toHaveTextContent(CATEGORY_INFO.raso.label);
+    expect(chip?.querySelector('svg')).not.toBeNull();
+  });
+});
+
+// ── FE-60 · Pestaña «Estadísticas» ───────────────────────────────────────────
+
+describe('TournamentPage · estadísticas de puntaje', () => {
+  const blancos = [
+    { index: 1, modality: '3d', arrows: 3 },
+    { index: 2, modality: '3d', arrows: 3 },
+    { index: 3, modality: 'campo', arrows: 3 },
+  ];
+  const torneo = (o: Record<string, unknown> = {}) => ({
+    id: 't1',
+    name: '3ª fecha',
+    date: '2026-08-08',
+    description: '',
+    status: 'publicado',
+    payment: { required: false, amount: 0 },
+    targets: blancos,
+    maxPossibleScore: 84,
+    patrols: [],
+    results: [],
+    ...o,
+  });
+  const estadisticas = (o: Record<string, unknown> = {}) => ({
+    porModalidad: [
+      { modality: 'campo', pct: 55.5, arqueros: 3 },
+      { modality: '3d', pct: 70.25, arqueros: 3 },
+    ],
+    porCategoriaYModalidad: [
+      { category: 'recurvo', modality: 'campo', pct: 60, arqueros: 2 },
+      { category: 'recurvo', modality: '3d', pct: 65, arqueros: 2 },
+      { category: 'compuesto', modality: 'campo', pct: 46.5, arqueros: 1 },
+      { category: 'compuesto', modality: '3d', pct: 80.75, arqueros: 1 },
+    ],
+    porBlanco: [
+      { index: 1, modality: '3d', pct: 90, tiraron: 3 },
+      { index: 2, modality: '3d', pct: 50.5, tiraron: 3 },
+      { index: 3, modality: 'campo', pct: 55.5, tiraron: 3 },
+    ],
+    porCategoriaYBlanco: [
+      {
+        category: 'recurvo',
+        arqueros: 2,
+        blancos: [
+          { index: 1, modality: '3d', pct: 85, tiraron: 2 },
+          { index: 2, modality: '3d', pct: 45, tiraron: 2 },
+          { index: 3, modality: 'campo', pct: 60, tiraron: 2 },
+        ],
+      },
+      {
+        category: 'compuesto',
+        arqueros: 1,
+        blancos: [
+          { index: 1, modality: '3d', pct: 100, tiraron: 1 },
+          { index: 2, modality: '3d', pct: 61.5, tiraron: 1 },
+          { index: 3, modality: 'campo', pct: 46.5, tiraron: 1 },
+        ],
+      },
+    ],
+    ...o,
+  });
+  const con = (t: Record<string, unknown> = {}, e: Record<string, unknown> = {}) =>
+    servidor({
+      '/api/public/tournaments/t1': () => ({ json: { tournament: torneo(t) } }),
+      '/api/public/tournaments/t1/estadisticas': () => ({
+        json: { estadisticas: estadisticas(e) },
+      }),
+    });
+  const abrir = () =>
+    renderEn(<TournamentPage />, '/torneos/t1?vista=estadisticas', '/torneos/:id');
+
+  it('multitarget: las cuatro secciones y las donas', async () => {
+    con();
+    abrir();
+
+    expect(await screen.findByTestId('est-modalidades')).toBeInTheDocument();
+    expect(screen.getByTestId('est-categoria-modalidad')).toBeInTheDocument();
+    expect(screen.getByTestId('est-blancos')).toBeInTheDocument();
+    expect(screen.getByTestId('est-por-categoria')).toBeInTheDocument();
+    expect(screen.getByTestId('torta-modalidades')).toBeInTheDocument();
+  });
+
+  it('cada modalidad con su ícono, su nombre y su % promedio', async () => {
+    con();
+    abrir();
+
+    const seccion = await screen.findByTestId('est-modalidades');
+    const filas = within(seccion).getAllByRole('listitem');
+    expect(filas[0]).toHaveTextContent(SCORING.campo.label);
+    expect(filas[0]).toHaveTextContent('55.5%');
+    expect(filas[1]).toHaveTextContent('70.25%');
+    expect(filas[0]?.querySelector('svg')).not.toBeNull();
+  });
+
+  it('marca, con texto, la categoría que rindió mejor en cada modalidad', async () => {
+    con();
+    abrir();
+
+    const tabla = await screen.findByTestId('est-categoria-modalidad');
+    // En campo, recurvo (60); en 3D, compuesto (80,75).
+    const mejores = within(tabla).getAllByText('mejor');
+    expect(mejores).toHaveLength(2);
+    expect(mejores[0]?.closest('td')).toHaveTextContent('60%');
+    expect(mejores[1]?.closest('td')).toHaveTextContent('80.75%');
+  });
+
+  it('el gráfico de blancos va por número y dice el más fácil y el más difícil', async () => {
+    con();
+    abrir();
+
+    const seccion = await screen.findByTestId('est-blancos');
+    const barras = within(seccion).getAllByTestId('barra-de-blanco');
+    expect(barras.map((b) => b.getAttribute('data-blanco'))).toEqual(['1', '2', '3']);
+    expect(within(seccion).getByTestId('blanco-mas-facil')).toHaveTextContent('Blanco 1');
+    expect(within(seccion).getByTestId('blanco-mas-dificil')).toHaveTextContent('Blanco 2');
+  });
+
+  it('por categoría: se elige con un chip y cambia el gráfico', async () => {
+    con();
+    abrir();
+
+    const seccion = await screen.findByTestId('est-por-categoria');
+    expect(within(seccion).getByText('Blanco 1 · 3D: 85%')).toBeInTheDocument();
+
+    fireEvent.click(within(seccion).getByRole('button', { name: /Compuesto/ }));
+
+    expect(within(seccion).getByRole('button', { name: /Compuesto/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(seccion).getByText('Blanco 1 · 3D: 100%')).toBeInTheDocument();
+  });
+
+  it('una sola modalidad: sin la tabla de categoría y modalidad, y el % como dato', async () => {
+    con(
+      { targets: [{ index: 1, modality: '3d', arrows: 3 }] },
+      {
+        porModalidad: [{ modality: '3d', pct: 70.25, arqueros: 3 }],
+        porCategoriaYModalidad: [{ category: 'recurvo', modality: '3d', pct: 70.25, arqueros: 3 }],
+      },
+    );
+    abrir();
+
+    const seccion = await screen.findByTestId('est-modalidades');
+    expect(within(seccion).queryAllByRole('listitem')).toHaveLength(0);
+    expect(seccion).toHaveTextContent('70.25%');
+    expect(screen.queryByTestId('est-categoria-modalidad')).toBeNull();
+  });
+
+  it('una sola categoría: sin selector', async () => {
+    con(
+      {},
+      {
+        porCategoriaYBlanco: [
+          {
+            category: 'recurvo',
+            arqueros: 2,
+            blancos: [{ index: 1, modality: '3d', pct: 85, tiraron: 2 }],
+          },
+        ],
+      },
+    );
+    abrir();
+
+    const seccion = await screen.findByTestId('est-por-categoria');
+    expect(within(seccion).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('si falla, lo dice y deja reintentar; las donas se ven igual', async () => {
+    let intentos = 0;
+    servidor({
+      '/api/public/tournaments/t1': () => ({ json: { tournament: torneo() } }),
+      '/api/public/tournaments/t1/estadisticas': () => {
+        intentos++;
+        return intentos === 1
+          ? { status: 500, json: { error: { message: 'Se cayó.' } } }
+          : { json: { estadisticas: estadisticas() } };
+      },
+    });
+    abrir();
+
+    expect(await screen.findByTestId('torta-modalidades')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByTestId('est-modalidades')).toBeInTheDocument();
   });
 });
 

@@ -383,15 +383,23 @@ Si persiste, puesto compartido.
 
 **La tarjeta pública** (`resumenDeTarjeta`, `SH-15`, 2026-11-29) muestra, para el recorrido entero y para cada modalidad tirada: puntaje sobre el máximo de lo tirado, `%`, 1er anillo, 2do anillo, `X` (`null` fuera de 18 m y aire libre: no es un cero) y `M`. Y la evolución en el **orden en que se tiró** —el recorrido rotado desde el blanco de inicio de la patrulla—, con el `%` de cada blanco y el `%` acumulado, cuyo último punto es el `%` del recorrido. Los blancos sin tirar no entran.
 
-### Por torneo
-Total de `X`, de `10` y de `M` · promedio general y por categoría · mejor puntaje general y por categoría · distribución agregada · cantidad de blancos completados por patrulla.
+**Contra su categoría** (`compararConLaCategoria`, `SH-18`, 2026-11-30): el promedio de los `normalizedPct` de los activos de su categoría en el torneo, **él incluido**, y la diferencia en puntos porcentuales. `igual` si la diferencia redondeada a entero es 0 (se redondea el valor absoluto: medio punto se ve igual de los dos lados); `unico` si no hay otro activo en la categoría.
+
+### Por torneo — `estadisticasDelTorneo`, `SH-17`, 2026-11-30
+El `%` promedio por modalidad, por categoría y modalidad, por blanco y por categoría y blanco. **Cada arquero pesa lo mismo:** primero el `%` de cada uno —su puntaje sobre el máximo de los blancos **que tiró**—, después el promedio de esos `%`. Un recorrido a medias no rinde de menos y los ausentes no entran. Si todos completaron, da lo mismo que sumar puntos sobre máximos.
+
+Los blancos van **por número** (no hay un orden de tiro común a todas las patrullas) y todos quedan en la lista: uno que nadie tiró lleva `pct: null`, para que el gráfico no corra los demás de lugar. Modalidades en el orden de `MODALITIES`; categorías en el de `BOW_CATEGORIES`, sólo las que tienen alguien que tiró.
+
+Sale de los `total` de cada puntaje (`scores`), que el servidor ya derivó de las flechas. Reemplazó a `tournamentStats`, que promediaba puntajes brutos —que no se comparan entre modalidades— y nadie usaba.
+
+Cantidad de blancos completados por patrulla: `patrolProgress`.
 
 ### Por arquero (ficha pública) — `fichaHistorica`, `SH-16`, 2026-11-29
 Toda la carrera, en torneos publicados y no archivados: temporadas y torneos disputados · **podios**, contados como puesto 1, 2 o 3 **en su categoría** (un puesto compartido cuenta: dos segundos son dos platas) · mejor `%` y mejor puntaje bruto, cada uno con su torneo (a igual valor, la primera vez que lo logró) · totales de 1er anillo, 2do anillo, `X` y `M` · por modalidad: blancos, `%` de todos sus blancos juntos, mejor `%` en un torneo, anillos, `X` (`null` fuera de 18 m y aire libre) y `M` · evolución del `%` por torneo, general y por modalidad, por fecha (dos el mismo día, por id).
 
 Las modalidades de cada torneo salen de sus flechas con `armarTarjetaDePuntajes` + `resumenDeTarjeta`: la misma cuenta que su tarjeta.
 
-Todas se calculan desde los **rollups denormalizados** de `participants`, no recorriendo las flechas. Ver [`TECHNICAL.md`](TECHNICAL.md).
+Salvo las del torneo, que leen los `total` de `scores`, se calculan desde los **rollups denormalizados** de `participants`, sin recorrer las flechas. Ver [`TECHNICAL.md`](TECHNICAL.md).
 
 ---
 

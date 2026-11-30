@@ -3,10 +3,8 @@ import {
   DomainError,
   participantStats,
   patrolProgress,
-  type StatParticipantRollup,
   type StatPatrolMember,
   type StatTarget,
-  tournamentStats,
 } from '../src/index.js';
 
 /**
@@ -24,19 +22,6 @@ const RECORRIDO: StatTarget[] = [
   { index: 3, modality: 'campo', arrows: ['6', '5', '4'] },
   { index: 1, modality: '3d', arrows: ['11', '10'] },
 ];
-
-function rollup(overrides: Partial<StatParticipantRollup> = {}): StatParticipantRollup {
-  return {
-    participantId: 'p1',
-    category: 'raso',
-    total: 0,
-    innerCount: 0,
-    tenCount: 0,
-    mCount: 0,
-    targetsCompleted: 0,
-    ...overrides,
-  };
-}
 
 // ── participantStats ─────────────────────────────────────────────────────────
 
@@ -191,86 +176,6 @@ describe('participantStats', () => {
     expect(() =>
       participantStats([{ index: 1, modality: 'sala', arrows: ['11', '10', '9'] }]),
     ).toThrowError(DomainError);
-  });
-});
-
-// ── tournamentStats ──────────────────────────────────────────────────────────
-
-describe('tournamentStats', () => {
-  const campo: StatParticipantRollup[] = [
-    rollup({
-      participantId: 'p1',
-      category: 'raso',
-      total: 90,
-      innerCount: 4,
-      tenCount: 6,
-      mCount: 1,
-    }),
-    rollup({
-      participantId: 'p2',
-      category: 'raso',
-      total: 70,
-      innerCount: 2,
-      tenCount: 3,
-      mCount: 3,
-    }),
-    rollup({
-      participantId: 'p3',
-      category: 'escuela',
-      total: 50,
-      innerCount: 1,
-      tenCount: 1,
-      mCount: 5,
-    }),
-  ];
-
-  it('acumula inner, dieces y emes de todo el torneo', () => {
-    const s = tournamentStats(campo);
-
-    expect(s.totalInner).toBe(7);
-    expect(s.totalTens).toBe(10);
-    expect(s.totalM).toBe(9);
-  });
-
-  it('promedia en general y por categoría, y saca el mejor de cada una', () => {
-    const s = tournamentStats(campo);
-
-    expect(s.participants).toBe(3);
-    expect(s.averageScore).toBe(70); // (90 + 70 + 50) / 3
-    expect(s.bestScore).toBe(90);
-
-    const raso = s.byCategory.find((c) => c.category === 'raso');
-    expect(raso?.participants).toBe(2);
-    expect(raso?.averageScore).toBe(80);
-    expect(raso?.bestScore).toBe(90);
-
-    expect(s.byCategory.find((c) => c.category === 'escuela')?.bestScore).toBe(50);
-  });
-
-  it('deja afuera a los ausentes: un cero de alguien que no tiró hunde el promedio', () => {
-    const s = tournamentStats([...campo, rollup({ participantId: 'p4', status: 'ausente' })]);
-
-    expect(s.participants).toBe(3);
-    expect(s.averageScore).toBe(70);
-  });
-
-  it('las categorías salen en el orden del dominio, siempre igual', () => {
-    const s = tournamentStats([
-      rollup({ participantId: 'p1', category: 'escuela', total: 10 }),
-      rollup({ participantId: 'p2', category: 'recurvo', total: 20 }),
-      rollup({ participantId: 'p3', category: 'raso', total: 30 }),
-    ]);
-
-    expect(s.byCategory.map((c) => c.category)).toEqual(['recurvo', 'raso', 'escuela']);
-  });
-
-  it('sin participantes no inventa un mejor puntaje', () => {
-    const s = tournamentStats([]);
-
-    expect(s.participants).toBe(0);
-    expect(s.averageScore).toBe(0);
-    expect(s.bestScore).toBeNull();
-    expect(s.byCategory).toEqual([]);
   });
 });
 
