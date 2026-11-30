@@ -121,7 +121,9 @@ export function RankingDeLaPortada({
           Todavía no hay resultados publicados esta temporada.
         </p>
       ) : null}
-      {!vacio && ranking.estado === 'cargando' ? <Cargando /> : null}
+      {!vacio && ranking.estado === 'cargando' ? (
+        <Cargando texto="Cargando el ranking…" forma="tabla" filas={5} />
+      ) : null}
       {ranking.estado === 'error' ? <Fallo mensaje={ranking.mensaje} /> : null}
 
       {actual ? (

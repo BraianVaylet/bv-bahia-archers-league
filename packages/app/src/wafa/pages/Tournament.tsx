@@ -11,10 +11,9 @@
  */
 
 import { camposEditables, formatearFecha } from '@bal/shared';
-import { BadgeEstado, useTituloDePagina } from '@bal/ui';
+import { BadgeEstado, Cargando, useTituloDePagina } from '@bal/ui';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Cargando } from '../../components/Cargando.js';
 import { botonClases, Encabezado, Pantalla, Screen } from '../../components/ui.js';
 import { ControlesDeEstado } from '../detalle/ControlesDeEstado.js';
 import { EdicionDelRecorrido } from '../detalle/EdicionDelRecorrido.js';

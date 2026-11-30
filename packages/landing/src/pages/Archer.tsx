@@ -309,7 +309,7 @@ export function ArcherPage() {
   if (respuesta.estado === 'cargando') {
     return (
       <Screen>
-        <Cargando />
+        <Cargando texto="Cargando la ficha…" forma="detalle" />
       </Screen>
     );
   }

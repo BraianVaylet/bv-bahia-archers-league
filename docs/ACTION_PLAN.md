@@ -1341,6 +1341,181 @@ _(Hecho: `e2e/fase-12.spec.ts`, verde en chromium junto con las fases 10 y 11. E
 
 ---
 
+# Fase 13 — Landing más clara, estadísticas sin ceros y blancos de campo y 3D descritos · P1
+
+> Pedido del autor, 2026-11-30. Nueve puntos: esqueletos de carga en la landing, textos que expliquen cada sección (con «Más info» para lo largo), los 0 puntos fuera de las estadísticas, un nombre corto para el 1er y 2do anillo, columnas alineadas entre categorías en «Puntajes», documentación para el arquero sobre anillos y `%`, cara y distancia opcionales en los blancos de campo, animal opcional en los de 3D (con un catálogo que gestiona el admin), y «Arqueros y pagos» visible sólo en torneos que cobran. **Las diez decisiones quedaron confirmadas el 2026-11-30.**
+
+### Qué ya existe (relevado el 2026-11-30)
+
+| Pedido | Estado hoy |
+|---|---|
+| Carga en la landing | Un único `Cargando` de texto («Cargando…», `landing/src/components/ui.tsx:131`), usado en nueve lugares: portada (torneos y ranking), torneos, detalle, estadísticas, ranking, arqueros, ficha y tarjeta. **La app ya tiene el bueno:** `app/src/components/Cargando.tsx` espera 250 ms antes de mostrarse, dice qué carga y dibuja un esqueleto con la forma del contenido (`lista`, `detalle`, `linea`, `pantalla`). No está en `@bal/ui`, así que la landing no lo puede usar. **La lentitud de fondo es la latencia a Mongo** (~190 ms por consulta en producción, regiones distintas): el esqueleto la hace tolerable, no la elimina. |
+| Textos de la landing | Portada: `Hero`, `ProximasFechas`, `ComoSeJuega`, `SeccionTorneos`, `RankingDeLaPortada`, `Modalidades`, `Sumate` (`components/portada/`). Páginas: torneos, detalle en tres pestañas, ranking, arqueros, ficha, tarjeta. El único texto plegable es `LeyendaDeAnillos` (un `<details>`); no hay un componente de «Más info». |
+| 0 puntos en las estadísticas | Todas las cuentas filtran sólo por `status === 'activo'`: `estadisticasDelTorneo` (`shared/src/estadisticasDelTorneo.ts:98`), `compararConLaCategoria` (`:196`, alimentado por `tarjetaService.ts`) y la ficha histórica (`fichaHistorica.ts`, acumulado y mejor `%` por modalidad). Un arquero activo que no anotó nada entra con 0 % y baja el promedio. |
+| Nombre de los anillos | «1er anillo» y «2do anillo» en encabezados de la landing (`Tournaments.tsx:230`, `Scorecard.tsx`, `Archer.tsx`, `torneo/tipos.ts`), en `LeyendaDeAnillos`, en WAFL (`ResultsPage.tsx`) y en tests. Por dentro son `firstRingCount` / `secondRingCount` y no cambian. |
+| Columnas de «Puntajes» | Una `Tabla` por categoría (`Tournaments.tsx:224`), con `table-layout` automático: cada tabla reparte el ancho según sus nombres y números, y las columnas no coinciden de una categoría a la siguiente. En el celular cada fila es una tarjeta y el problema no existe. |
+| Documentación de `%` y anillos | La leyenda de anillos (plegada) y nada más. Ningún texto dice qué es el `%` de un arquero, el promedio de la categoría, ni qué mide «blancos fáciles y difíciles». |
+| Blancos | `TargetConfigSchema` (`shared/src/schemas.ts:162`) y `TargetDoc` (`api/src/db/types.ts:99`): `index`, `modality`, `arrows`, `description`. Nada más. El detalle público pasa `torneo.targets` entero (`tournamentQueryService.ts:158`) y WAFL los guarda en IndexedDB (`offline/db.ts`, `DB_VERSION = 1`) y muestra modalidad y descripción en cada blanco (`CircuitPage.tsx:188`). Un blanco con puntajes queda bloqueado (`tournamentEditService.ts:55`, `blancosBloqueados`). |
+| Animales | No existen: ni colección, ni rutas, ni pantalla. |
+| «Arqueros y pagos» | El enlace se muestra siempre (`wafa/pages/Tournament.tsx:95`). El torneo ya sabe si cobra: `payment.required` (`PaymentConfigSchema`, `schemas.ts:204`). |
+
+### Decisiones (confirmadas el 2026-11-30)
+
+| # | Pregunta | Decisión |
+|---|---|---|
+| 1 | ¿Cómo se llaman el 1er y el 2do anillo? | **«Máx» y «2°»**. «Máx»: flechas que valen el máximo del blanco (`X`/`10` en 18 m y aire libre, `6` en campo, `11` en 3D). «2°»: las que valen el valor siguiente (`9`, `5`, `10`). Se descartaron «Y/Z» (el 1er anillo incluye a la `X` y en campo y 3D la letra no existe en la cara), «C1/C2» (el 9 no es «centro») y «A1/A2» (en WAFL, `A` y `B` son las unidades de tiro). La columna de posición sigue siendo `#`, nunca `1°`, para que «2°» no se lea como un puesto. Los nombres internos no cambian. |
+| 2 | ¿Dónde no cuenta un arquero con 0 puntos? | **Sólo en las estadísticas**: los `%` del torneo, el promedio de su categoría en la tarjeta y los acumulados de su ficha histórica. En «Puntajes» sigue apareciendo con su 0, y el podio y la liga no cambian (no hay que recalcular rankings publicados). Un 0 en **un blanco** de un arquero que sumó en otros es un dato real y cuenta. |
+| 3 | ¿Se edita la cara, la distancia o el animal de un blanco con puntajes? | **Sí**: son descriptivos, no cambian el puntaje ni el máximo. El bloqueo sigue cubriendo modalidad y flechas. |
+| 4 | ¿Dónde se ven? | **WAFA, la landing (diagrama del recorrido) y WAFL (en cada blanco)**. |
+| 5 | ¿Cómo guarda el blanco su animal? | `animal: { id, nombre }` embebido en el blanco, una copia del nombre. El detalle público y WAFL lo leen sin otra consulta (cada una cuesta ~190 ms) y WAFL lo tiene sin red. Renombrar un animal no reescribe torneos ya creados. |
+| 6 | ¿Se borra un animal? | **No, se archiva.** Un archivado no aparece en el selector y sigue en los torneos que lo usan. Sin borrado físico: no hay referencias rotas que cuidar. |
+| 7 | ¿Valores por defecto de los campos nuevos? | «Sin indicar» (`null`). Cambiar la modalidad de un blanco borra los campos de la otra. Un campo de una modalidad que no le corresponde (cara en un 3D) es un error de validación, no se ignora en silencio. |
+| 8 | ¿Qué pasa en `/wafa/torneos/:id/pagos` si el torneo no cobra? | El enlace no aparece; si se entra por URL, un mensaje «Este torneo no cobra inscripción» con «Volver», no una pantalla vacía. Si el admin desactiva el cobro con pagos ya marcados, los pagos quedan guardados y vuelven a verse al reactivarlo. |
+| 9 | ¿Quién aprueba los textos nuevos? | El autor, **antes del merge**: la tarea entrega los textos en una tabla (sección, texto corto, «Más info») en la descripción del PR. Los textos hablan por el club. |
+| 10 | ¿Cómo se alinean las columnas entre categorías? | las tablas de una página comparten `table-layout: fixed` y un `<colgroup>` con los mismos anchos (`#`, nombre flexible, columnas numéricas en `ch`). Se descarta juntar todo en una tabla: se perderían los encabezados de categoría como títulos navegables. |
+
+### Hilo A — 0 puntos fuera de las estadísticas
+
+### `[ ] SH-19` · Dominio: quién cuenta para las estadísticas · **TDD**
+**Archivos:** `packages/shared/src/estadisticasDelTorneo.ts`, `fichaHistorica.ts`, sus tests
+**Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §10 · decisión 2
+- `cuentaParaEstadisticas(p)`: `status === 'activo'` **y** `total > 0`. Un solo predicado, exportado, usado por las tres cuentas; nadie vuelve a escribir el filtro a mano.
+- `estadisticasDelTorneo`: los participantes con 0 no entran en ningún `%` (modalidad, categoría, blanco). Los participantes pasan a traer `total`.
+- `compararConLaCategoria`: un 0 no entra en el promedio ni en `arqueros`. Si el propio arquero tiene 0, no se lo compara (`sentido: 'sin-puntaje'`, el texto lo decide `FE-64`).
+- Ficha histórica: un torneo con 0 no entra en el acumulado, el mejor `%` ni la evolución por modalidad. Sigue en la lista de torneos jugados, porque figura en «Puntajes».
+**DoD:** tests vistos fallar primero: un arquero con 0 no baja el `%` de su modalidad ni el de su categoría; un 0 en un blanco de alguien que sumó en otros **sí** cuenta en ese blanco; el promedio de la categoría ignora al de 0; arquero con 0 → `sin-puntaje`; la ficha con un torneo en 0 da el mismo acumulado que sin él; `DOMAIN_WA.md` §10 lo dice.
+
+### `[ ] BE-39` · Las tres lecturas usan el predicado · P1
+**Archivos:** `packages/api/src/services/tournamentQueryService.ts` (`estadisticasPublicas`), `tarjetaService.ts`, el servicio de la ficha (`BE-35`), `repositories/participantRepo.ts`
+**Depende de:** `SH-19`.
+- Las proyecciones suman `total` donde haga falta. Ninguna ida a Mongo nueva ni en serie.
+- Sin migración: es una cuenta, no un dato guardado. La caché pública (60 s) se renueva sola.
+**DoD:** tests de servicio con un fixture que tiene un arquero activo en 0: estadísticas, tarjeta y ficha no lo cuentan; la lista blanca de cada respuesta sigue igual (salvo `sentido` nuevo); `FUNCTIONAL.md` §5.3.
+
+### Hilo B — Anillos con nombre corto y documentación para el arquero
+
+### `[ ] FE-63` · «Máx» y «2°» en todas las pantallas · P1
+**Archivos:** `packages/ui/src/anillos.ts` (nuevo), `landing/src/pages/Tournaments.tsx`, `Scorecard.tsx`, `Archer.tsx`, `pages/torneo/tipos.ts`, `components/LeyendaDeAnillos.tsx`, `app/src/wafl/ResultsPage.tsx`, los lugares de WAFA de `FE-54`, tests
+**Referencia:** decisión 1
+- Un solo lugar con los rótulos: `ROTULO_DE_ANILLO.primero = { corto: 'Máx', largo: 'Flechas al máximo' }`, igual para `segundo`. Ninguna pantalla escribe el texto a mano.
+- En las tablas, el encabezado corto dentro de un `<abbr title>` con el largo; en las tarjetas del celular, el largo.
+- La leyenda pasa a «¿Qué cuentan Máx y 2°?» y conserva la tabla por modalidad, que sigue saliendo de `tokensDeAnillo`.
+**DoD:** `grep` sin «1er anillo» ni «2do anillo» fuera de comentarios y de `docs/BITACORA.md`; tests de landing, WAFL y WAFA verdes con los rótulos nuevos; captura a 360 px sin columnas cortadas; `DOMAIN_WA.md` §1 registra el nombre y por qué.
+
+### `[ ] FE-64` · Cómo se leen los números: anillos, `%` y promedios · P1
+**Archivos:** `packages/landing/src/components/MasInfo.tsx` (de `FE-66`), `pages/torneo/Estadisticas.tsx`, `Scorecard.tsx`, `Archer.tsx`, `landing/src/lib/explicaciones.ts` (nuevo)
+**Depende de:** `FE-63`, `FE-66` (el componente), `SH-19` (el texto del 0).
+- Cada número que el arquero puede no entender lleva al lado un «¿Qué es?» plegado (`MasInfo`). Textos en un solo módulo, en lenguaje de club, con un ejemplo concreto:
+  - **`%` de un arquero:** «De cada 100 puntos que podía hacer en los blancos que tiró, hizo 62». Por qué se usa (recorridos de largo distinto no se comparan en bruto).
+  - **Promedio de la categoría:** quiénes entran (los que sumaron puntos, él incluido) y qué significa «▲ 8 puntos arriba» (puntos porcentuales, no puntos de flecha).
+  - **Por modalidad / por blanco:** qué es un blanco «fácil» o «difícil» (el `%` promedio de todos los que lo tiraron).
+  - **Máx y 2°:** remite a la leyenda.
+  - **Por qué falta alguien:** «Los arqueros sin puntaje no entran en las estadísticas».
+- `FUNCTIONAL.md` suma un glosario público con los mismos textos, para que landing y documentación no se contradigan.
+**DoD:** tests de página: cada sección de «Estadísticas» y la tarjeta tienen su explicación, plegada por defecto; el texto del `%` incluye el ejemplo; `web-design-guidelines`; el autor revisa los textos (decisión 9).
+
+### Hilo C — Landing: carga, textos y tablas
+
+### `[x] FE-65` · Esqueletos de carga en la landing · P1
+_(Hecho. **Desvío:** `tabla` y `tarjetas` no viven dentro de `Cargando` sino en `ui/src/Esqueletos.tsx`, y la landing las pasa por la prop `esqueleto` (envoltorio en `landing/src/components/ui.tsx`): dentro del componente sumaban 0,17 KB al arranque de la PWA, cuya pantalla de elegir rol tenía 0,03 KB de margen. `app/src/components/Cargando.tsx` se borró (la app importa de `@bal/ui`). La verificación encontró `/ranking` en blanco mientras llegaban las temporadas; quedó cubierto. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
+**Archivos:** `packages/ui/src/Cargando.tsx` (movido desde `app/src/components/`), `app/src/components/Cargando.tsx` (reexporta o se borra), los nueve usos de la landing
+**Referencia:** [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) §8
+- El `Cargando` de la app pasa a `@bal/ui` sin cambiar su comportamiento (demora de 250 ms, texto que dice qué carga, esqueleto oculto al lector, pulso sólo con movimiento permitido). Suma las formas que la landing necesita: `tabla` (filas de puntajes o ranking) y `tarjetas` (torneos, arqueros, próximas fechas).
+- Cada uso de la landing elige su forma y su texto: «Cargando los resultados…», no «Cargando…». El esqueleto ocupa el alto aproximado de lo que llega: nada salta al cargar.
+- Un refresco periódico (`useRecurso` con `refrescarCadaMs`) **nunca** vuelve a mostrar el esqueleto si ya hay datos.
+- Antes de cerrar: medir con DevTools qué secciones tardan más en producción y anotarlo en la bitácora. Si alguna pasa de 1 s con la latencia a Mongo descontada, va a una tarea aparte; esta no la arregla.
+**DoD:** test del componente en `@bal/ui` (los de `cargando.test.tsx` mudados, verdes); test de página: con la respuesta demorada se ve el esqueleto con su texto y con datos no; un refresco con datos no lo muestra; presupuestos de la landing (120 KB) y de WAFA (145 KB) verdes; captura a 360 px en claro y oscuro.
+
+### `[ ] FE-66` · Textos de la landing y «Más info» · P1
+**Archivos:** `packages/landing/src/components/MasInfo.tsx` (nuevo), `components/portada/*`, las páginas de la landing
+**Referencia:** decisión 9 · skill `frontend-design`
+- `MasInfo`: un `<details>` plegado con «Más info» de 44 px (regla 9). El contenido está en el DOM aunque esté plegado (lo leen el buscador y el lector de pantalla). Sin colores de estaca.
+- Inventario de secciones con un texto corto que diga **qué es y para qué sirve**, y el resto detrás de «Más info»: hero, «Lo que viene», «Cómo se juega», «Fechas de la temporada», «Ranking de la liga», «Modalidades», «Sumate»; y las páginas de torneos, detalle (cada pestaña), ranking, arqueros, ficha y tarjeta.
+- Regla: el texto visible cabe en dos líneas a 360 px; lo que no, va a «Más info».
+**DoD:** test del componente (plegado por defecto, se abre con teclado, `aria-expanded` del `summary`); tests de la portada verdes con los textos nuevos; la tabla de textos en el PR aprobada por el autor; `web-design-guidelines`.
+
+### `[ ] FE-67` · «Puntajes»: columnas alineadas entre categorías · P2
+**Archivos:** `packages/landing/src/components/ui.tsx` (`Tabla`), `pages/Tournaments.tsx`
+**Referencia:** decisión 10
+- `Tabla` acepta un `<colgroup>` y `table-layout: fixed` (a partir de `sm`; en el celular sigue siendo tarjeta). Las tablas de categorías comparten el mismo: `#` angosta, el nombre se lleva el resto, las numéricas con ancho fijo en `ch` y números `tabular-nums`.
+- La columna `X` aparece o no para todo el torneo (ya es así): todas las tablas tienen las mismas columnas.
+- Un nombre largo se corta con elipsis y el nombre completo en `title`; nunca empuja las columnas.
+**DoD:** test de página: todas las tablas de categoría tienen el mismo `colgroup`; verificación en el navegador a 768 y 1280 px con captura (jsdom no calcula anchos); el ranking, que usa la misma `Tabla`, sin cambios visibles.
+
+### Hilo D — Blancos de campo y 3D descritos
+
+### `[ ] SH-20` · Dominio: cara, distancia y animal del blanco · **TDD**
+**Archivos:** `packages/shared/src/schemas.ts` (`TargetConfigSchema`), `constants.ts`, sus tests
+**Referencia:** decisiones 3, 5 y 7
+- Constantes: `CARAS_DE_CAMPO` (`triple`, `40`, `60`, `80` con su rótulo: «Triple spot», «40 cm»…) y `TIPOS_DE_DISTANCIA` (`conocida`, `desconocida`).
+- El blanco suma tres campos opcionales, `null` por defecto: `cara` y `tipoDeDistancia` (sólo campo) y `animal: { id, nombre }` (sólo 3D). Un campo en una modalidad que no le corresponde es un error de validación con `code`.
+- `AnimalSchema` (nombre 1-60, sin espacios al borde) para el catálogo.
+- Ninguno entra en el puntaje ni en `maxTargetScore`.
+**DoD:** tests vistos fallar primero: cara en un blanco 3D rechazada; animal en un campo rechazado; los tres ausentes es válido (torneos viejos); un valor fuera de la lista rechazado; `DOMAIN_WA.md` describe los campos.
+
+### `[ ] BE-40` · Catálogo de animales · P1
+**Archivos:** `packages/api/src/repositories/animalRepo.ts` (nuevo), `services/animalService.ts` (nuevo), `routes/admin.ts`, `db/migraciones.ts` (índice), tests
+**Referencia:** [`SECURITY.md`](SECURITY.md) · decisión 6
+**Depende de:** `SH-20`.
+- Colección `animals`: `nombre`, `nombreNormalizado` (único, sin tildes ni mayúsculas), `activo`, `createdAt`. Índice único sobre `nombreNormalizado`.
+- `GET /api/admin/animals`, `POST` (alta), `PATCH /:id` (renombrar, archivar o reactivar). Sin `DELETE` (decisión 6). Zod `.strict()`, sesión de admin y CSRF como el resto de `/admin`; cada cambio queda en la auditoría.
+**DoD:** tests de servicio y ruta: nombre repetido (con otra mayúscula o tilde) → error con `code`; archivar y reactivar; sin sesión → 401; cuerpo con campos de más → 400; `/security-review`.
+
+### `[ ] BE-41` · El torneo guarda y expone cara, distancia y animal · P1
+**Archivos:** `packages/api/src/services/tournamentService.ts`, `tournamentEditService.ts`, `db/types.ts` (`TargetDoc`), tests
+**Depende de:** `SH-20`, `BE-40`.
+- Al crear o editar el torneo, un `animal.id` tiene que existir y estar activo; el servidor escribe el `nombre` desde la base, nunca el del request (como el monto de un pago).
+- `blancosBloqueados` deja editar cara, distancia y animal de un blanco con puntajes (decisión 3); modalidad y flechas siguen bloqueadas.
+- El detalle público y la sesión de WAFL ya pasan los blancos enteros: se agregan los campos a sus listas blancas y a sus tests.
+- Sin migración: los torneos existentes leen los campos como `null`.
+**DoD:** tests: animal inexistente o archivado → error con `code`; el nombre viene de la base aunque el request mande otro; editar el animal de un blanco con puntajes funciona y cambiar sus flechas no; detalle público y sesión de WAFL incluyen los campos; `FUNCTIONAL.md`; `/security-review`.
+
+### `[ ] FE-68` · WAFA: sección «Animales» · P1
+**Archivos:** `packages/app/src/wafa/pages/Animales.tsx` (nuevo), `WafaApp.tsx` (ruta `/wafa/animales`), `pages/Home.tsx` (enlace), test
+**Depende de:** `BE-40`.
+- Lista de animales activos y, aparte, los archivados. Alta con un campo, renombrar en el lugar, archivar y reactivar. `Cargando forma="lista"` mientras carga; error con «Reintentar».
+- Botones de 44 px (regla 9). Archivar pide confirmación sólo si el animal está en uso en un torneo que no terminó.
+**DoD:** test de UI: alta, nombre repetido muestra el error del servidor, archivar lo pasa a la otra lista; captura a 360 px; presupuesto de WAFA verde.
+
+### `[ ] FE-69` · WAFA: cara, distancia y animal al crear y editar el recorrido · P1
+**Archivos:** `packages/app/src/wafa/crear/PasoRecorrido.tsx`, `PasoRevision.tsx`, `detalle/EdicionDelRecorrido.tsx`, `wizard.ts`, tests
+**Depende de:** `SH-20`, `BE-41`, `FE-68`.
+- Blanco de campo: selector de cara (cuatro opciones y «Sin indicar») y de distancia (conocida, desconocida, «Sin indicar»). Blanco 3D: selector de animal con los activos; si no hay ninguno, un enlace a «Animales».
+- «Aplicar a todos los blancos de campo» (y «a todos los 3D»): cargar 20 blancos uno por uno con guantes no es razonable.
+- Cambiar la modalidad borra los campos de la otra (decisión 7). La revisión los muestra.
+- En la edición, un blanco bloqueado deja cambiar estos tres campos y nada más.
+**DoD:** tests del wizard (`wizard.test.ts`) y de UI: crear un torneo con un campo «Triple spot · desconocida» y un 3D «Ciervo»; cambiar de campo a 3D borra la cara; «aplicar a todos»; editar el animal de un blanco bloqueado; objetivos de 44 px.
+
+### `[ ] FE-70` · Landing y WAFL muestran cara, distancia y animal · P2
+**Archivos:** `packages/landing/src/pages/Tournaments.tsx` (`DiagramaDelRecorrido`), `app/src/wafl/CircuitPage.tsx`, tests
+**Depende de:** `BE-41`.
+- Landing: cada caja del recorrido suma, en texto, «Triple spot · distancia desconocida» o «Ciervo». Sin datos, como hoy.
+- WAFL: en el encabezado de cada blanco, junto a la modalidad y la descripción. **Se lee de IndexedDB** (regla 6); sin subir `DB_VERSION` (son campos opcionales de un objeto ya guardado). Una sesión vieja sin los campos se ve como hoy. El teclado de scoring no se toca (56 px, regla 9).
+**DoD:** tests de página y de WAFL con y sin los campos; captura de WAFL a 360 px con un nombre de animal largo sin empujar el teclado.
+
+### Hilo E — WAFA: pagos
+
+### `[ ] FE-71` · «Arqueros y pagos» sólo en torneos que cobran · P2
+**Archivos:** `packages/app/src/wafa/pages/Tournament.tsx`, `Payments.tsx`, `pagos-ui.test.tsx`, `torneo-ui.test.tsx`
+**Referencia:** decisión 8
+- El enlace aparece sólo con `payment.required`. Entrando por URL a un torneo que no cobra: «Este torneo no cobra inscripción» y «Volver».
+- Verificar que marcar un pago en un torneo que no cobra lo rechaza el servidor; si no, sumarlo acá con su test de API.
+- Revisar que la recaudación de la temporada (`temporadas/Recaudacion.tsx`) no sume torneos que no cobran.
+**DoD:** tests de UI: torneo gratuito sin enlace; torneo pago con enlace; URL directa en gratuito muestra el mensaje; desactivar y reactivar el cobro conserva los pagos.
+
+### Hilo F — Cierre
+
+### `[ ] TEST-8` · E2E de la fase
+**Archivos:** `e2e/fase-13.spec.ts`
+1. Landing con la API demorada (`page.route`): se ve el esqueleto con su texto y después los datos.
+2. «Más info» en la portada se abre y se cierra con teclado.
+3. Torneo con un arquero en 0: no baja el promedio de su categoría en la tarjeta de otro arquero ni en «Estadísticas»; sigue en «Puntajes».
+4. Encabezados «Máx» y «2°» en «Puntajes» y la leyenda abierta con su tabla.
+5. WAFA: alta de un animal; torneo nuevo con un blanco de campo «Triple spot · desconocida» y un 3D con ese animal; la landing y WAFL los muestran.
+6. WAFA: torneo gratuito sin «Arqueros y pagos».
+
+---
+
 ## Sueltas
 
 ### `[x] FE-55` · Actualizar la app: progreso a la vista y confirmación al volver · P1
@@ -1394,6 +1569,14 @@ INF-1 → INF-2 → SH-1 → SH-2 → SH-3 → BE-1 → BE-2 → BE-5 → BE-8 �
   - Estadísticas: `SH-17` → `BE-37` → `FE-60`. `FE-59` en paralelo con `SH-17`.
   - Tarjeta: `SH-18` → `BE-38` → `FE-62` (necesita `FE-59`).
   - `TEST-7` al final.
+
+- Fase 13 (`SH-19`..`TEST-8`) — decisiones confirmadas el 2026-11-30. Cinco hilos independientes entre sí:
+  - Ceros: `SH-19` → `BE-39`. Sin migración; cambia números ya publicados de «Estadísticas» y de la tarjeta (avisar al club).
+  - Anillos y ayuda: `FE-63` → `FE-64` (necesita `MasInfo` de `FE-66` y el texto del 0 de `SH-19`).
+  - Landing: `FE-65`, `FE-66` y `FE-67`, sueltas. `FE-65` primero: es lo que más se nota.
+  - Blancos: `SH-20` → `BE-40` → `BE-41` → `FE-68` → `FE-69`; `FE-70` cuando esté `BE-41`. `BE-40` crea una colección y un índice: deploy fuera de un día de torneo.
+  - `FE-71` en cualquier momento.
+  - `TEST-8` al final.
 
 **Cuatro tareas mandan sobre el resto:** `SH-3` (patrullas), `BE-10` (sync), `FE-2` (offline) y `FE-6` (teclado). Son las que definen si la app funciona el día del torneo. Se les da el tiempo que pidan y se cubren con tests antes de construir nada encima.
 

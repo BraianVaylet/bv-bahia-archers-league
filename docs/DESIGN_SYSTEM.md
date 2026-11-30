@@ -358,6 +358,9 @@ Contenido y con propósito. La app se usa con prisa; una animación de más es u
 | Relleno del `CircuitRing` al completar un blanco | 400 ms | `ease-out` |
 | Latido del punto de «En curso» (`BadgeEstado`, `ref-7`) | 1.6 s, `infinite` | `ease-out` |
 | Barra de «Actualizar» (`AvisoDeVersion`, `FE-55`): 0 → 100 % simulado | 2.5 s en pasos de 100 ms | *ease-out* cúbica en el número; `linear` entre pasos |
+| Pulso del esqueleto de carga (`Cargando`, `FE-65`) | aparece a los 250 ms; `animate-pulse` (2 s, `infinite`) | la de Tailwind; sólo con `motion-safe:` |
+
+**Indicador de carga: uno solo para las tres apps** (`Cargando`, en `@bal/ui` desde `FE-65`). Espera 250 ms antes de verse (una carga rápida no parpadea), dice qué carga como frase entera («Cargando los torneos…», nunca «Cargando…») y dibuja un esqueleto con la forma de lo que llega, oculto para el lector de pantalla y en `--surface-2` (neutro, ningún color con significado). Formas: `lista`, `detalle`, `linea` y `pantalla`; la landing suma `tabla` (resultados, ranking, estadísticas) y `tarjetas` (la grilla de torneos y arqueros) con `EsqueletoDeTabla` y `EsqueletoDeTarjetas`, que entran por la prop `esqueleto` para que la PWA no las baje en su arranque. Un refresco automático con datos en pantalla nunca vuelve a mostrarlo (`useRecurso` de `@bal/cliente`). **Nunca se usa al anotar un puntaje** (§6.1, `OFFLINE_SYNC.md` §12).
 
 El relleno del anillo es la única animación con algo de gracia, y se la ganó: marca el momento en que el blanco quedó cargado. Es la recompensa del recorrido.
 

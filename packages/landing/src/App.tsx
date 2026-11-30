@@ -42,7 +42,7 @@ const ArcherRegisterPage = lazy(() =>
 function CargandoPagina() {
   return (
     <Screen>
-      <Cargando />
+      <Cargando texto="Cargando la página…" forma="pantalla" />
     </Screen>
   );
 }

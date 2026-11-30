@@ -15,6 +15,7 @@ import {
   type TournamentStatus,
 } from '@bal/shared';
 import {
+  Cargando,
   type Icono,
   IconoAgregar,
   IconoArqueros,
@@ -26,7 +27,6 @@ import {
 } from '@bal/ui';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Cargando } from '../../components/Cargando.js';
 import { CerrarSesion } from '../../components/CerrarSesion.js';
 import {
   botonClases,

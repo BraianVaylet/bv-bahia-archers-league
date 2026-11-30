@@ -18,9 +18,8 @@
  */
 
 import { textoDeRanking } from '@bal/shared';
-import { IconoCompartir, useTituloDePagina } from '@bal/ui';
+import { Cargando, IconoCompartir, useTituloDePagina } from '@bal/ui';
 import { useState } from 'react';
-import { Cargando } from '../../components/Cargando.js';
 import { Button, Encabezado, Pantalla, Screen } from '../../components/ui.js';
 import { CategoriaDelRanking } from '../ranking/CategoriaDelRanking.js';
 import { Pestañas } from '../ranking/Pestañas.js';

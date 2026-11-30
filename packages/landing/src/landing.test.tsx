@@ -527,7 +527,8 @@ describe('RankingPage', () => {
     await waitFor(() => {
       expect(screen.queryByTestId('fila-Pérez')).toBeNull();
     });
-    expect(screen.getByRole('status')).toHaveTextContent('Cargando');
+    // El indicador espera 250 ms antes de verse (`FE-65`): se lo busca, no se lo toma al instante.
+    expect(await screen.findByText('Cargando el ranking…')).toBeDefined();
   });
 
   it('sin temporadas lo dice en vez de dejar la pantalla vacía', async () => {

@@ -11,9 +11,8 @@
  * Ver `docs/FUNCTIONAL.md` §6.4.
  */
 
-import { useTituloDePagina } from '@bal/ui';
+import { Cargando, useTituloDePagina } from '@bal/ui';
 import { useState } from 'react';
-import { Cargando } from '../../components/Cargando.js';
 import { Button, Encabezado, Pantalla, Screen } from '../../components/ui.js';
 import { ApiError, rpc } from '../../lib/rpc.js';
 import { FilaDeArquero } from '../padron/FilaDeArquero.js';

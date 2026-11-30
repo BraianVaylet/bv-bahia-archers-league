@@ -110,7 +110,9 @@ export function SeccionTorneos({
       />
       <TituloDeSeccion id="torneos">Torneos</TituloDeSeccion>
 
-      {torneos.estado === 'cargando' ? <Cargando /> : null}
+      {torneos.estado === 'cargando' ? (
+        <Cargando texto="Cargando las fechas…" forma="tarjetas" filas={3} />
+      ) : null}
       {torneos.estado === 'error' ? <Fallo mensaje={torneos.mensaje} /> : null}
 
       {torneos.estado === 'listo' && lista.length === 0 ? (
