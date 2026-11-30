@@ -193,9 +193,8 @@ function Recorrido({ resumen }: { readonly resumen: ResumenDeTarjeta }) {
     <section className="flex flex-col gap-2">
       <h2 className="font-semibold">Cómo le fue blanco a blanco</h2>
       <p className="text-sm text-[var(--ink-muted)]">En el orden en que los tiró.</p>
-      <GraficoDelRecorrido
-        puntos={resumen.evolucion.map((p) => ({ ...p, etiqueta: SCORING[p.modality].label }))}
-      />
+      {/* `FE-59`: cada barra en el color de su modalidad. */}
+      <GraficoDelRecorrido puntos={resumen.evolucion} />
       <details className="text-sm">
         <summary className="flex min-h-[44px] cursor-pointer items-center">Ver los datos</summary>
         <table className="w-full max-w-sm border-collapse" data-testid="tabla-del-recorrido">
