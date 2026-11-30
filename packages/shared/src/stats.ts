@@ -21,14 +21,7 @@
  */
 
 import { SCORING } from './constants.js';
-import {
-  BOW_CATEGORIES,
-  type BowCategory,
-  MISS_TOKEN,
-  MODALITIES,
-  type Modality,
-  X_TOKEN,
-} from './domain.js';
+import { MISS_TOKEN, MODALITIES, type Modality, X_TOKEN } from './domain.js';
 import { maxTargetScore, tokenValue } from './scoring.js';
 import { compareText } from './text.js';
 
@@ -286,85 +279,9 @@ export function participantStats(targets: readonly StatTarget[]): ParticipantSta
 }
 
 // ── Torneo ───────────────────────────────────────────────────────────────────
-
-/** Rollup denormalizado de un participante. No se recorren las flechas. */
-export interface StatParticipantRollup {
-  readonly participantId: string;
-  readonly category: BowCategory;
-  readonly total: number;
-  readonly innerCount: number;
-  readonly tenCount: number;
-  readonly mCount: number;
-  readonly targetsCompleted: number;
-  /** Un `ausente` no tiró: no entra en ninguna agregación. */
-  readonly status?: 'activo' | 'ausente';
-}
-
-export interface CategoryStat {
-  readonly category: BowCategory;
-  readonly participants: number;
-  readonly averageScore: number;
-  readonly bestScore: number;
-}
-
-export interface TournamentStats {
-  readonly participants: number;
-  readonly totalInner: number;
-  readonly totalTens: number;
-  readonly totalM: number;
-  readonly averageScore: number;
-  /** `null` si no hay participantes: no se inventa un cero. */
-  readonly bestScore: number | null;
-  readonly byCategory: readonly CategoryStat[];
-}
-
-/**
- * Agregados del torneo desde los rollups.
- *
- * Los ausentes quedan afuera: su cero hundiría el promedio del torneo sin que
- * nadie haya tirado mal.
- */
-export function tournamentStats(participants: readonly StatParticipantRollup[]): TournamentStats {
-  const activos = participants.filter((p) => p.status !== 'ausente');
-
-  let totalInner = 0;
-  let totalTens = 0;
-  let totalM = 0;
-  let suma = 0;
-  let bestScore: number | null = null;
-
-  for (const p of activos) {
-    totalInner += p.innerCount;
-    totalTens += p.tenCount;
-    totalM += p.mCount;
-    suma += p.total;
-    if (bestScore === null || p.total > bestScore) bestScore = p.total;
-  }
-
-  const byCategory: CategoryStat[] = [];
-  for (const category of BOW_CATEGORIES) {
-    const grupo = activos.filter((p) => p.category === category);
-    if (grupo.length === 0) continue;
-
-    const sumaGrupo = grupo.reduce((n, p) => n + p.total, 0);
-    byCategory.push({
-      category,
-      participants: grupo.length,
-      averageScore: redondear(sumaGrupo / grupo.length),
-      bestScore: Math.max(...grupo.map((p) => p.total)),
-    });
-  }
-
-  return {
-    participants: activos.length,
-    totalInner,
-    totalTens,
-    totalM,
-    averageScore: activos.length > 0 ? redondear(suma / activos.length) : 0,
-    bestScore,
-    byCategory,
-  };
-}
+//
+// `tournamentStats` vivía acá y nadie la usaba: promediaba puntajes brutos con
+// `innerCount`/`tenCount`. La reemplazó `estadisticasDelTorneo` (`SH-17`).
 
 // ── Avance por patrulla ──────────────────────────────────────────────────────
 
