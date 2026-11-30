@@ -57,6 +57,33 @@ La app pasa a la paleta del Círculo Bahiense de Arquería, medida en su logo (v
 - ~~**La foto del hero (`portada.webp`) sigue con blanco lima**, que ya no combina con la paleta.~~ Resuelto en `FE-73`.
 - _(Resuelto en `FE-73`.)_ **`scripts/imagenes.mjs` pisaría `portada.webp`** al correrlo (pesa 2239 KB, el tope es 150 KB) porque hoy no coincide con su origen. Los PNG de íconos se regeneraron con el mismo código, salteando el paso de las fotos.
 - **`wafl/rendimiento.test.tsx` es inestable** en Windows con Node 25: el tope de 150 ms se pasa también en `main` sin este cambio (3 de 4 corridas).
+## 2026-11-30 · `FE-67` — «Puntajes»: columnas alineadas entre categorías
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-67-columnas`. Sin cambios de backend.
+
+Cada categoría de «Puntajes» era una tabla con anchos automáticos y las columnas no coincidían de una a la otra. La `Tabla` de la landing acepta `columnas` (una clase de ancho por `<col>`) y pasa a `table-layout: fixed` desde `sm`; todas las categorías usan los mismos anchos.
+
+**Decisiones:**
+- El nombre se lleva lo que sobra y, desde `sm`, se corta con «…» con el nombre entero en el `title`. En el celular la fila es tarjeta y el nombre se parte en renglones, como antes.
+- Anchos en `rem` de Tailwind, no en `ch`: el encabezado (mono, 11 px, mayúsculas) y las cifras (mono, 14 px) no comparten tamaño, y un `ch` de la tabla no sirve para los dos.
+
+**Desvíos:** ninguno respecto del plan.
+**Tests:** dos de página: todas las tablas declaran el mismo `colgroup` y `table-fixed`; un nombre largo se corta y queda en el `title` (con y sin enlace a la tarjeta). Verificado en el navegador: a 768 y 1280 px los encabezados de dos categorías quedan en las mismas posiciones, también con un nombre de 70 caracteres; a 360 px sin scroll de costado. El ranking, que usa la misma `Tabla` sin `columnas`, no cambia. Landing 193, presupuesto 98,9 / 120 KB.
+
+---
+
+## 2026-11-30 · `FE-63` — «Máx» y «2°» en lugar de «1er anillo» y «2do anillo»
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-63-anillos`. Sin cambios de backend.
+
+Los rótulos del 1er y 2do anillo pasan a «Máx» y «2°» en los resultados del torneo, la tarjeta, la ficha de «Arqueros», la leyenda y los resultados de WAFL. Los textos viven en `ROTULO_DE_ANILLO` (`@bal/ui`); los encabezados usan `AbreviaturaDeAnillo`, con el nombre largo en el `title`.
+
+**Decisiones:**
+- En la tarjeta del celular cada celda lleva el nombre largo («Flechas al máximo», «Flechas al valor siguiente»): ahí hay lugar y no hay `title` que leer con el dedo. Los `Dato` del resumen usan el corto; la leyenda, al pie, explica los dos.
+- **El tope de la pantalla de elegir rol pasa de 90 a 91 KB** (decisión del autor). Estaba en 89,98 desde `FE-65`; con los rótulos llega a 90,05. Rolldown pone en el chunk compartido `ui` todo lo que la app toma de `@bal/ui` aunque lo use una sola pantalla: se probó importarlos por una subruta propia (`@bal/ui/anillos`) y el build salió idéntico. 91 sigue atajando una vuelta de Zod (~23 KB gz), que es para lo que está el tope.
+
+**Desvíos:** WAFA no se tocó: ya no tenía rótulos de anillos.
+**Tests:** landing y WAFL con los rótulos nuevos, más el `title` del encabezado y la etiqueta larga de la tarjeta del celular; E2E de la fase 11 actualizado, fases 11 y 12 verdes. ui 548 (la revisión de iconografía suma `anillos.tsx`). Presupuestos: elegir rol 90,05 / 91, landing 98,76 / 120. Verificado en el navegador a 360 y 1280 px, sin desbordes ni errores de consola.
 
 ---
 

@@ -23,7 +23,13 @@ import {
   medallaDe,
   SCORING,
 } from '@bal/shared';
-import { ChipCategoria, GraficoDeEvolucion, useTituloDePagina } from '@bal/ui';
+import {
+  AbreviaturaDeAnillo,
+  ChipCategoria,
+  GraficoDeEvolucion,
+  ROTULO_DE_ANILLO,
+  useTituloDePagina,
+} from '@bal/ui';
 import { useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
@@ -119,8 +125,12 @@ function PorModalidad({ ficha }: { readonly ficha: FichaHistorica }) {
           <th className="py-1 pr-2 font-medium text-right">Blancos</th>
           <th className="py-1 pr-2 font-medium text-right">%</th>
           <th className="py-1 pr-2 font-medium text-right">Mejor %</th>
-          <th className="py-1 pr-2 font-medium text-right">1er anillo</th>
-          <th className="py-1 pr-2 font-medium text-right">2do anillo</th>
+          <th className="py-1 pr-2 font-medium text-right">
+            <AbreviaturaDeAnillo anillo="primero" />
+          </th>
+          <th className="py-1 pr-2 font-medium text-right">
+            <AbreviaturaDeAnillo anillo="segundo" />
+          </th>
           <th className="py-1 pr-2 font-medium text-right">X</th>
           <th className="py-1 font-medium text-right">M</th>
         </Cabecera>
@@ -140,10 +150,18 @@ function PorModalidad({ ficha }: { readonly ficha: FichaHistorica }) {
               <Celda etiqueta="Mejor %" enLinea className="text-right font-mono">
                 {m.mejorPct}%
               </Celda>
-              <Celda etiqueta="1er anillo" enLinea className="text-right font-mono">
+              <Celda
+                etiqueta={ROTULO_DE_ANILLO.primero.largo}
+                enLinea
+                className="text-right font-mono"
+              >
                 {m.firstRingCount}
               </Celda>
-              <Celda etiqueta="2do anillo" enLinea className="text-right font-mono">
+              <Celda
+                etiqueta={ROTULO_DE_ANILLO.segundo.largo}
+                enLinea
+                className="text-right font-mono"
+              >
                 {m.secondRingCount}
               </Celda>
               <Celda etiqueta="X" enLinea className="text-right font-mono">
@@ -285,8 +303,8 @@ function PorTemporada({ temporadas }: { readonly temporadas: readonly TemporadaD
               valor={`${s.bestNormalizedPct}%`}
               detalle={`${s.bestRawScore} puntos`}
             />
-            <Dato etiqueta="1er anillo" valor={s.totalFirstRing} />
-            <Dato etiqueta="2do anillo" valor={s.totalSecondRing} />
+            <Dato etiqueta={ROTULO_DE_ANILLO.primero.corto} valor={s.totalFirstRing} />
+            <Dato etiqueta={ROTULO_DE_ANILLO.segundo.corto} valor={s.totalSecondRing} />
             <Dato etiqueta="X" valor={s.totalX} />
             {/* «M» y no «Emes»: es como se anota en la planilla. */}
             <Dato etiqueta="M" valor={s.totalM} />

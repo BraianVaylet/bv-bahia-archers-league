@@ -1396,7 +1396,8 @@ _(Hecho. Sólo la tarjeta cambió de consulta (proyecta `total`); estadísticas 
 
 ### Hilo B — Anillos con nombre corto y documentación para el arquero
 
-### `[ ] FE-63` · «Máx» y «2°» en todas las pantallas · P1
+### `[x] FE-63` · «Máx» y «2°» en todas las pantallas · P1
+_(Hecho. WAFA ya no tenía rótulos de anillos (los sacó `FE-54`). Los `Dato` del resumen usan el corto; la leyenda explica los dos. **El tope de la pantalla de elegir rol pasó de 90 a 91 KB** (decisión del autor): estaba en 89,98 y los rótulos, que usa sólo WAFL, caen en el chunk compartido. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/ui/src/anillos.ts` (nuevo), `landing/src/pages/Tournaments.tsx`, `Scorecard.tsx`, `Archer.tsx`, `pages/torneo/tipos.ts`, `components/LeyendaDeAnillos.tsx`, `app/src/wafl/ResultsPage.tsx`, los lugares de WAFA de `FE-54`, tests
 **Referencia:** decisión 1
 - Un solo lugar con los rótulos: `ROTULO_DE_ANILLO.primero = { corto: 'Máx', largo: 'Flechas al máximo' }`, igual para `segundo`. Ninguna pantalla escribe el texto a mano.
@@ -1436,7 +1437,8 @@ _(Hecho. **Desvío:** `tabla` y `tarjetas` no viven dentro de `Cargando` sino en
 - Regla: el texto visible cabe en dos líneas a 360 px; lo que no, va a «Más info».
 **DoD:** test del componente (plegado por defecto, se abre con teclado, `aria-expanded` del `summary`); tests de la portada verdes con los textos nuevos; la tabla de textos en el PR aprobada por el autor; `web-design-guidelines`.
 
-### `[ ] FE-67` · «Puntajes»: columnas alineadas entre categorías · P2
+### `[x] FE-67` · «Puntajes»: columnas alineadas entre categorías · P2
+_(Hecho. Anchos en `rem` de Tailwind (`w-12`, `w-16`, `w-20`) en vez de `ch`: el encabezado es de otra fuente y otro tamaño que las cifras. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/landing/src/components/ui.tsx` (`Tabla`), `pages/Tournaments.tsx`
 **Referencia:** decisión 10
 - `Tabla` acepta un `<colgroup>` y `table-layout: fixed` (a partir de `sm`; en el celular sigue siendo tarjeta). Las tablas de categorías comparten el mismo: `#` angosta, el nombre se lleva el resto, las numéricas con ancho fijo en `ch` y números `tabular-nums`.

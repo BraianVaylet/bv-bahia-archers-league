@@ -17,7 +17,7 @@ const fila = (modalidad: string) => screen.getByRole('row', { name: new RegExp(`
 describe('LeyendaDeAnillos', () => {
   it('se abre desde una pregunta', () => {
     render(<LeyendaDeAnillos modalidades={['campo']} />);
-    expect(screen.getByText('¿Qué es el 1er y el 2do anillo?')).toBeInTheDocument();
+    expect(screen.getByText('¿Qué cuentan Máx y 2°?')).toBeInTheDocument();
   });
 
   it('muestra una fila por modalidad del torneo, con lo que cae en cada anillo', () => {

@@ -26,6 +26,12 @@ export {
 } from './AnilloDeRecorrido.js';
 export { AnillosDeFondo } from './AnillosDeFondo.js';
 export {
+  AbreviaturaDeAnillo,
+  type Anillo,
+  ROTULO_DE_ANILLO,
+  type RotuloDeAnillo,
+} from './anillos.js';
+export {
   BarraDeModalidades,
   type BarraDeModalidadesProps,
   type ParteDeLaBarra,

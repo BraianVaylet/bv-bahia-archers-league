@@ -23,6 +23,7 @@ import {
   type TournamentStatus,
 } from '@bal/shared';
 import {
+  AbreviaturaDeAnillo,
   AnilloDeRecorrido,
   BadgeEstado,
   ChipCategoria,
@@ -34,6 +35,7 @@ import {
   idDePanel,
   idDePestaña,
   Pestañas,
+  ROTULO_DE_ANILLO,
   RotuloDeSeccion,
   TarjetaDeTorneo,
   useTituloDePagina,
@@ -198,6 +200,16 @@ function TituloDeCategoria({ category }: { readonly category: BowCategory }) {
   );
 }
 
+/**
+ * Los anchos de las columnas de resultados (`FE-67`): **los mismos en todas las categorías**, así
+ * las tablas quedan alineadas una debajo de la otra. El nombre se lleva lo que sobra y se corta con
+ * «…» si no entra; las cifras tienen ancho fijo. La `X` aparece o no para todo el torneo, así que
+ * todas las tablas tienen siempre las mismas columnas.
+ */
+function columnasDeResultados(conX: boolean): readonly string[] {
+  return ['w-12', '', 'w-20', 'w-16', 'w-16', ...(conX ? ['w-12'] : []), 'w-12', 'w-20'];
+}
+
 function Podios({
   torneoId,
   resultados,
@@ -216,6 +228,7 @@ function Podios({
     stake: 'azul' as const,
   }));
   const porCategoria = rankByCategory(conId);
+  const columnas = columnasDeResultados(x.visible);
 
   return (
     <>
@@ -223,14 +236,18 @@ function Podios({
         <section key={category} className="flex flex-col gap-2" data-testid={`podio-${category}`}>
           <TituloDeCategoria category={category as BowCategory} />
 
-          <Tabla>
+          <Tabla columnas={columnas}>
             <Cabecera>
               <th className="py-1 pr-2 font-medium">#</th>
               <th className="py-1 pr-2 font-medium">Arquero</th>
               <th className="py-1 pr-2 font-medium text-right">Puntaje</th>
               {/* Qué cuenta cada anillo lo explica la leyenda de abajo (`FE-49`). */}
-              <th className="py-1 pr-2 font-medium text-right">1er anillo</th>
-              <th className="py-1 pr-2 font-medium text-right">2do anillo</th>
+              <th className="py-1 pr-2 font-medium text-right">
+                <AbreviaturaDeAnillo anillo="primero" />
+              </th>
+              <th className="py-1 pr-2 font-medium text-right">
+                <AbreviaturaDeAnillo anillo="segundo" />
+              </th>
               {x.visible && (
                 <th className="py-1 pr-2 font-medium text-right">
                   {x.conNota ? (
@@ -257,19 +274,29 @@ function Podios({
                     {e.position}
                     {e.tied && <span className="text-[var(--ink-muted)]">=</span>}
                   </Celda>
-                  <Celda className="max-sm:font-semibold max-sm:justify-start max-sm:pb-1">
+                  <Celda className="max-sm:font-semibold max-sm:justify-start max-sm:pb-1 sm:overflow-hidden">
                     {/* Al tocar el nombre se abre la tarjeta del arquero: flecha
                         por flecha. Subrayado y de 44 px: se tiene que ver que
                         es un enlace y se tiene que poder tocar con guantes. */}
                     {e.entry.id ? (
+                      // `FE-67`: desde `sm` un nombre largo se corta con «…» para no correr las
+                      // columnas; el entero queda en el `title`. En el celular, la tarjeta lo parte.
                       <Link
                         to={`/torneos/${torneoId}/participantes/${e.entry.id}`}
-                        className="inline-flex items-center min-h-[44px] underline underline-offset-2"
+                        title={`${e.entry.lastName}, ${e.entry.firstName}`}
+                        className="inline-flex items-center min-h-[44px] max-w-full underline underline-offset-2"
                       >
-                        {e.entry.lastName}, {e.entry.firstName}
+                        <span className="sm:truncate">
+                          {e.entry.lastName}, {e.entry.firstName}
+                        </span>
                       </Link>
                     ) : (
-                      `${e.entry.lastName}, ${e.entry.firstName}`
+                      <span
+                        title={`${e.entry.lastName}, ${e.entry.firstName}`}
+                        className="block sm:truncate"
+                      >
+                        {e.entry.lastName}, {e.entry.firstName}
+                      </span>
                     )}
                   </Celda>
 
@@ -277,10 +304,18 @@ function Podios({
                   <Celda etiqueta="Puntaje" className="text-right font-mono font-semibold">
                     {e.entry.total}
                   </Celda>
-                  <Celda etiqueta="1er anillo" enLinea className="text-right font-mono">
+                  <Celda
+                    etiqueta={ROTULO_DE_ANILLO.primero.largo}
+                    enLinea
+                    className="text-right font-mono"
+                  >
                     {e.entry.firstRingCount}
                   </Celda>
-                  <Celda etiqueta="2do anillo" enLinea className="text-right font-mono">
+                  <Celda
+                    etiqueta={ROTULO_DE_ANILLO.segundo.largo}
+                    enLinea
+                    className="text-right font-mono"
+                  >
                     {e.entry.secondRingCount}
                   </Celda>
                   {x.visible && (

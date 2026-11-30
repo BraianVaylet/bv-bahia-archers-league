@@ -1075,7 +1075,7 @@ describe('TournamentPage', () => {
       .map((h) => h.textContent);
 
   /** `FE-50`, decisiones 1 y 8: los anillos reemplazan a «X» y «10». */
-  it('las columnas son puntaje, 1er anillo, 2do anillo, X, M y %', async () => {
+  it('las columnas son puntaje, Máx, 2°, X, M y %', async () => {
     servidor({
       '/api/public/tournaments/t1': () => ({
         json: { tournament: detalle({ results: [resultado({})] }) },
@@ -1084,20 +1084,79 @@ describe('TournamentPage', () => {
     renderDetalle();
 
     const podio = await screen.findByTestId('podio-raso');
-    expect(encabezados(podio)).toEqual([
-      '#',
-      'Arquero',
-      'Puntaje',
-      '1er anillo',
-      '2do anillo',
-      'X',
-      'M',
-      '%',
-    ]);
+    expect(encabezados(podio)).toEqual(['#', 'Arquero', 'Puntaje', 'Máx', '2°', 'X', 'M', '%']);
+    // `FE-63`: los rótulos cortos llevan el nombre largo, para el que no los conoce.
+    expect(within(podio).getByTitle('Flechas al máximo')).toHaveTextContent('Máx');
+    expect(within(podio).getByTitle('Flechas al valor siguiente')).toHaveTextContent('2°');
+    // En el celular la fila es tarjeta: la etiqueta es el nombre largo, no el corto.
+    expect(podio.querySelector('[data-etiqueta="Flechas al máximo"]')).not.toBeNull();
     // Multitarget con 18 m: la X lleva la aclaración.
     expect(
       within(podio).getByTitle('Sólo en los blancos de 18 m y aire libre'),
     ).toBeInTheDocument();
+  });
+
+  /**
+   * `FE-67`, decisión 10 de la Fase 13: cada categoría era una tabla con anchos automáticos, y las
+   * columnas no coincidían de una a la otra. Ahora comparten `table-layout: fixed` y los mismos
+   * anchos. jsdom no calcula anchos: se prueba que las tablas declaren lo mismo; que se vean
+   * alineadas se verifica en el navegador.
+   */
+  it('las tablas de todas las categorías declaran las mismas columnas', async () => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: detalle({
+            results: [
+              resultado({}),
+              resultado({
+                firstName: 'Ana',
+                lastName: 'Montes de Oca Larralde',
+                category: 'recurvo',
+              }),
+            ],
+          }),
+        },
+      }),
+    });
+    renderDetalle();
+
+    const columnas = (podio: HTMLElement) => {
+      const tabla = podio.querySelector('table');
+      expect(tabla?.className).toContain('sm:table-fixed');
+      return [...(tabla?.querySelectorAll('colgroup col') ?? [])].map((c) => c.className);
+    };
+    const raso = columnas(await screen.findByTestId('podio-raso'));
+    const recurvo = columnas(screen.getByTestId('podio-recurvo'));
+
+    // Una por encabezado (#, Arquero, Puntaje, Máx, 2°, X, M, %) y las mismas en las dos.
+    expect(raso).toHaveLength(8);
+    expect(recurvo).toEqual(raso);
+  });
+
+  it('un nombre largo se corta con «…» y el nombre entero queda en el title', async () => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: detalle({
+            results: [
+              // Con enlace a la tarjeta (lo normal) y sin él (una respuesta vieja).
+              resultado({ id: 'p1', firstName: 'Ana', lastName: 'Montes de Oca Larralde' }),
+              resultado({ firstName: 'Eva', lastName: 'Fernández de la Fuente' }),
+            ],
+          }),
+        },
+      }),
+    });
+    renderDetalle();
+
+    const podio = await screen.findByTestId('podio-raso');
+    const seCorta = (el: HTMLElement) =>
+      el.classList.contains('sm:truncate') || el.querySelector('[class~="sm:truncate"]') !== null;
+    const conEnlace = within(podio).getByTitle('Montes de Oca Larralde, Ana');
+    expect(conEnlace.tagName).toBe('A');
+    expect(seCorta(conEnlace)).toBe(true);
+    expect(seCorta(within(podio).getByTitle('Fernández de la Fuente, Eva'))).toBe(true);
   });
 
   it('sin blancos de 18 m ni aire libre no hay columna X', async () => {
@@ -1117,15 +1176,7 @@ describe('TournamentPage', () => {
     renderDetalle();
 
     const podio = await screen.findByTestId('podio-raso');
-    expect(encabezados(podio)).toEqual([
-      '#',
-      'Arquero',
-      'Puntaje',
-      '1er anillo',
-      '2do anillo',
-      'M',
-      '%',
-    ]);
+    expect(encabezados(podio)).toEqual(['#', 'Arquero', 'Puntaje', 'Máx', '2°', 'M', '%']);
   });
 
   /** `SH-14`: el podio de la landing desempata igual que el servidor. */
@@ -1159,9 +1210,7 @@ describe('TournamentPage', () => {
     renderDetalle();
 
     await screen.findByTestId('podio-raso');
-    expect(screen.getByTestId('leyenda-anillos')).toHaveTextContent(
-      '¿Qué es el 1er y el 2do anillo?',
-    );
+    expect(screen.getByTestId('leyenda-anillos')).toHaveTextContent('¿Qué cuentan Máx y 2°?');
   });
 
   // Es una regla del backend —el endpoint no los manda— pero la pantalla lo
@@ -2049,8 +2098,8 @@ describe('ArcherPage', () => {
     expect(temporada).toHaveTextContent('81.2%');
     expect(temporada).toHaveTextContent('84.5%');
     expect(temporada).toHaveTextContent('279 puntos');
-    expect(valorDe(temporada, '1er anillo')).toHaveTextContent('40');
-    expect(valorDe(temporada, '2do anillo')).toHaveTextContent('22');
+    expect(valorDe(temporada, 'Máx')).toHaveTextContent('40');
+    expect(valorDe(temporada, '2°')).toHaveTextContent('22');
   });
 
   // El padrón del club no se filtra hacia afuera.
