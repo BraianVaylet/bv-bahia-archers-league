@@ -14,6 +14,21 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `FE-63` — «Máx» y «2°» en lugar de «1er anillo» y «2do anillo»
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-63-anillos`. Sin cambios de backend.
+
+Los rótulos del 1er y 2do anillo pasan a «Máx» y «2°» en los resultados del torneo, la tarjeta, la ficha de «Arqueros», la leyenda y los resultados de WAFL. Los textos viven en `ROTULO_DE_ANILLO` (`@bal/ui`); los encabezados usan `AbreviaturaDeAnillo`, con el nombre largo en el `title`.
+
+**Decisiones:**
+- En la tarjeta del celular cada celda lleva el nombre largo («Flechas al máximo», «Flechas al valor siguiente»): ahí hay lugar y no hay `title` que leer con el dedo. Los `Dato` del resumen usan el corto; la leyenda, al pie, explica los dos.
+- **El tope de la pantalla de elegir rol pasa de 90 a 91 KB** (decisión del autor). Estaba en 89,98 desde `FE-65`; con los rótulos llega a 90,05. Rolldown pone en el chunk compartido `ui` todo lo que la app toma de `@bal/ui` aunque lo use una sola pantalla: se probó importarlos por una subruta propia (`@bal/ui/anillos`) y el build salió idéntico. 91 sigue atajando una vuelta de Zod (~23 KB gz), que es para lo que está el tope.
+
+**Desvíos:** WAFA no se tocó: ya no tenía rótulos de anillos.
+**Tests:** landing y WAFL con los rótulos nuevos, más el `title` del encabezado y la etiqueta larga de la tarjeta del celular; E2E de la fase 11 actualizado, fases 11 y 12 verdes. ui 548 (la revisión de iconografía suma `anillos.tsx`). Presupuestos: elegir rol 90,05 / 91, landing 98,76 / 120. Verificado en el navegador a 360 y 1280 px, sin desbordes ni errores de consola.
+
+---
+
 ## 2026-11-30 · `SH-19` y `BE-39` — Los arqueros con 0 puntos no entran en las estadísticas
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `shared/sh-19-ceros`. Sin migración ni cambio de esquema.

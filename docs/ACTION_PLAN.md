@@ -1396,7 +1396,8 @@ _(Hecho. Sólo la tarjeta cambió de consulta (proyecta `total`); estadísticas 
 
 ### Hilo B — Anillos con nombre corto y documentación para el arquero
 
-### `[ ] FE-63` · «Máx» y «2°» en todas las pantallas · P1
+### `[x] FE-63` · «Máx» y «2°» en todas las pantallas · P1
+_(Hecho. WAFA ya no tenía rótulos de anillos (los sacó `FE-54`). Los `Dato` del resumen usan el corto; la leyenda explica los dos. **El tope de la pantalla de elegir rol pasó de 90 a 91 KB** (decisión del autor): estaba en 89,98 y los rótulos, que usa sólo WAFL, caen en el chunk compartido. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/ui/src/anillos.ts` (nuevo), `landing/src/pages/Tournaments.tsx`, `Scorecard.tsx`, `Archer.tsx`, `pages/torneo/tipos.ts`, `components/LeyendaDeAnillos.tsx`, `app/src/wafl/ResultsPage.tsx`, los lugares de WAFA de `FE-54`, tests
 **Referencia:** decisión 1
 - Un solo lugar con los rótulos: `ROTULO_DE_ANILLO.primero = { corto: 'Máx', largo: 'Flechas al máximo' }`, igual para `segundo`. Ninguna pantalla escribe el texto a mano.

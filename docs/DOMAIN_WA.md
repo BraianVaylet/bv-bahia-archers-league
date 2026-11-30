@@ -51,6 +51,7 @@ Para que los resultados se lean igual en todas las modalidades, la landing no mu
 - La `X` y el `10` valen lo mismo, así que en 18 m y aire libre **los dos son 1er anillo**. La `X` **se sigue contando aparte** (`xCount`), y se aclara que sólo existe en esas dos modalidades.
 - Los valores salen de `valoresDeAnillo(modalidad)`, que los deriva de `SCORING`: no están escritos a mano en ningún lado.
 - Decisión 1 de la Fase 11 ([`ACTION_PLAN.md`](ACTION_PLAN.md)). El desempate del podio por anillos (decisión 2) entra con `SH-14`; hasta entonces §8 sigue vigente.
+- **En pantalla se llaman «Máx» y «2°»** (`FE-63`, decisión 1 de la Fase 13, 2026-11-30): «1er anillo» no entraba en una columna y no decía qué cuenta. En los encabezados va el corto con el largo en el `title` («Flechas al máximo», «Flechas al valor siguiente»); en la tarjeta del celular, el largo. Los textos viven en un solo lugar, `ROTULO_DE_ANILLO` de `@bal/ui`. Se descartaron «Y/Z» (el 1er anillo incluye a la `X`, y en campo y 3D la letra no está en la cara), «C1/C2» (el 9 no es «centro») y «A1/A2» (en WAFL, `A` y `B` son las unidades de tiro). La columna de posición es `#`, nunca `1°`, para que «2°» no se lea como un puesto. En el código y en esta documentación siguen siendo el 1er y el 2do anillo (`firstRingCount`, `secondRingCount`).
 
 ### Valor canónico por token
 
