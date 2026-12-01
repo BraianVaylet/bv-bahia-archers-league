@@ -1458,7 +1458,8 @@ _(Hecho. **Desvío:** el request trae `animalId`, no `animal: { id, nombre }`: e
 - Ninguno entra en el puntaje ni en `maxTargetScore`.
 **DoD:** tests vistos fallar primero: cara en un blanco 3D rechazada; animal en un campo rechazado; los tres ausentes es válido (torneos viejos); un valor fuera de la lista rechazado; `DOMAIN_WA.md` describe los campos.
 
-### `[ ] BE-40` · Catálogo de animales · P1
+### `[x] BE-40` · Catálogo de animales · P1
+_(Hecho. **Desvíos:** archivar y reactivar son `POST /animals/:id/archive` y `/restore`, como las temporadas, en vez de un `PATCH` con `activo`; el `PATCH` sólo renombra. El índice va en `db/indexes.ts` (donde están todos), no en `migraciones.ts`. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/api/src/repositories/animalRepo.ts` (nuevo), `services/animalService.ts` (nuevo), `routes/admin.ts`, `db/migraciones.ts` (índice), tests
 **Referencia:** [`SECURITY.md`](SECURITY.md) · decisión 6
 **Depende de:** `SH-20`.

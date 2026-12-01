@@ -10,6 +10,7 @@
 import { type Db, MongoClient } from 'mongodb';
 import { env } from '../env.js';
 import {
+  type AnimalDoc,
   type ArcherDoc,
   type AuditLogDoc,
   COLLECTIONS,
@@ -108,3 +109,4 @@ export const scores = () => getDb().collection<ScoreDoc>(COLLECTIONS.scores);
 export const syncOps = () => getDb().collection<SyncOpDoc>(COLLECTIONS.syncOps);
 export const standings = () => getDb().collection<StandingDoc>(COLLECTIONS.standings);
 export const auditLog = () => getDb().collection<AuditLogDoc>(COLLECTIONS.auditLog);
+export const animals = () => getDb().collection<AnimalDoc>(COLLECTIONS.animals);

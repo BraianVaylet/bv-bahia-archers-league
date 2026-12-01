@@ -315,13 +315,27 @@ Usar el `opId` del cliente como `_id` hace que la deduplicación sea un `insert`
   actorId: ObjectId | null,
   action: String,                       // la lista completa y qué guarda cada una: SECURITY.md §9 bis
                                         // p. ej. "tournament.start" | "payment.set" | "patrol.close"
-  entity: "tournament" | "patrol" | "participant" | "user" | "archer" | "season",
+  entity: "tournament" | "patrol" | "participant" | "user" | "archer" | "season" | "animal",
   entityId: ObjectId,
   meta: Object,                         // sin datos sensibles
   ip: String | null
 }
 ```
 Índices: `{ at: -1 }` · `{ entity: 1, entityId: 1, at: -1 }`.
+
+### 2.12 `animals` — catálogo de animales de 3D (`BE-40`, 2026-11-30)
+
+```js
+{
+  _id: ObjectId,
+  nombre: String,                       // como lo escribió el admin, sin espacios al borde
+  nombreNormalizado: String,            // sin mayúsculas ni tildes: la clave única
+  activo: Boolean,                      // archivar = false; nunca se borra (decisión 6 de la Fase 13)
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+Índice: `{ nombreNormalizado: 1 }` único (`uk_nombre`). Un blanco 3D guarda su **copia** `{ id, nombre }` (`BE-41`): renombrar o archivar un animal no toca los torneos que ya lo usan.
 
 ---
 
@@ -363,6 +377,8 @@ Base `/api`. JSON. Errores con forma uniforme:
 | `POST` | `/api/admin/archers/:id/reject` | Borra un `pendiente` (`BE-22`) |
 | `DELETE` | `/api/admin/archers/:id` | **409** si participó de algún torneo |
 | `GET` `POST` `PATCH` | `/api/admin/seasons[/:id]` | CRUD de temporadas |
+| `GET` `POST` `PATCH` | `/api/admin/animals[/:id]` | Catálogo de animales de 3D (`BE-40`): alta, listado y renombre. Nombre único sin mayúsculas ni tildes (`409 ANIMAL_DUPLICATE`) |
+| `POST` | `/api/admin/animals/:id/archive` · `/restore` | Archivar y reactivar un animal. **No hay `DELETE`**: se archiva, no se borra |
 
 Un DNI repetido **en la misma categoría** en `POST /api/admin/archers` devuelve **409** `ARCHER_DNI_DUPLICATE`. En el alta **pública** (`POST /api/public/archers`) no: responde igual que para un DNI nuevo, para no confirmar quién está en el padrón (`SECURITY.md` §15). El mismo DNI en otra categoría se permite: es como una misma persona se anota en más de una.
 

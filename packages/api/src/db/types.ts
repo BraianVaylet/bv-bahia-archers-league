@@ -29,6 +29,7 @@ export const COLLECTIONS = {
   syncOps: 'syncOps',
   standings: 'standings',
   auditLog: 'auditLog',
+  animals: 'animals',
 } as const;
 
 export type CollectionName = (typeof COLLECTIONS)[keyof typeof COLLECTIONS];
@@ -60,6 +61,23 @@ export interface SessionDoc {
   createdAt: Date;
   ip: string | null;
   userAgent: string | null;
+}
+
+// ── Catálogo de animales de 3D (`BE-40`) ──────────────────────────────────────
+
+/**
+ * Un animal que el admin puede asignar a un blanco 3D. **No se borra, se archiva** (decisión 6 de
+ * la Fase 13): los torneos que lo usan lo tienen copiado en el blanco, y uno archivado sale del
+ * selector. `nombreNormalizado` (sin mayúsculas ni tildes) es la clave única: «Ciervo» y «ciérvo»
+ * son el mismo animal en un selector.
+ */
+export interface AnimalDoc {
+  _id: ObjectId;
+  nombre: string;
+  nombreNormalizado: string;
+  activo: boolean;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 // ── Liga ─────────────────────────────────────────────────────────────────────
@@ -364,6 +382,10 @@ export type AuditAction =
   | 'season.update'
   | 'season.close'
   | 'season.reopen'
+  | 'animal.create'
+  | 'animal.update'
+  | 'animal.archive'
+  | 'animal.restore'
   /** Se marcó o desmarcó el pago de un arquero. Es plata. */
   | 'payment.set'
   /** Alguien probó un código de recuperación equivocado. */
@@ -379,7 +401,14 @@ export type AuditAction =
    */
   | 'archer.register_duplicate';
 
-export type AuditEntity = 'tournament' | 'patrol' | 'participant' | 'user' | 'archer' | 'season';
+export type AuditEntity =
+  | 'tournament'
+  | 'patrol'
+  | 'participant'
+  | 'user'
+  | 'archer'
+  | 'season'
+  | 'animal';
 
 export interface AuditLogDoc {
   _id: ObjectId;

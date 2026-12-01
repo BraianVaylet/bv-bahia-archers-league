@@ -6,6 +6,7 @@
  */
 
 import {
+  AnimalInputSchema,
   ArcherInputSchema,
   CreateTournamentSchema,
   MAX_TARGETS,
@@ -23,6 +24,7 @@ import { toObjectId } from '../lib/ids.js';
 import { ipDelCliente } from '../lib/ip.js';
 import { currentAdminId, requireAdmin } from '../middleware/auth.js';
 import { bodyValidado, consultaValidada } from '../middleware/validate.js';
+import * as animalService from '../services/animalService.js';
 import * as archerService from '../services/archerService.js';
 import * as correccionService from '../services/correccionService.js';
 import * as patrolAdminService from '../services/patrolAdminService.js';
@@ -182,6 +184,50 @@ export const admin = new Hono()
       ipDelCliente(c),
     );
     return c.json({ season: { id: doc._id.toHexString(), status: doc.status } });
+  })
+
+  // ── Animales de 3D (`BE-40`) ───────────────────────────────────────────────
+  // El catálogo del selector de animal. Sin `DELETE`: un animal se archiva, no se borra.
+
+  .get('/animals', async (c) => c.json({ animals: await animalService.listar() }))
+
+  .post('/animals', bodyValidado(AnimalInputSchema), async (c) => {
+    const animal = await animalService.crear(
+      c.req.valid('json'),
+      currentAdminId(c),
+      ipDelCliente(c),
+    );
+    return c.json({ animal }, 201);
+  })
+
+  .patch('/animals/:id', bodyValidado(AnimalInputSchema), async (c) => {
+    const animal = await animalService.renombrar(
+      toObjectId(c.req.param('id')),
+      c.req.valid('json'),
+      currentAdminId(c),
+      ipDelCliente(c),
+    );
+    return c.json({ animal });
+  })
+
+  .post('/animals/:id/archive', async (c) => {
+    const animal = await animalService.setActivo(
+      toObjectId(c.req.param('id')),
+      false,
+      currentAdminId(c),
+      ipDelCliente(c),
+    );
+    return c.json({ animal });
+  })
+
+  .post('/animals/:id/restore', async (c) => {
+    const animal = await animalService.setActivo(
+      toObjectId(c.req.param('id')),
+      true,
+      currentAdminId(c),
+      ipDelCliente(c),
+    );
+    return c.json({ animal });
   })
 
   // ── Torneos ────────────────────────────────────────────────────────────────

@@ -92,6 +92,12 @@ export async function ensureIndexes(db: Db): Promise<void> {
       { key: { at: -1 }, name: 'ix_at' },
       { key: { entity: 1, entityId: 1, at: -1 }, name: 'ix_entidad' },
     ]),
+
+    // `BE-40`: el nombre es único sin mayúsculas ni tildes. El índice es la garantía; el servicio
+    // sólo traduce la clave duplicada a `ANIMAL_DUPLICATE`.
+    db
+      .collection(COLLECTIONS.animals)
+      .createIndexes([{ key: { nombreNormalizado: 1 }, unique: true, name: 'uk_nombre' }]),
   ]);
 }
 

@@ -463,6 +463,7 @@ export type PatrolLoginInput = z.infer<typeof PatrolLoginSchema>;
 export type ArcherInput = z.infer<typeof ArcherInputSchema>;
 export type ArcherSelfRegisterInput = z.infer<typeof ArcherSelfRegisterSchema>;
 export type SeasonInput = z.infer<typeof SeasonInputSchema>;
+export type AnimalInput = z.infer<typeof AnimalInputSchema>;
 export type TargetConfigInput = z.infer<typeof TargetConfigSchema>;
 export type CreateTournamentInput = z.infer<typeof CreateTournamentSchema>;
 export type UpdateTournamentInput = z.infer<typeof UpdateTournamentSchema>;
