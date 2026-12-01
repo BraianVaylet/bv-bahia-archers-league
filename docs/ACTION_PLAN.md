@@ -1686,7 +1686,8 @@ _(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se
 
 ### Hilo E — Cierre
 
-### `[ ] TEST-9` · E2E de la fase
+### `[x] TEST-9` · E2E de la fase
+_(Hecho en Chromium, con tres escenarios que cubren los cinco puntos. La edición del publicado compara el ranking de la temporada antes y después, y la landing se mira desde un navegador nuevo, porque las lecturas públicas se cachean 60 s. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `e2e/fase-14.spec.ts`
 1. «Estadísticas»: cambiar de categoría cambia el más fácil y el más difícil.
 2. «Ver los datos» se abre con teclado y muestra la tabla, en la tarjeta y en «Estadísticas».
