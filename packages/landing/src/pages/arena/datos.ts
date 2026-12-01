@@ -22,6 +22,7 @@ export function enArena(id: string, t: TarjetaPublica): ArqueroEnArena {
     xCount: t.xCount,
     mCount: t.mCount,
     categoria: t.categoria ?? null,
+    blancoDeInicio: t.startTargetIndex,
     rows: t.rows,
   };
 }

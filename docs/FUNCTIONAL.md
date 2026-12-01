@@ -200,6 +200,7 @@ Un parámetro que no sirve (otra categoría, un id que no es del torneo) se desc
 - El blanco más fácil y el más difícil de cada uno.
 - `%` por modalidad, si hubo más de una en común.
 - Blanco a blanco, emparejados **por número** y no por orden de tiro.
+- «La carrera»: dos líneas con el `%` acumulado de cada uno después de su 1.º, 2.º, … blanco, cada uno en su orden de tiro, y en cuántos blancos fue adelante cada uno.
 
 En cada fila queda arriba el que tiene más, salvo en `M`, donde queda arriba el que tiene menos. En el más difícil gana el `%` más alto: al que menos se le complicó. Un empate no marca a nadie. Arriba de todo va un marcador: cuántas filas ganó cada uno. No hay un «ganador» general, porque el puntaje ya dice quién quedó adelante.
 

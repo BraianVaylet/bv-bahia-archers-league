@@ -436,6 +436,8 @@ Salvo las del torneo, que leen los `total` de `scores`, se calculan desde los **
 
 **Blanco a blanco** (`blancoABlanco`): se empareja **por número de blanco**, no por orden de tiro. Cada blanco lleva el `%` de cada uno, la diferencia en puntos de `%` (de A sobre B) y el ganador. Un blanco que alguno no tiró no cuenta en `ganados`.
 
+**La carrera** (`laCarrera`, `FE-86`): el `%` acumulado de cada uno después de su 1.º, 2.º, … blanco tirado, cada uno en su orden de tiro (`evolucion` de `resumenDeTarjeta`, desde su blanco de inicio). Por cada paso dice quién iba adelante, y suma `adelante` con la misma cuenta que el marcador. Cuando a uno ya no le quedan blancos tirados, el paso no cuenta.
+
 El lado (`LadoDeArena = 'a' | 'b'`) es izquierda o derecha en la pantalla. **No es la letra de la patrulla** (`SH-23`).
 
 ---

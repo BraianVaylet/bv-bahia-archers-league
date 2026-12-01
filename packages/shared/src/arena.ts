@@ -52,6 +52,8 @@ export interface ArqueroEnArena {
   readonly mCount: number;
   /** Cómo quedó respecto del promedio de su categoría. `null` si la tarjeta no lo trae. */
   readonly categoria: ComparacionConLaCategoria | null;
+  /** Donde arrancó su patrulla: ordena «La carrera» como se tiró (`FE-86`). */
+  readonly blancoDeInicio: number;
   /** Las de `armarTarjetaDePuntajes`, en el orden del recorrido. */
   readonly rows: readonly FilaDeTarjeta[];
 }
@@ -284,4 +286,38 @@ export function blancoABlanco(a: ArqueroEnArena, b: ArqueroEnArena): BlancoABlan
 /** Dos decimales, como `normalizedPct`. */
 function redondear(n: number): number {
   return Math.round(n * 100) / 100;
+}
+
+// ── La carrera (`FE-86`) ─────────────────────────────────────────────────────
+
+export interface PuntoDeLaCarrera {
+  /** Cuántos blancos llevaba tirados: 1.º, 2.º, … */
+  readonly paso: number;
+  /** El `%` acumulado de cada uno a esa altura de su recorrido. `null` si ya no le quedaban blancos. */
+  readonly pctA: number | null;
+  readonly pctB: number | null;
+  /** Quién iba adelante a esa altura. `null` si a alguno ya no le quedaban blancos. */
+  readonly adelante: MejorEnArena;
+}
+
+export interface LaCarrera {
+  readonly puntos: readonly PuntoDeLaCarrera[];
+  /** En cuántos pasos iba adelante cada uno. */
+  readonly adelante: MarcadorDeArena;
+}
+
+/**
+ * Cómo iba cada uno **a la misma altura de su recorrido**: el `%` acumulado después de su 1.º, 2.º,
+ * … blanco tirado, cada uno en su orden de tiro (`evolucion` de `resumenDeTarjeta`). No se empareja
+ * por número de blanco: dos compañeros de categoría pueden haber arrancado en blancos distintos.
+ */
+export function laCarrera(a: ArqueroEnArena, b: ArqueroEnArena): LaCarrera {
+  const ea = resumenDeTarjeta(a.rows, a.blancoDeInicio).evolucion;
+  const eb = resumenDeTarjeta(b.rows, b.blancoDeInicio).evolucion;
+  const puntos = Array.from({ length: Math.max(ea.length, eb.length) }, (_, i) => {
+    const pctA = ea[i]?.pctAcumulado ?? null;
+    const pctB = eb[i]?.pctAcumulado ?? null;
+    return { paso: i + 1, pctA, pctB, adelante: quienQuedoArriba('porcentaje', pctA, pctB) };
+  });
+  return { puntos, adelante: contar(puntos.map((p) => p.adelante)) };
 }
