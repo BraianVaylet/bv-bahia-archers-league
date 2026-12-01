@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { Button, clasesDeTarjeta, cn } from '../../components/ui.js';
 import { ApiError, rpc } from '../../lib/rpc.js';
 import { PasoRecorrido } from '../crear/PasoRecorrido.js';
-import type { BlancoBorrador } from '../wizard.js';
+import { type BlancoBorrador, blancosParaEnviar } from '../wizard.js';
 import type { Torneo } from './useTorneo.js';
 
 export function EdicionDelRecorrido({
@@ -41,6 +41,9 @@ export function EdicionDelRecorrido({
         modality: t.modality,
         arrows: t.arrows,
         description: t.description ?? null,
+        cara: t.cara ?? null,
+        tipoDeDistancia: t.tipoDeDistancia ?? null,
+        animal: t.animal ?? null,
       })),
     );
 
@@ -50,7 +53,8 @@ export function EdicionDelRecorrido({
     try {
       await rpc.admin.tournaments[':id'].$patch({
         param: { id: torneo.id },
-        json: { targets: blancos.map((b) => ({ ...b })) },
+        // Del animal va sólo el id (`FE-69`): el nombre lo copia el servidor.
+        json: { targets: blancosParaEnviar(blancos) },
       });
       setBlancos(undefined);
       await onCambio();

@@ -16,12 +16,14 @@ import { clasesDeBotonIcono, IconoBajar, IconoQuitar, IconoSubir } from '@bal/ui
 import { Button, clasesDeTarjeta, cn, Field } from '../../components/ui.js';
 import {
   agregarBlanco,
+  aplicarATodos,
   type BlancoBorrador,
   conModalidad,
   eliminarBlanco,
   maximoDelRecorrido,
   moverBlanco,
 } from '../wizard.js';
+import { AplicarATodos, DatosDelBlanco, useAnimales } from './DatosDelBlanco.js';
 
 export function PasoRecorrido({
   blancos,
@@ -31,6 +33,12 @@ export function PasoRecorrido({
   readonly onCambio: (blancos: BlancoBorrador[]) => void;
 }) {
   const set = (nuevos: BlancoBorrador[]) => onCambio(nuevos);
+  const cambiar = (index: number, cambios: Partial<BlancoBorrador>) =>
+    set(blancos.map((x) => (x.index === index ? { ...x, ...cambios } : x)));
+
+  // `FE-69`: el catálogo de animales, sólo si hay algún 3D.
+  const cuantos = (m: 'campo' | '3d') => blancos.filter((b) => b.modality === m).length;
+  const catalogo = useAnimales(cuantos('3d') > 0).datos;
 
   return (
     <div className="flex flex-col gap-3">
@@ -45,6 +53,20 @@ export function PasoRecorrido({
           {maximoDelRecorrido(blancos)}
         </span>
       </div>
+
+      {/* `FE-69`: los mismos datos en todos los de una modalidad, de una vez. */}
+      <AplicarATodos
+        modalidad="campo"
+        cantidad={cuantos('campo')}
+        catalogo={catalogo}
+        onAplicar={(datos) => set(aplicarATodos(blancos, 'campo', datos))}
+      />
+      <AplicarATodos
+        modalidad="3d"
+        cantidad={cuantos('3d')}
+        catalogo={catalogo}
+        onAplicar={(datos) => set(aplicarATodos(blancos, '3d', datos))}
+      />
 
       <ul className="flex flex-col gap-2">
         {blancos.map((b, i) => (
@@ -143,6 +165,12 @@ export function PasoRecorrido({
                 )
               }
               placeholder="Opcional — «Jabalí», «bajada larga»…"
+            />
+
+            <DatosDelBlanco
+              blanco={b}
+              catalogo={catalogo}
+              onCambio={(cambios) => cambiar(b.index, cambios)}
             />
           </li>
         ))}

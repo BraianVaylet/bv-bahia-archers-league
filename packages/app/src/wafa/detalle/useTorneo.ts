@@ -7,7 +7,7 @@
  */
 
 import { useCarga } from '@bal/cliente';
-import type { SCORING, TournamentStatus } from '@bal/shared';
+import type { CaraDeCampo, SCORING, TipoDeDistancia, TournamentStatus } from '@bal/shared';
 import { conSenal, cuerpo, rpc } from '../../lib/rpc.js';
 import type { PatrullaSeguimiento, ResultadoParticipante } from '../torneo.js';
 
@@ -22,6 +22,10 @@ export interface Torneo {
     arrows: number;
     /** Una seña del blanco («Jabalí»). Opcional: los tests y respuestas viejas no la traen. */
     description?: string | null;
+    /** Cara y distancia (campo) o animal (3D), desde `BE-41`. Opcionales por la misma razón. */
+    cara?: CaraDeCampo | null | undefined;
+    tipoDeDistancia?: TipoDeDistancia | null | undefined;
+    animal?: { id: string; nombre: string } | null | undefined;
   }[];
   readonly maxPossibleScore: number;
   readonly participantCount: number;
