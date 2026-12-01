@@ -14,6 +14,15 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · Plan — Fase 15, Arena
+
+**Autor:** Claude Opus 5.5 · **Estado:** plan escrito en [`ACTION_PLAN.md`](ACTION_PLAN.md), Fase 15 (`SH-25`..`TEST-10`), en la rama `docs/fase-15-arena`. Pedido del autor: un módulo para comparar el torneo de dos arqueros en dos columnas, marcando quién quedó arriba en cada dato, pulido para el celular, con acceso desde la página del torneo.
+
+**Decisiones confirmadas por el autor:** misma categoría y mismo torneo; sólo torneos publicados; tres accesos (botón en el torneo, «Comparar con…» en la tarjeta y link compartible); un marcador por sección en vez de un ganador.
+**Decisiones de diseño (revisables antes de su tarea):** sin backend, porque la tarjeta pública ya trae todo y Arena no expone nada nuevo; la dirección de cada dato (`M`, menos es mejor) es una tabla en `@bal/shared`; el lado identifica al arquero, nunca un color; «Arquero A/B» sólo en los selectores, para no chocar con la letra de la patrulla (`SH-23`); los blancos se emparejan por número, no por orden de tiro.
+
+---
+
 ## 2026-12-01 · Ajuste — Qué se tiró en cada blanco, en la tarjeta y en las estadísticas
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/blancos-descritos-en-estadisticas`. Pedido del autor: que el arquero pueda asociar el número de blanco con lo que recuerda del recorrido.

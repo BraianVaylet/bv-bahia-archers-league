@@ -1696,6 +1696,124 @@ _(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se
 
 ---
 
+# Fase 15 — Arena: dos arqueros cara a cara en un torneo · P1
+
+> Pedido del autor, 2026-12-01. Un módulo nuevo de la landing, **Arena**, para que un arquero compare su torneo con el de un compañero, como las páginas que comparan dos celulares: dos selectores («Arquero A» y «Arquero B») y un botón «Comparar»; todo lo que ya dice la tarjeta de cada uno, en dos columnas, marcando quién quedó arriba en cada fila; pulido para el celular. Se entra desde la página del torneo. **Las decisiones 1-4 las confirmó el autor el 2026-12-01; 5-11 son de diseño y se pueden revisar antes de la tarea que las usa.**
+
+### Qué ya existe (relevado el 2026-12-01)
+
+| Pedido | Estado hoy |
+|---|---|
+| Los datos de cada arquero | La tarjeta pública (`GET /api/public/tournaments/:id/participants/:pid`, `tarjetaService.ts`) trae, por lista blanca: puntaje y máximo, `normalizedPct`, Máx, 2°, `X`, `M`, la comparación con el promedio de su categoría (`categoria`), el `%` de la categoría en cada blanco (`categoriaPorBlanco`), qué se tiró en cada blanco (`targets`) y las flechas (`rows`). La landing deriva el resto con `resumenDeTarjeta` (`@bal/shared`): resumen general, evolución en orden de tiro y resumen por modalidad. **Sólo existe para torneos publicados** (`resultadosVisibles`). |
+| Blanco más fácil y más difícil del arquero | No se muestra en la tarjeta. `extremosDelRecorrido` (`SH-21`, `estadisticasDelTorneo.ts:263`) ya resuelve fácil, difícil y empates sobre cualquier lista de `%` por blanco: sirve tal cual con los blancos de un arquero. |
+| Gráficos | `GraficoDelRecorrido` (`@bal/ui`) dibuja **un** arquero: barras por modalidad, acumulado y, desde `FE-76`, una línea de referencia. No dibuja dos arqueros. |
+| Los selectores | El detalle público del torneo publicado ya lista a cada participante con `id`, nombre y categoría (`Tournaments.tsx:295` enlaza a su tarjeta). No hace falta otra lectura para armar las listas. |
+| Acceso | La página del torneo tiene tres pestañas (`Puntajes`, `Información`, `Estadísticas`, `Tournaments.tsx:360`); la tarjeta vuelve al torneo con un enlace arriba. Ninguna ofrece comparar. |
+| Backend | **No hace falta**: una comparación son tres lecturas que ya existen (detalle y dos tarjetas), en paralelo. El cupo público es 120 pedidos por minuto (`RATE_LIMIT_PUBLIC`). Cada tarjeta sigue saliendo por su lista blanca: Arena no expone nada que hoy no sea público. |
+
+### Decisiones
+
+| # | Pregunta | Decisión |
+|---|---|---|
+| 1 | ¿Qué dos arqueros se pueden comparar? | **Dos distintos, del mismo torneo y de la misma categoría** (confirmado 2026-12-01): tiran desde la misma estaca y el mismo recorrido, así que el puntaje se compara sin vueltas. El selector B lista sólo a los de la categoría de A; si A cambia de categoría, B se vacía. |
+| 2 | ¿En qué torneos? | **Sólo publicados** (confirmado 2026-12-01). Es la regla de la tarjeta: nada de números provisorios ni una ruta pública nueva. En un torneo sin publicar no se ofrece el acceso. |
+| 3 | ¿Desde dónde se entra? | **Tres accesos** (confirmado 2026-12-01): un botón «Arena» en la página del torneo; «Comparar con…» en la tarjeta de un arquero, que abre Arena con él como A; y un **link compartible** que lleva a los dos arqueros y abre ya comparado. |
+| 4 | ¿Hay un veredicto? | **Un marcador, no un ganador** (confirmado 2026-12-01): arriba de todo, «Pérez quedó arriba en 6 de 9 comparaciones» y cuántos blancos ganó cada uno. El puntaje ya dice quién quedó adelante en el torneo. |
+| 5 | ¿Hace falta backend? | **No.** La landing pide el detalle y las dos tarjetas en paralelo y compara con funciones de `@bal/shared` (regla 2). Los números que entran a la cuenta ya los derivó el servidor (regla 1): Arena no deriva ningún valor de flecha. Si la página resultara lenta en producción (cada tarjeta son ~5 lecturas a ~190 ms), se evalúa una ruta `arena` que junte las dos en un solo `Promise.all`: es una tarea aparte, con su medición. |
+| 6 | ¿Qué es «quedar arriba» en cada fila? | **Más es mejor** en puntaje, `%`, Máx, 2°, `X`, diferencia con el promedio de la categoría, `%` de cada modalidad y `%` de cada blanco. **Menos es mejor** en `M`. En el más fácil y el más difícil se compara su `%`: el más difícil con `%` más alto es «al que menos se le complicó». Igual valor → **empate**, nadie marcado. Una fila que no aplica (sin `X` en el recorrido, modalidad que no hubo) no se muestra ni cuenta en el marcador. La tabla vive en `@bal/shared`, no en el componente. |
+| 7 | ¿Cómo se marca quién quedó arriba? | **Nunca sólo con color**: el valor ganador va en negrita, con un `▲` y un fondo neutro del sistema; el empate dice «=». Cada fila tiene texto para el lector de pantalla («Mejor: Pérez»). A los dos arqueros los identifica **el lado**, no un color: A siempre a la izquierda, B a la derecha. Ningún color de estaca (regla 8) ni de modalidad identifica a un arquero; los de modalidad siguen significando modalidad en los gráficos. |
+| 8 | ¿«Arquero A» choca con la letra de la patrulla? | Sí: desde `SH-23`, `A`-`D` es el lugar en la patrulla. Por eso **«Arquero A» y «Arquero B» quedan sólo como rótulos de los selectores** (lo pidió el autor) y el resto de la pantalla usa los apellidos. El distintivo de cada columna no reusa `LetraDelArquero`. En código, el lado es `LadoDeArena = 'a' \| 'b'`, nunca `letra`, `unit` ni `position`. |
+| 9 | ¿Cómo se emparejan los blancos? | **Por número de blanco**, no por orden de tiro: dos compañeros de categoría pueden haber arrancado en blancos distintos. Un blanco que alguno de los dos no tiró se muestra con «—» y no cuenta para nadie. |
+| 10 | ¿Qué pasa con los casos raros? | Una categoría con un solo arquero: el selector B dice «Nadie más en Compuesto» y «Comparar» no se habilita. Un arquero con 0 puntos (`cuentaParaEstadisticas`, `SH-19`) se compara igual; su fila «frente a la categoría» dice «—». Si una de las dos tarjetas falla, la pantalla dice cuál y ofrece reintentar; no muestra media comparación. |
+| 11 | ¿Qué guarda la URL? | `/torneos/:id/arena?a=<participantId>&b=<participantId>`. «Comparar» escribe la URL (el «atrás» del navegador vuelve a la comparación anterior); cambiar un selector no compara solo. Un parámetro que no es un id, no es del torneo o rompe la decisión 1 se descarta con un aviso, sin error de página. |
+
+### Hilo A — Dominio
+
+### `[ ] SH-25` · Dominio: qué compara Arena y quién quedó arriba · **TDD**
+**Archivos:** `packages/shared/src/arena.ts` (nuevo), `arena.test.ts`, `index.ts`, `docs/DOMAIN_WA.md` §10
+**Referencia:** decisiones 1, 4, 6 y 10
+- `puedenEnfrentarse(a, b)` → `{ ok: true } | { ok: false, code: 'MISMO_ARQUERO' | 'CATEGORIAS_DISTINTAS' }`. Errores tipados, sin strings sueltos.
+- `compararEnArena(a, b)`: recibe de cada lado lo que ya sale de la tarjeta y de `resumenDeTarjeta` (resumen general, `categoria`, extremos, por modalidad) y devuelve las secciones con sus filas `{ clave, a, b, mejor: LadoDeArena | 'empate' }`, más el marcador `{ a, b, empates }`. La dirección de cada fila (decisión 6) es una tabla cerrada, no un `if` por fila.
+- Los extremos de cada arquero salen de `extremosDelRecorrido` sobre sus propios blancos: ninguna fórmula nueva.
+**DoD:** tests vistos fallar primero: más es mejor y `M` al revés; empate exacto; sin `X` la fila no existe ni cuenta; una modalidad que sólo uno tiró no se compara; arquero con 0 → fila de categoría sin ganador; el marcador suma lo de las filas; `puedenEnfrentarse` rechaza mismo id y categorías distintas; `DOMAIN_WA.md` §10 lo dice.
+
+### `[ ] SH-26` · Dominio: blanco a blanco · **TDD**
+**Archivos:** `packages/shared/src/arena.ts`, `arena.test.ts`
+**Referencia:** decisión 9
+- `blancoABlanco(filasA, filasB)` → por número de blanco `{ index, modality, pctA, pctB, diferencia, mejor }`, en el orden del recorrido, y el conteo `{ ganadosA, ganadosB, empates }`.
+- Un blanco sin tirar por alguno → `pct` en `null`, `mejor: null`, no cuenta.
+**DoD:** tests vistos fallar primero: emparejado por número aunque los dos hayan arrancado en blancos distintos; diferencia en puntos de `%`; empate; blanco sin tirar fuera del conteo; los conteos suman los blancos tirados por los dos.
+
+### Hilo B — Landing
+
+### `[ ] FE-82` · Ruta y selectores de Arena · P1
+**Archivos:** `packages/landing/src/pages/Arena.tsx` (nuevo), `App.tsx`, `arena.test.tsx` (nuevo)
+**Depende de:** `SH-25`.
+- Ruta `/torneos/:id/arena`, **cargada con `lazy`**, como la pestaña de estadísticas: la portada no paga el peso de Arena (presupuesto de la landing, 120 KB).
+- Lee el detalle del torneo. Sin publicar → «Arena se abre cuando el torneo está publicado» y un enlace al torneo (decisión 2).
+- Dos `<select>` nativos con su `<label>`: «Arquero A» (todos, agrupados por categoría con `optgroup`, en el orden de `CATEGORY_INFO`) y «Arquero B» (los de la categoría de A menos A). Botón «Comparar», deshabilitado hasta que `puedenEnfrentarse` dé `ok`. Todo de 44 px (regla 9). En el celular, apilados a lo ancho; desde `sm`, en una fila.
+- Estado en la URL según la decisión 11, con `useSearchParams`; un parámetro descartado se avisa con un texto, no con un error.
+- Las dos tarjetas se piden en paralelo (`Promise.all` de dos `useRecurso` o un hook `useArena`); mientras cargan, el esqueleto `Cargando` (`FE-65`) con la forma de dos columnas.
+**DoD:** tests de página: sin publicar no ofrece comparar; B se filtra por la categoría de A y se vacía al cambiar A de categoría; categoría con un solo arquero; «Comparar» escribe `?a=&b=`; abrir con la URL ya compara; un `b` de otra categoría se descarta con aviso; un id inválido no rompe; una tarjeta que falla muestra cuál y reintentar. Presupuesto de la landing verde.
+
+### `[ ] FE-83` · La comparación en dos columnas · P1
+**Archivos:** `packages/landing/src/pages/arena/Comparacion.tsx` (nuevo), `components/FilaDeArena.tsx` (nuevo), tests, `docs/DESIGN_SYSTEM.md` (patrón nuevo)
+**Depende de:** `FE-82`, `SH-25`.
+**Referencia:** skill `frontend-design` · decisiones 4, 7 y 8 · reglas 8 y 9
+- **Cabecera de los dos**, pegada arriba al hacer scroll (`position: sticky`, con el `safe-area`): apellido y nombre de cada uno, partido en dos renglones si no entra (nunca cortado con «…» si es lo único que los distingue), su chip de categoría una sola vez al medio. Debajo, el **marcador** de la decisión 4.
+- **Una fila por dato**, con la misma grilla en todas las secciones: el rótulo arriba, a todo el ancho y centrado; abajo, el valor de A a la izquierda y el de B a la derecha (`grid-cols-2`), números con `tabular-nums`. Así el rótulo nunca le roba ancho a los números: a 360 px cada valor tiene ~150 px.
+- Secciones, en este orden: **Resumen** (puntaje, `%`, Máx, 2°, `X`, `M`), **Frente a su categoría** (la diferencia con el promedio, con el texto de `FE-62`), **El más fácil y el más difícil** (número de blanco, qué se tiró y su `%`), **Por modalidad** (si hubo más de una).
+- Marca de quién quedó arriba según la decisión 7. Las explicaciones de `FE-64` (qué es el `%`, el promedio de la categoría, Máx y 2°) se reusan plegadas, una vez, no por columna.
+- `DESIGN_SYSTEM.md` suma el patrón «comparación en dos columnas» (grilla, marca de ganador, empate, lado como identidad) para que no se reinvente.
+**DoD:** test de componente con dos arqueros: cada fila marca al que corresponde, empate sin marca, sin `X` no hay fila; el marcador coincide con `compararEnArena`; el lector de pantalla lee «Mejor: …» en cada fila; **captura a 360 px y a 320 px** en claro y oscuro con dos apellidos largos, sin scroll de costado (`scrollWidth` ≤ ancho); escritorio con un ancho máximo legible; `web-design-guidelines`.
+
+### `[ ] FE-84` · Gráfico enfrentado blanco a blanco · P1
+**Archivos:** `packages/landing/src/pages/arena/BlancoABlanco.tsx` (nuevo), tests
+**Depende de:** `SH-26`, `FE-83`, `FE-75` (la tabla de datos).
+- Un **gráfico enfrentado** (barras desde un eje central): una fila por blanco con su número al medio, la barra de A creciendo hacia la izquierda y la de B hacia la derecha, en la misma escala 0-100 %. Sigue la grilla de dos columnas de `FE-83`, así que se lee igual en el celular que en escritorio, y 20 blancos son 20 filas, no 20 barras apretadas.
+- Las barras llevan el color de **su modalidad** (lo que ya significa en el resto de la landing); el lado dice de quién es. El blanco ganado se marca con la decisión 7 y el sin tirar con «—».
+- Arriba, el conteo de `SH-26`: «Pérez ganó 8 blancos, Gómez 3, 1 empate». Descripción accesible con ese texto.
+- «Ver los datos» (`VerLosDatos`, `FE-75`): tabla con blanco, qué se tiró, `%` de cada uno y diferencia (▲ / ▼ con texto, no sólo flecha). La tabla scrollea dentro de su contenedor, no la página.
+**DoD:** tests: emparejado por número con inicios distintos; blanco sin tirar; conteo correcto; la tabla trae una fila por blanco; captura a 360 px con 20 blancos en claro y oscuro; presupuesto de la landing verde.
+
+### `[ ] FE-85` · Accesos a Arena y link compartible · P1
+**Archivos:** `packages/landing/src/pages/Tournaments.tsx`, `pages/Scorecard.tsx`, `pages/Arena.tsx`, tests
+**Depende de:** `FE-82`.
+- **Torneo:** un botón secundario «Arena · comparar dos arqueros» en la cabecera de la página, sólo con el torneo publicado (decisión 2). Fuera de las pestañas: Arena es otra página, no una vista del torneo.
+- **Tarjeta:** «Comparar con…» junto al nombre, que abre `/torneos/:id/arena?a=<este>` con B por elegir.
+- **Compartir:** en Arena, con los dos elegidos, «Compartir esta comparación» usa `navigator.share` si existe y, si no, copia el link al portapapeles con un aviso «Link copiado». `useTituloDePagina` pone «Pérez vs. Gómez · <torneo>» para que el link se lea bien al pegarlo.
+- Los tres de 44 px, con foco visible.
+**DoD:** tests: el botón del torneo sólo con resultados publicados; «Comparar con…» lleva `a`; compartir llama a `share` o al portapapeles según lo que haya; el título de la pestaña; captura a 360 px de la cabecera del torneo sin empujar las pestañas.
+
+### `[ ] FE-86` · «La carrera»: el acumulado de los dos · P2
+**Archivos:** `packages/landing/src/pages/arena/LaCarrera.tsx` (nuevo), tests
+**Depende de:** `FE-84`.
+- Dos líneas del `%` acumulado sobre el mismo eje 0-100 %, **por blancos tirados** (1.º, 2.º, …), no por número de blanco: es la cuenta de cómo iba cada uno a esa altura de su recorrido, aunque hayan arrancado en blancos distintos. Sale de la `evolucion` de `resumenDeTarjeta` de cada uno.
+- Una línea continua y una punteada, cada una nombrada en la leyenda con su apellido y una muestra del trazo, ninguna con colores de estaca ni de modalidad (decisión 7). El último punto de cada una coincide con su `%` general.
+- Descripción accesible: «Pérez fue adelante en 14 de 20 blancos».
+**DoD:** tests: el último punto es el `%` general; la descripción cuenta bien; captura a 360 px en claro y oscuro.
+
+### `[ ] FE-87` · Flechas lado a lado · P2
+**Archivos:** `packages/landing/src/pages/arena/FlechasLadoALado.tsx` (nuevo), tests
+**Depende de:** `FE-83`.
+- Plegado por defecto: por cada blanco, las flechas de A y de B en las dos columnas, con el total de cada uno y la marca del que ganó ese blanco. Reusa el dibujo de las flechas de la tarjeta (`Blanco` de `Scorecard.tsx`, extraído a un componente compartido si hace falta).
+- Con seis flechas de aire libre por lado no puede romper la columna: las flechas se parten en renglones.
+**DoD:** test con un blanco de 3 y uno de 6 flechas; captura a 360 px sin scroll de costado.
+
+### Hilo C — Cierre
+
+### `[ ] TEST-10` · E2E de la fase y documentación
+**Archivos:** `e2e/fase-15.spec.ts`, `docs/FUNCTIONAL.md` (§5.6 nueva: Arena)
+1. Desde la página de un torneo publicado, «Arena» → elegir A, B se filtra por su categoría → «Comparar» → la URL lleva `a` y `b`.
+2. Recargar esa URL abre la misma comparación.
+3. Cada fila del resumen marca a quien corresponde; el marcador coincide con la tarjeta de cada uno.
+4. Desde la tarjeta de un arquero, «Comparar con…» abre Arena con él como A.
+5. A 360 px (iPhone SE y Pixel 5): sin scroll de costado, la cabecera de los dos queda arriba al bajar.
+6. Un torneo sin publicar no ofrece Arena.
+- `FUNCTIONAL.md` §5.6 describe la pantalla, los accesos y las decisiones 1, 2, 6 y 9.
+
+---
+
 ## Sueltas
 
 ### `[x] FE-55` · Actualizar la app: progreso a la vista y confirmación al volver · P1
@@ -1782,6 +1900,11 @@ INF-1 → INF-2 → SH-1 → SH-2 → SH-3 → BE-1 → BE-2 → BE-5 → BE-8 �
   - Letras: `SH-23` → `FE-77`, `FE-78` y `FE-79` (independientes entre sí). `FE-77` primero: es lo que se usa en el monte.
   - Edición: `SH-24` → `BE-43` → `FE-80`. `BE-43` cambia qué acepta el servidor en un publicado: `/security-review` antes del merge.
   - `TEST-9` al final.
+
+- Fase 15 (`SH-25`..`TEST-10`) — decisiones 1-4 confirmadas el 2026-12-01. **Sólo landing y `@bal/shared`**: sin backend, sin migraciones; se puede deployar cualquier día.
+  - Dominio: `SH-25` → `SH-26`.
+  - Pantalla: `FE-82` → `FE-83` → `FE-84`. `FE-85` apenas esté `FE-82` (el link compartible necesita la ruta). `FE-86` y `FE-87` (P2) al final, independientes entre sí.
+  - `TEST-10` al final, con `FUNCTIONAL.md` §5.6.
 
 **Cuatro tareas mandan sobre el resto:** `SH-3` (patrullas), `BE-10` (sync), `FE-2` (offline) y `FE-6` (teclado). Son las que definen si la app funciona el día del torneo. Se les da el tiempo que pidan y se cubren con tests antes de construir nada encima.
 
