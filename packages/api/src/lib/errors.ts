@@ -18,6 +18,7 @@ export type ErrorCode =
   | 'INVALID_TOKEN'
   | 'INVALID_STATE_TRANSITION'
   | 'TARGET_LOCKED'
+  | 'TARGET_STRUCTURE_LOCKED'
   | 'FIELD_NOT_EDITABLE'
   | 'TOURNAMENT_HAS_SCORES'
   | 'ARCHER_IN_USE'
@@ -43,6 +44,7 @@ const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   INVALID_TOKEN: 400,
   INVALID_STATE_TRANSITION: 409,
   TARGET_LOCKED: 409,
+  TARGET_STRUCTURE_LOCKED: 409,
   FIELD_NOT_EDITABLE: 409,
   TOURNAMENT_HAS_SCORES: 409,
   ARCHER_IN_USE: 409,
@@ -70,6 +72,8 @@ const MENSAJES: Record<ErrorCode, string> = {
   INVALID_TOKEN: 'Ese puntaje no es válido para la modalidad de este blanco.',
   INVALID_STATE_TRANSITION: 'El torneo no está en un estado que permita esta acción.',
   TARGET_LOCKED: 'Este blanco ya tiene puntajes cargados y no se puede editar.',
+  TARGET_STRUCTURE_LOCKED:
+    'El torneo ya se jugó: del recorrido sólo se editan la descripción, la cara, la distancia y el animal.',
   FIELD_NOT_EDITABLE: 'Con el torneo en este estado no se pueden editar algunos de esos datos.',
   TOURNAMENT_HAS_SCORES: 'El torneo ya tiene puntajes cargados.',
   ARCHER_IN_USE: 'El arquero participó de un torneo. Archivalo en vez de eliminarlo.',

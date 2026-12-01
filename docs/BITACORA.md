@@ -14,6 +14,16 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `SH-24`, `BE-43`, `FE-80` — Editar la información de un torneo iniciado
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `torneos/sh-24-edicion-descriptiva` (incluye el commit del plan de la Fase 14, el mismo que el PR de las letras).
+
+Un torneo completado o publicado edita nombre, descripción y, de cada blanco, descripción, cara, distancia y animal (decisión 4 de la Fase 14). La descripción de un blanco con puntajes se edita en cualquier estado (decisión 5). WAFA ofrece «Editar» con los campos que el estado deja y un editor de «datos de los blancos» con modalidad y flechas a la vista y apagadas.
+
+**Decisiones:** `exigirRecorridoDescriptivo` compara por número de blanco y junta **todos** los cambios (`TARGET_STRUCTURE_LOCKED`, 409, con `details.cambios`), como `FIELD_NOT_EDITABLE`. Corre antes de validar los animales: un recorrido con la forma cambiada se rechaza por eso, no por un animal archivado. En proceso, el editor de WAFA deja la forma fija aunque el servidor permita tocar blancos sin puntajes: mostrar el bloqueo blanco por blanco queda fuera de esta tarea.
+**Desvíos:** ver los `[x]` de `SH-24`, `BE-43` y `FE-80` en el plan.
+**Deuda:** las patrullas que ya bajaron su sesión no ven los cambios del recorrido hasta volver a entrar (WAFL lee de IndexedDB; la pantalla lo dice). `/security-review` antes del merge.
+**Tests:** shared +3 y la tabla actualizada; API +4 (publicado renombra y cambia el animal, la landing lo muestra; flechas o blanco agregado → `TARGET_STRUCTURE_LOCKED` sin tocar la base; la fecha no; la descripción de un blanco tirado en proceso) y tres tests de la Fase 9 llevados a la regla nueva; app +4 (publicado sin fecha y sin mandarla; el editor de datos con la forma fija; el aviso en proceso; el cuerpo del `PATCH`). Captura a 360 px del editor en proceso.
 ## 2026-12-01 · `SH-23`, `FE-77`, `FE-78`, `FE-79`, `FE-81` — Letras de la patrulla
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `patrullas/sh-23-letras` (incluye el commit del plan de la Fase 14).

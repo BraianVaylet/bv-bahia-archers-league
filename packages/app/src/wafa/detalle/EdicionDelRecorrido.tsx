@@ -1,14 +1,15 @@
 /**
  * Rehacer el recorrido de un torneo desde la ficha (`FE-32`).
  *
- * Usa el mismo editor que el paso 2 del wizard (`PasoRecorrido`). **Sólo cuando el torneo se puede
- * rearmar entero** —`camposEditables` incluye a los participantes, es decir, sin iniciar—:
- * cambiar cuántos blancos hay rearma las patrullas y les cambia el PIN (`BE-24`/`FE-32`), y con el
- * torneo en marcha las patrullas ya están en el predio. En proceso, el servidor deja tocar blancos
- * sin puntajes, pero eso pide mostrar cuáles están bloqueados blanco por blanco: queda fuera de
- * este editor.
+ * Usa el mismo editor que el paso 2 del wizard (`PasoRecorrido`), en dos modos:
  *
- * Si cambia la cantidad de blancos, se dice antes de guardar.
+ * - **Entero**, sin iniciar (`camposEditables` incluye a los participantes): cambiar cuántos
+ *   blancos hay rearma las patrullas y les cambia el PIN (`BE-24`/`FE-32`), y se dice antes de
+ *   guardar.
+ * - **Sólo los datos de cada blanco**, con el torneo ya iniciado (`FE-80`, decisiones 4 y 5 de la
+ *   Fase 14): descripción, cara, distancia y animal. La forma del recorrido queda fija: en proceso
+ *   las patrullas ya están en el predio, y completado o publicado, ya se jugó. El servidor lo exige
+ *   igual (`TARGET_LOCKED`, `TARGET_STRUCTURE_LOCKED`).
  */
 
 import { camposEditables } from '@bal/shared';
@@ -32,7 +33,12 @@ export function EdicionDelRecorrido({
   const [guardando, setGuardando] = useState(false);
 
   const editables = camposEditables(torneo.status);
-  if (!editables.has('targets') || !editables.has('archerIds')) return null;
+  if (!editables.has('targets')) return null;
+  const entero = editables.has('archerIds');
+  const motivo =
+    torneo.status === 'en_proceso'
+      ? 'El torneo está en marcha: se completan la descripción, la cara, la distancia y el animal de cada blanco. Modalidad, flechas y cantidad de blancos quedan como están.'
+      : 'El torneo ya se jugó: se completan la descripción, la cara, la distancia y el animal de cada blanco. Modalidad, flechas y cantidad de blancos quedan como están.';
 
   const abrir = () =>
     setBlancos(
@@ -68,7 +74,7 @@ export function EdicionDelRecorrido({
   if (!blancos) {
     return (
       <Button variante="secundario" ancho onClick={abrir}>
-        Editar recorrido
+        {entero ? 'Editar recorrido' : 'Editar datos de los blancos'}
       </Button>
     );
   }
@@ -77,10 +83,22 @@ export function EdicionDelRecorrido({
 
   return (
     <section
-      aria-label="Editar recorrido"
+      aria-label={entero ? 'Editar recorrido' : 'Editar datos de los blancos'}
       className={cn(clasesDeTarjeta({ nivel: 'transparente' }), 'flex flex-col gap-3')}
     >
-      <PasoRecorrido blancos={blancos} onCambio={setBlancos} />
+      <PasoRecorrido
+        blancos={blancos}
+        onCambio={setBlancos}
+        {...(entero ? {} : { estructuraFija: motivo })}
+      />
+
+      {/* Es la verdad: WAFL lee de IndexedDB, y forzar una recarga en el monte no vale (regla 7). */}
+      {torneo.status === 'en_proceso' && (
+        <p className="text-sm text-[var(--warn)]" role="status">
+          Los cambios llegan a las patrullas que entren de nuevo; las que ya están en el monte
+          siguen con lo que bajaron.
+        </p>
+      )}
 
       {cambiaLaCantidad && (
         <p className="text-sm text-[var(--warn)]" role="status">

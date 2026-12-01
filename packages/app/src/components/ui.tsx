@@ -123,6 +123,8 @@ export function Field({ label, error, hint, id, className, accesorio, ...props }
           className={cn(
             'min-h-[52px] px-4 text-base rounded-[var(--radius-md)]',
             'bg-[var(--surface)] text-[var(--ink)] border placeholder:text-[var(--ink-muted)]',
+            // Un campo apagado se tiene que ver apagado (`FE-80`), no sólo dejar de responder.
+            'disabled:cursor-not-allowed disabled:bg-[var(--surface-2)] disabled:text-[var(--ink-muted)]',
             error
               ? 'border-[var(--danger)] ring-1 ring-inset ring-[var(--danger)]'
               : 'border-[var(--line-strong)]',

@@ -1,7 +1,7 @@
 import type { Db } from 'mongodb';
 import { ObjectId } from 'mongodb';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { scores } from '../src/db/client.js';
+import { scores, tournaments } from '../src/db/client.js';
 import { seed } from '../src/db/seed.js';
 import type { ScoreDoc } from '../src/db/types.js';
 import { resetEnvCache } from '../src/env.js';
@@ -213,6 +213,98 @@ describe('cara, distancia y animal del blanco (BE-41)', () => {
 
       expect(res.status).toBe(409);
       expect(((await res.json()) as { error: { code: string } }).error.code).toBe('TARGET_LOCKED');
+    });
+
+    // `BE-43`, decisión 5 de la Fase 14: la descripción es texto libre, no cambia ningún número.
+    it('cambiar la descripción también se puede', async () => {
+      const c = await adminListo();
+      const ciervo = await animal(c, 'Ciervo');
+      const id = await enProcesoConPuntajes(c, ciervo);
+
+      const res = await c.patch(`/api/admin/tournaments/${id}`, {
+        targets: recorridoDescrito(ciervo).map((b) =>
+          b.index === 1 ? { ...b, description: 'Detrás del sauce' } : b,
+        ),
+      });
+
+      expect(res.status).toBe(200);
+      expect((await blancosDe(c, id))[0]?.description).toBe('Detrás del sauce');
+    });
+  });
+
+  /**
+   * `BE-43`, decisión 4 de la Fase 14: un torneo ya jugado edita lo descriptivo —nombre,
+   * descripción y de cada blanco descripción, cara, distancia y animal— y nada que cambie un número.
+   * El estado se fuerza en la base: lo que se prueba es la regla, no el camino hasta publicar.
+   */
+  describe('con el torneo publicado', () => {
+    async function publicado(c: Cliente, ciervo: string) {
+      const { id } = (
+        (await (await torneoCon(c, recorridoDescrito(ciervo))).json()) as {
+          tournament: { id: string };
+        }
+      ).tournament;
+      await tournaments().updateOne({ _id: new ObjectId(id) }, { $set: { status: 'publicado' } });
+      return id;
+    }
+
+    it('se renombra y se cambia el animal de un blanco, y la landing lo muestra', async () => {
+      const c = await adminListo();
+      const ciervo = await animal(c, 'Ciervo');
+      const jabali = await animal(c, 'Jabalí');
+      const id = await publicado(c, ciervo);
+
+      const res = await c.patch(`/api/admin/tournaments/${id}`, {
+        name: 'Fecha con 3D (corregida)',
+        description: 'Se completó después',
+        targets: recorridoDescrito(jabali),
+      });
+
+      expect(res.status).toBe(200);
+      const publico = await cliente().get(`/api/public/tournaments/${id}`);
+      const { tournament } = (await publico.json()) as {
+        tournament: { name: string; description: string; targets: Blanco[] };
+      };
+      expect(tournament.name).toBe('Fecha con 3D (corregida)');
+      expect(tournament.description).toBe('Se completó después');
+      expect(tournament.targets[0]?.animal).toEqual({ id: jabali, nombre: 'Jabalí' });
+    });
+
+    it('cambiar flechas o agregar un blanco se rechaza nombrando cada blanco, sin tocar nada', async () => {
+      const c = await adminListo();
+      const ciervo = await animal(c, 'Ciervo');
+      const id = await publicado(c, ciervo);
+      const antes = await tournaments().findOne({ _id: new ObjectId(id) });
+
+      const targets = [
+        ...recorridoDescrito(ciervo).map((b) => (b.index === 2 ? { ...b, arrows: 3 } : b)),
+        { index: 15, modality: 'sala', arrows: 3, description: null },
+      ];
+      const res = await c.patch(`/api/admin/tournaments/${id}`, { name: 'No queda', targets });
+
+      expect(res.status).toBe(409);
+      const { error } = (await res.json()) as {
+        error: { code: string; details?: { cambios?: unknown } };
+      };
+      expect(error.code).toBe('TARGET_STRUCTURE_LOCKED');
+      expect(error.details?.cambios).toEqual([
+        { index: 2, cambio: 'flechas' },
+        { index: 15, cambio: 'agregado' },
+      ]);
+      expect(await tournaments().findOne({ _id: new ObjectId(id) })).toEqual(antes);
+    });
+
+    it('la fecha no se edita', async () => {
+      const c = await adminListo();
+      const ciervo = await animal(c, 'Ciervo');
+      const id = await publicado(c, ciervo);
+
+      const res = await c.patch(`/api/admin/tournaments/${id}`, { date: '2026-08-09' });
+
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+        'FIELD_NOT_EDITABLE',
+      );
     });
   });
 
