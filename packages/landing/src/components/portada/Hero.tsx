@@ -133,7 +133,33 @@ export function Hero({
             resultados de cada fecha y el ranking de cada categoría.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 min-[760px]:flex-row">
+          {/*
+            Pedido del autor (2026-12-01): en el celular, las tres secciones de la landing en una
+            fila, con el ranking en el medio como acción principal; en la computadora, como estaba.
+            Dos bloques ocultos por ancho: el oculto no se lee ni se tabula.
+          */}
+          <nav
+            aria-label="Secciones"
+            className="mt-8 grid grid-cols-3 gap-2 min-[760px]:hidden"
+            data-testid="accesos-celular"
+          >
+            <EnlaceInterno
+              href="/torneos"
+              className={cn(botonClases({ variante: 'sobreMonte', tamaño: 'lg' }), 'px-2')}
+            >
+              Torneos
+            </EnlaceInterno>
+            <EnlaceInterno href="/ranking" className={cn(botonClases({ tamaño: 'lg' }), 'px-2')}>
+              Ranking
+            </EnlaceInterno>
+            <EnlaceInterno
+              href="/arqueros"
+              className={cn(botonClases({ variante: 'sobreMonte', tamaño: 'lg' }), 'px-2')}
+            >
+              Arqueros
+            </EnlaceInterno>
+          </nav>
+          <div className="mt-8 flex gap-3 max-[759px]:hidden" data-testid="accesos-computadora">
             <EnlaceInterno href="/ranking" className={botonClases({ tamaño: 'lg' })}>
               Ver el ranking
               <IconoFlecha />

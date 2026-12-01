@@ -11,16 +11,40 @@
 import type { ReactNode } from 'react';
 import { cn } from './ui.js';
 
+/**
+ * La tarjeta gris plegable: la de «¿Qué cuentan Máx y 2°?» (`LeyendaDeAnillos`) y la variante
+ * `tarjeta` de `MasInfo`. Un solo lugar, para que se vean iguales donde van juntas.
+ */
+export const TARJETA_PLEGABLE = {
+  details: 'rounded-[var(--radius-md)] bg-[var(--surface-2)] text-sm',
+  summary: 'flex min-h-[44px] cursor-pointer items-center px-3 font-medium',
+  cuerpo: 'flex flex-col gap-2 px-3 pb-3 text-[var(--ink-muted)]',
+} as const;
+
 export function MasInfo({
   children,
   rotulo = 'Más info',
   className,
+  variante = 'enlace',
 }: {
   readonly children: ReactNode;
   /** El texto del disparador. «Más info» salvo que una pregunta lo diga mejor. */
   readonly rotulo?: string;
   readonly className?: string;
+  /**
+   * `enlace` (por defecto): el disparador subrayado, debajo del texto de una sección. `tarjeta`: la
+   * tarjeta gris de la leyenda de anillos, para cuando van varias juntas (la tarjeta del arquero).
+   */
+  readonly variante?: 'enlace' | 'tarjeta';
 }) {
+  if (variante === 'tarjeta') {
+    return (
+      <details className={cn(TARJETA_PLEGABLE.details, className)}>
+        <summary className={TARJETA_PLEGABLE.summary}>{rotulo}</summary>
+        <div className={TARJETA_PLEGABLE.cuerpo}>{children}</div>
+      </details>
+    );
+  }
   return (
     <details className={cn('group max-w-[640px]', className)}>
       <summary className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 font-medium text-[var(--nock-text)] underline underline-offset-2">
