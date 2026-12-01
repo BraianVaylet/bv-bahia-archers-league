@@ -396,7 +396,7 @@ test('tocar en cualquier parte de la tarjeta elige al arquero', async ({ page, r
   const filas = page.locator('[data-testid^="fila-"]');
   await expect(filas).toHaveCount(2);
   const [primera, segunda] = [filas.nth(0), filas.nth(1)];
-  const elegir = (fila: typeof primera) => fila.getByRole('button', { name: /Unidad [AB]/ });
+  const elegir = (fila: typeof primera) => fila.getByRole('button', { name: /Turno (AB|CD)/ });
 
   const tocar = async (objetivo: import('@playwright/test').Locator, dx?: number, dy?: number) => {
     const caja = await objetivo.boundingBox();

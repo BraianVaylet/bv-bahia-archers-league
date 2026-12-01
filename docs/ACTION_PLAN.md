@@ -1547,7 +1547,7 @@ _(Hecho. La pantalla de pagos ya decía «no cobra inscripción» por URL. **Enc
 | # | Pregunta | Decisión |
 |---|---|---|
 | 1 | ¿Cómo se llaman las letras y las unidades? | **El arquero es `A`, `B`, `C` o `D`; la unidad pasa a llamarse «turno AB» y «turno CD»** (confirmado 2026-12-01). Así «el arquero B» nunca convive con «la unidad A». Por dentro `unit` sigue siendo `A`/`B`: sin migración ni cambio de esquema. |
-| 2 | ¿Cómo se deriva la letra? | `unit A + izquierda = A`, `unit A + derecha = B`, `unit B + izquierda = C`, `unit B + derecha = D`. Una función pura de `@bal/shared`; nadie la escribe a mano. Una unidad de uno es izquierda (ya es así), así que una patrulla de tres es `A`, `B`, `C`. Cuando alguien se baja y las posiciones se re-derivan (`DOMAIN_WA.md` §5), las letras las siguen. |
+| 2 | ¿Cómo se deriva la letra? | `unit A + izquierda = A`, `unit A + derecha = B`, `unit B + izquierda = C`, `unit B + derecha = D`. Una función pura de `@bal/shared`; nadie la escribe a mano. Una unidad de uno es izquierda (ya es así). **La letra es un lugar, no un orden**: una patrulla de tres cuyo primer turno es de un solo arquero queda `A`, `C`, `D` (corregido en `SH-23`: el armado pone primero la unidad de la categoría de menor orden, que puede ser la de uno). Cuando alguien se baja y las posiciones se re-derivan (`DOMAIN_WA.md` §5), las letras las siguen. |
 | 3 | ¿Dónde se ven las letras? | **WAFL en cada blanco, WAFA (patrullas, tarjeta de patrulla y credencial impresa) y la landing (patrullas del torneo)** (confirmado 2026-12-01). |
 | 4 | ¿Qué se edita con el torneo completado o publicado? | **Sólo lo descriptivo** (confirmado 2026-12-01): nombre, descripción y, de cada blanco, descripción, cara, distancia y animal. Nunca modalidad, flechas, cantidad o número de blancos, fecha, pago ni arqueros. La fecha queda afuera porque ubica al torneo en su temporada y en el orden del ranking. |
 | 5 | ¿La descripción de un blanco con puntajes se edita? | **Sí, en todos los estados.** Es texto libre, no cambia el puntaje ni el máximo: entra en la misma bolsa que cara, distancia y animal (amplía la decisión 3 de la Fase 13). `mismoBlanco` pasa a comparar sólo modalidad y flechas. |
@@ -1608,32 +1608,44 @@ _(Hecho. La pantalla de pagos ya decía «no cobra inscripción» por URL. **Enc
 
 ### Hilo C — Letras de la patrulla
 
-### `[ ] SH-23` · Dominio: la letra de cada arquero y el nombre del turno · **TDD**
+### `[x] SH-23` · Dominio: la letra de cada arquero y el nombre del turno · **TDD**
+_(Hecho. **Desvío:** la letra es el lugar, no un orden consecutivo: una patrulla de tres puede ser `A`, `C`, `D`. Vive en `letras.ts` (nuevo); el rótulo es «Turno AB» / «Turno CD», con mayúscula porque encabeza. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/shared/src/domain.ts` o `patrolling.ts`, sus tests, `docs/DOMAIN_WA.md` §5, `CLAUDE.md` (terminología)
 **Referencia:** decisiones 1 y 2
 - `letraDelArquero(unit, position)` → `'A' | 'B' | 'C' | 'D'` y `ROTULO_DE_TURNO` (`A → «turno AB»`, `B → «turno CD»`). Tipos cerrados, sin strings sueltos.
 - `DOMAIN_WA.md` §5 explica qué determina la letra (turno de tiro y lado) y la tabla de terminología de `CLAUDE.md` suma «Letra» y registra que en pantalla la unidad se llama «turno».
-**DoD:** tests vistos fallar primero: las cuatro combinaciones; una patrulla armada por `armarPatrullas` de 4, 3 y 2 arqueros da `A B C D`, `A B C` y `A B` sin repetir; tras una baja re-derivada las letras siguen siendo consecutivas.
+**DoD:** tests vistos fallar primero: las cuatro combinaciones; una patrulla de 4 armada por `buildPatrols` da `A B C D`; en ninguna patrulla se repite un lugar, tampoco después de una baja (`incorporarArqueros`).
 
-### `[ ] FE-77` · WAFL: letra en cada blanco · P1
+### `[x] FE-77` · WAFL: letra en cada blanco · P1
+_(Hecho. La letra sale de `lugarEnLaPatrulla` (`@bal/shared`), que acepta los textos de IndexedDB y no inventa una letra con un dato raro. El cuadro es `LetraDelArquero` en `components/ui.tsx`, compartido con WAFA. Los E2E que elegían la fila por «Unidad A/B» pasan a «Turno AB/CD». Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/app/src/wafl/TargetPage.tsx`, `ArrowRow` (o donde se dibuja la fila), `CircuitPage.tsx` si lista arqueros, tests
 **Depende de:** `SH-23`.
 - La fila de cada arquero muestra su letra en un distintivo fijo delante del nombre, y «turno AB / CD» reemplaza a «unidad A / B». **Se lee de IndexedDB** (regla 6): `unit` y `position` ya están en el bundle; sin subir `DB_VERSION`.
 - La letra no usa colores de estaca (regla 8); la estaca sigue con su chip. El teclado de scoring no se toca (56 px, regla 9).
 **DoD:** test de UI con una patrulla de 4 y una de 3; `grep` sin «Unidad A»/«unidad B» en textos de WAFL; captura a 360 px con nombres largos sin empujar el teclado.
 
-### `[ ] FE-78` · WAFA: letras en patrullas y credencial · P1
+### `[x] FE-78` · WAFA: letras en patrullas y credencial · P1
+_(Hecho. **Desvíos:** la credencial no lista arqueros y el detalle sólo muestra el avance: la letra va en la tarjeta de patrulla de la distribución, que es también lo que se imprime. «Mover muestra la letra que va a tener» no se hizo: la letra cambia sola al mover. **Encontrado:** el editor partía los turnos siempre de a dos y no respetaba los del armado → `FE-81`. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/app/src/wafa/distribucion/TarjetaDePatrulla.tsx`, `Credencial.tsx`, `detalle/TarjetaDePatrulla.tsx`, `pages/Patrols.tsx`, `pages/Corregir.tsx` si muestra arqueros por patrulla, tests
 **Depende de:** `SH-23`.
 - Cada arquero con su letra; los arqueros ordenados `A`→`D`; «turno AB / CD» en lugar de «unidad A / B». La credencial impresa la lleva legible en blanco y negro.
 - Mover a un arquero de patrulla (`FE-48`) muestra la letra que va a tener en la nueva.
 **DoD:** tests de UI de la distribución y la credencial; captura de la credencial impresa (vista de impresión) y a 360 px; objetivos de 44 px; presupuesto de WAFA verde.
 
-### `[ ] FE-79` · Landing: letras en las patrullas del torneo · P2
+### `[x] FE-79` · Landing: letras en las patrullas del torneo · P2
+_(Hecho. **Desvío:** la landing no mostraba «izquierda/derecha» (el `position` de `Tournaments.tsx:280` es el puesto del ranking) y el detalle público no mandaba `position`: se sumó a la lista blanca del detalle en proceso y publicado, con test de API. La próxima fecha sigue sin unidad ni lado (`BE-29`, con test que lo exige): ahí no hay letras. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/pages/Tournaments.tsx`, `landing.test.tsx`
 **Depende de:** `SH-23`.
 - La lista pública de patrullas muestra la letra de cada arquero en lugar de «izquierda/derecha». El detalle público ya pasa `unit` y `position` (`tournamentQueryService.ts:177`): sin cambio de backend; si faltara alguno, se suma a la lista blanca con su test.
 **DoD:** test de página con una patrulla de 4 y una de 3; celular sin scroll de costado.
+
+### `[x] FE-81` · WAFA: el editor respeta los turnos del armado · P1
+_(Agregada durante `FE-78`, aprobada por el autor el 2026-12-01.)_
+**Archivos:** `packages/shared/src/letras.ts` (`cuantosEnElPrimerTurno`), `packages/app/src/wafa/patrullas.ts`, `distribucion/TarjetaDePatrulla.tsx`, tests
+**Por qué:** el armado automático puede dejar el primer turno con un solo arquero (patrulla de tres: un recurvo y dos compuestos, o un senior y un escuela). El editor de WAFA partía siempre de a dos: mostraba al recurvo y a un compuesto en el mismo turno, avisaba un `H2` que no existía, al guardar cambiaba los turnos, y con las letras el papel de WAFA decía `A B C` y el teléfono del líder `A C D`.
+- El borrador guarda cuántos tiran en el primer turno según el servidor (`enTurnoAB`) y lo olvida al reacomodar esa patrulla.
+- Sin ese dato manda `cuantosEnElPrimerTurno` (`@bal/shared`, regla 2): dos de la misma categoría adelante tiran juntos; si no, el primero tira solo; con cuatro, siempre dos.
+**DoD:** tests vistos fallar primero: la patrulla de tres del armado se abre con sus turnos, sin violaciones, y se guarda igual; al sacarle a alguien el primer turno se recalcula; dos categorías en una patrulla de dos van en turnos distintos sin aviso; un turno mezclado de verdad (patrulla de cuatro) se sigue avisando.
 
 ### Hilo D — Editar la información de un torneo iniciado
 

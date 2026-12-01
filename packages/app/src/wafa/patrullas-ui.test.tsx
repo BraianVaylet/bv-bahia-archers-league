@@ -110,6 +110,32 @@ function renderPatrullas() {
   );
 }
 
+/** Una patrulla de cuatro (dos rasos y dos longbow) y otra de dos: subir a Díaz mezcla el turno AB. */
+function conTurnoMezclable() {
+  const p1 = PATRULLAS[0];
+  const p2 = PATRULLAS[1];
+  if (!p1 || !p2) throw new Error('faltan patrullas');
+  rutas['GET /api/admin/tournaments/t1/patrols?pins=1'] = () => ({
+    json: {
+      patrols: [
+        {
+          ...p1,
+          members: [
+            ...p1.members,
+            { ...miembro('c', 'Díaz', 'longbow'), unit: 'B' },
+            { ...miembro('d', 'Ruiz', 'longbow'), unit: 'B', position: 'derecha' },
+          ],
+        },
+        {
+          ...p2,
+          members: [miembro('e', 'Sosa'), { ...miembro('f', 'Vera'), position: 'derecha' }],
+        },
+      ],
+      violations: [],
+    },
+  });
+}
+
 // ── Lectura ──────────────────────────────────────────────────────────────────
 
 describe('composición', () => {
@@ -120,7 +146,7 @@ describe('composición', () => {
     const p1 = screen.getByTestId('patrulla-1');
 
     expect(p1.textContent).toMatch(/Pérez/);
-    expect(p1.textContent).toMatch(/Unidad A · tira primero/);
+    expect(p1.textContent).toMatch(/Turno AB · tira primero/);
     expect(p1.textContent).toMatch(/Arranca en el blanco 1/);
     // El color de estaca nunca va solo: lleva el nombre escrito.
     expect(p1.textContent).toMatch(/Estaca Azul/);
@@ -228,15 +254,13 @@ describe('edición manual', () => {
 
   // El admin conoce el terreno. La pantalla informa; la decisión es suya.
   it('AVISA en vivo sin bloquear el guardado', async () => {
+    conTurnoMezclable();
     renderPatrullas();
     await screen.findByTestId('patrulla-1');
 
-    // Se intercambian dos arqueros: quedan dos patrullas de 2 con las unidades
-    // mezcladas de categoría. Viola el reglamento, pero se puede correr.
-    fireEvent.click(screen.getByRole('button', { name: 'Mover a Ruiz a otra patrulla' }));
-    fireEvent.click(screen.getByRole('button', { name: /^A la 1/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mover a Pérez a otra patrulla' }));
-    fireEvent.click(screen.getByRole('button', { name: /^A la 2/ }));
+    // Díaz (longbow) sube al primer turno con Pérez (raso): turno mezclado de categoría.
+    // Viola el reglamento, pero se puede correr.
+    fireEvent.click(screen.getByRole('button', { name: 'Subir a Díaz' }));
 
     const avisos = screen.getByTestId('violaciones');
     expect(avisos.textContent).toMatch(/Podés guardarlas igual; queda registrado/);
@@ -272,17 +296,32 @@ describe('edición manual', () => {
    * unidad hace falta que caiga junto a otro: primero se vacía un lugar.
    */
   it('detecta una unidad con categorías mezcladas', async () => {
+    conTurnoMezclable();
+    renderPatrullas();
+    await screen.findByTestId('patrulla-1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Subir a Díaz' }));
+
+    expect(screen.getByTestId('violaciones').textContent).toMatch(/unidad A.*categorías distintas/);
+  });
+
+  /**
+   * `FE-81`: dos de categorías distintas en una patrulla de dos o tres **no** es un turno
+   * mezclado: cada uno tira en su turno, como los arma el armado automático.
+   */
+  it('dos categorías en una patrulla de dos tiran en turnos distintos, sin aviso', async () => {
     renderPatrullas();
     await screen.findByTestId('patrulla-1');
 
     fireEvent.click(screen.getByRole('button', { name: 'Mover a Ruiz a otra patrulla' }));
     fireEvent.click(screen.getByRole('button', { name: /^A la 1/ }));
-
-    // Ahora la patrulla 2 tiene sólo a Díaz (longbow): Pérez (raso) cae al lado.
     fireEvent.click(screen.getByRole('button', { name: 'Mover a Pérez a otra patrulla' }));
     fireEvent.click(screen.getByRole('button', { name: /^A la 2/ }));
 
-    expect(screen.getByTestId('violaciones').textContent).toMatch(/unidad A.*categorías distintas/);
+    expect(screen.queryByTestId('violaciones')).toBeNull();
+    const p2 = screen.getByTestId('patrulla-2');
+    expect(p2.textContent).toMatch(/Turno AB/);
+    expect(p2.textContent).toMatch(/Turno CD/);
   });
 
   it('NO deja guardar una patrulla de más de 4: el servidor la rechazaría', async () => {
@@ -649,17 +688,61 @@ describe('la ficha del arquero en la patrulla', () => {
   });
 
   /**
-   * **Las unidades se ven como tales.** `A` y `B` no son un detalle de
-   * implementación: la `A` tira primero, y el líder necesita saber a quién le
-   * toca antes de llamar a nadie.
+   * **Las unidades se ven como tales.** La primera tira primero, y el líder necesita saber a quién
+   * le toca antes de llamar a nadie. En pantalla se llaman «Turno AB» y «Turno CD» (`FE-78`).
    */
-  it('cada unidad lleva su letra, y la A dice que tira primero', async () => {
+  it('cada unidad dice su turno, y la primera dice que tira primero', async () => {
     renderPatrullas();
     await screen.findByTestId('patrulla-1');
 
     const patrulla = screen.getByTestId('patrulla-1');
-    expect(patrulla.textContent).toMatch(/Unidad A/);
+    expect(patrulla.textContent).toMatch(/Turno AB/);
     expect(patrulla.textContent).toMatch(/tira primero/);
+    expect(patrulla.textContent).not.toMatch(/Unidad/);
+  });
+
+  /** `FE-78`, Fase 14: la letra es el lugar del arquero (turno y lado), y sale del orden. */
+  it('una patrulla de tres con el primer turno de uno muestra A, C y D, sin aviso (`FE-81`)', async () => {
+    const p1 = PATRULLAS[0];
+    const p2 = PATRULLAS[1];
+    if (!p1 || !p2) throw new Error('faltan patrullas');
+    rutas['GET /api/admin/tournaments/t1/patrols?pins=1'] = () => ({
+      json: {
+        patrols: [
+          {
+            ...p1,
+            members: [
+              miembro('r', 'Recurvo', 'recurvo', 'roja'),
+              { ...miembro('c1', 'CompuestoUno', 'compuesto', 'roja'), unit: 'B' },
+              {
+                ...miembro('c2', 'CompuestoDos', 'compuesto', 'roja'),
+                unit: 'B',
+                position: 'derecha',
+              },
+            ],
+          },
+          p2,
+        ],
+        violations: [],
+      },
+    });
+    renderPatrullas();
+    await screen.findByTestId('patrulla-1');
+
+    const letraDe = (apellido: string) =>
+      screen.getByTestId(`miembro-${apellido}`).querySelector('[data-letra]')?.textContent;
+    expect(['Recurvo', 'CompuestoUno', 'CompuestoDos'].map(letraDe)).toEqual(['A', 'C', 'D']);
+    expect(screen.queryByTestId('violaciones')).toBeNull();
+  });
+
+  it('cada arquero lleva su letra', async () => {
+    renderPatrullas();
+    await screen.findByTestId('patrulla-1');
+
+    const letraDe = (apellido: string) =>
+      screen.getByTestId(`miembro-${apellido}`).querySelector('[data-letra]')?.textContent;
+    expect(letraDe('Pérez')).toBe('A');
+    expect(letraDe('Gómez')).toBe('B');
   });
 });
 

@@ -17,6 +17,9 @@ import {
   ESTADO_DE_TORNEO,
   formatearFecha,
   formatearMonto,
+  LETRAS_DE_PATRULLA,
+  type LetraDePatrulla,
+  lugarEnLaPatrulla,
   type Modality,
   type ParteDeModalidad,
   rankByCategory,
@@ -545,13 +548,24 @@ export function TournamentPage() {
                   «Tradicional» más un nombre completo más el chip sigue sin
                   entrar a 320 px.
                 */}
-                        {p.members.map((m) => (
+                        {miembrosPorLetra(p.members).map(({ m, lugar }) => (
                           <li
                             key={`${m.lastName}-${m.firstName}`}
                             className="flex flex-col gap-0.5"
                           >
                             <div className="flex items-baseline gap-2 min-w-0">
+                              {/* `FE-79`: la letra es el lugar del arquero (turno y lado). */}
+                              {lugar && (
+                                <span
+                                  data-letra
+                                  aria-hidden="true"
+                                  className="grid h-7 w-7 shrink-0 place-self-center place-items-center rounded-[var(--radius-sm)] border-2 border-[var(--line-strong)] font-display font-extrabold leading-none"
+                                >
+                                  {lugar.letra}
+                                </span>
+                              )}
                               <span className="min-w-0 truncate">
+                                {lugar && <span className="sr-only">Arquero {lugar.letra}: </span>}
                                 {m.lastName}, {m.firstName}
                               </span>
                               <span className="shrink-0">
@@ -583,6 +597,23 @@ export function TournamentPage() {
 }
 
 // ── Piezas de la ficha del torneo ────────────────────────────────────────────
+
+type MiembroDePatrulla = TorneoDetalle['patrols'][number]['members'][number];
+
+/**
+ * Los arqueros de una patrulla con su letra, de la `A` a la `D` (`FE-79`). Una próxima fecha no
+ * trae unidad ni lado (`BE-29`): sin letra, quedan en el orden en que vinieron.
+ */
+function miembrosPorLetra(members: readonly MiembroDePatrulla[]) {
+  const orden = (l: LetraDePatrulla | undefined) =>
+    l === undefined ? LETRAS_DE_PATRULLA.length : LETRAS_DE_PATRULLA.indexOf(l);
+  return members
+    .map((m) => ({
+      m,
+      lugar: m.unit && m.position ? lugarEnLaPatrulla(m.unit, m.position) : null,
+    }))
+    .sort((a, b) => orden(a.lugar?.letra) - orden(b.lugar?.letra));
+}
 
 /**
  * El estado del torneo, resaltado.

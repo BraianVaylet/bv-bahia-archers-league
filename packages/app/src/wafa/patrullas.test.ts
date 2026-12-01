@@ -110,6 +110,56 @@ describe('unidadesDe', () => {
   });
 });
 
+/**
+ * `FE-81`, Fase 14: el armado automático puede dejar el primer turno con **un** arquero (una
+ * patrulla de tres: un recurvo y dos compuestos). El editor partía siempre de a dos y esa patrulla
+ * se veía con el recurvo y un compuesto en el mismo turno, avisaba un `H2` que no existía y, al
+ * guardar, cambiaba los turnos: la letra impresa no coincidía con la del teléfono del líder.
+ */
+describe('los turnos que guardó el servidor', () => {
+  const deTres = () =>
+    patrulla(1, [
+      miembro({ id: 'r', category: 'recurvo', stake: 'roja', unit: 'A', position: 'izquierda' }),
+      miembro({ id: 'c1', category: 'compuesto', stake: 'roja', unit: 'B', position: 'izquierda' }),
+      miembro({ id: 'c2', category: 'compuesto', stake: 'roja', unit: 'B', position: 'derecha' }),
+    ]);
+
+  it('se respetan al abrir el editor', () => {
+    const [b] = borradorDe([deTres()]);
+    if (!b) throw new Error('falta la patrulla');
+
+    const unidades = unidadesDe(b.miembros, b.enTurnoAB);
+    expect(unidades.map((u) => u.members.map((m) => m.id))).toEqual([['r'], ['c1', 'c2']]);
+  });
+
+  it('no avisan un H2 que no existe, y se guardan igual', () => {
+    const borrador = borradorDe([deTres(), patrulla(2, [miembro(), miembro()])]);
+
+    expect(violacionesDe(borrador)).toEqual([]);
+    expect(cuerpoDeDistribucion(borrador).patrols[0]?.units).toEqual([
+      { label: 'A', members: ['r'] },
+      { label: 'B', members: ['c1', 'c2'] },
+    ]);
+  });
+
+  it('al reacomodar la patrulla, el primer turno se recalcula por categoría', () => {
+    const borrador = borradorDe([deTres(), patrulla(2, [miembro(), miembro()])]);
+    const [p1] = moverArquero(borrador, 'c2', 2);
+    if (!p1) throw new Error('falta la patrulla');
+
+    // Quedan el recurvo y un compuesto: cada uno tira en su turno.
+    expect(unidadesDe(p1.miembros, p1.enTurnoAB).map((u) => u.members.map((m) => m.id))).toEqual([
+      ['r'],
+      ['c1'],
+    ]);
+  });
+
+  it('sin turnos guardados, dos de la misma categoría adelante tiran juntos', () => {
+    const tres = [miembro(), miembro(), miembro({ category: 'longbow' })];
+    expect(unidadesDe(tres).map((u) => u.members.length)).toEqual([2, 1]);
+  });
+});
+
 // ── Mover ────────────────────────────────────────────────────────────────────
 
 describe('moverArquero', () => {

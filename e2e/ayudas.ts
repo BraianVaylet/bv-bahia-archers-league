@@ -185,7 +185,7 @@ export async function cargarBlanco(
   await tarjetas.nth(posicion).click();
 
   const completos = page.getByText('Puntaje completo');
-  const tarjetasDeArquero = page.getByRole('button', { name: /Unidad [AB]/ });
+  const tarjetasDeArquero = page.getByRole('button', { name: /Turno (AB|CD)/ });
 
   // Que haya arqueros ANTES de contarlos: `count()` no reintenta y devolvería 0
   // si la lista todavía no renderizó.

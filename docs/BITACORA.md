@@ -14,6 +14,19 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `SH-23`, `FE-77`, `FE-78`, `FE-79`, `FE-81` — Letras de la patrulla
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `patrullas/sh-23-letras` (incluye el commit del plan de la Fase 14).
+
+Cada arquero de la patrulla muestra su letra (`A`, `B`, `C`, `D`) en WAFL (cada blanco), en WAFA (tarjeta de patrulla, que es lo que se imprime) y en la landing (patrullas de un torneo en proceso o publicado). En pantalla la unidad pasa a llamarse «Turno AB» / «Turno CD»; en el código y en la base sigue siendo `unit: 'A' | 'B'`, sin migración.
+
+**Decisiones:** la letra es el **lugar** (turno y lado), no un orden: una patrulla de tres cuyo primer turno es de un solo arquero queda `A`, `C`, `D`. El plan decía `A B C`; se corrigió porque la letra tiene que decir dónde se para cada uno (pedido del autor). `CLAUDE.md` y `DOMAIN_WA.md` §5 suman «Letra» y «Turno».
+**Desvíos:** ver los `[x]` de `FE-78` y `FE-79` en el plan. El detalle público suma `position` a cada arquero (en proceso y publicado; la próxima fecha sigue sin unidad ni lado).
+**Encontrado y arreglado (`FE-81`, aprobado por el autor):** el editor de patrullas de WAFA partía los turnos siempre de a dos. Una patrulla de tres del armado automático (un recurvo y dos compuestos) se abría con un turno mezclado, un aviso `H2` falso y, si se guardaba, con los turnos cambiados. Ahora el borrador respeta los turnos del servidor y, al reacomodar, los recalcula con `cuantosEnElPrimerTurno` (la misma regla del armado: cada turno, una categoría).
+**Tests:** shared +11 (`letras.test.ts`; los de patrullas armadas se vieron fallar rompiendo la función a propósito); app: letras en WAFL (patrulla de tres → `A C D`), letras y turnos en WAFA, la patrulla de tres del armado sin aviso, `H2` real en una patrulla de cuatro; landing: letras ordenadas; API: lista blanca del detalle en proceso con `unit` y `position`.
+
+---
+
 ## 2026-12-01 · `FE-66` — Textos de la landing y «Más info»
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/fe-66-textos`; **textos aprobados por el autor el 2026-12-01** (decisión 9 de la Fase 13).
