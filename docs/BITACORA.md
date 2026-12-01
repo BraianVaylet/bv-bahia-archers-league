@@ -14,6 +14,23 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · Ajuste — «Arena» en la fila de las pestañas del torneo
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/arena-en-pestanas`. Pedido del autor.
+
+El botón «Arena · comparar dos arqueros», que iba debajo de la cabecera, pasa a llamarse «Arena» y va en la misma fila que «Puntajes», «Info» y «Estadísticas». «Información» pasa a «Info» para hacerle lugar.
+
+**Decisiones:**
+- **Fuera del `tablist`:** Arena va en la fila, pero no como pestaña. Es otra página, no una vista del torneo. Adentro del patrón de WAI-ARIA, las flechas la recorrerían y el lector anunciaría una pestaña que navega. Lleva la piel de una pestaña sin elegir y un chevron que dice que lleva a otro lado. El chevron se esconde debajo de 360 px.
+- **Ancho según el texto:** con las cuatro del mismo ancho, «Estadísticas» se cortaba a 360 px; lo encontró el E2E. `Pestañas` suma la opción `ajustarAlTexto` (`flex-auto`): cada pestaña toma el ancho de su texto y reparte el sobrante. El ranking no la usa y no cambia.
+- La decisión 3 de la Fase 15 (accesos) sigue igual: cambian el lugar y el texto del botón, no cuándo aparece.
+
+**Tests:**
+- landing 239 y ui 599.
+- E2E: `fase-15` verifica que ningún rótulo de la fila quede cortado a 360 ni a 320 px. `fase-10` y `fase-12` pasan a buscar la pestaña «Info».
+
+---
+
 ## 2026-12-01 · `FE-73` — El autor confirma la excepción a la regla 8
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `docs/fe-73-confirmada`. Es solo documentación: el código ya estaba en `main` desde el 2026-11-30.

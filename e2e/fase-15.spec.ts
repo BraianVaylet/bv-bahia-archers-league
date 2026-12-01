@@ -95,6 +95,22 @@ test('Arena: del torneo a la comparación, en un celular de 360 px', async ({
 
   // 1. Desde la página del torneo publicado, «Arena» → elegir A y B → «Comparar».
   await page.goto(`/torneos/${tournamentId}`);
+  // Arena va en la fila de las pestañas: a 360 y a 320 px ningún rótulo queda cortado con «…».
+  const fila = page
+    .getByRole('tablist', { name: 'Secciones del torneo' })
+    .locator('..')
+    .locator('..');
+  for (const ancho of [360, 320]) {
+    await page.setViewportSize({ width: ancho, height: 780 });
+    const cortados = await fila
+      .locator('span.truncate')
+      .evaluateAll((els) =>
+        els.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent),
+      );
+    expect(cortados, `rótulos cortados a ${ancho} px`).toEqual([]);
+    await fila.screenshot({ path: `${CAPTURAS}/pestanas-${ancho}.png` });
+  }
+  await page.setViewportSize({ width: 360, height: 780 });
   await page.getByTestId('acceso-arena').click();
   await page.getByLabel('Arquero A').selectOption(primero.id);
   await page.getByLabel('Arquero B').selectOption(segundo.id);

@@ -188,7 +188,7 @@ Arena compara el torneo de dos arqueros, como las páginas que comparan dos celu
 **Quién y cuándo.** Solo en torneos **publicados**, porque antes no hay tarjeta pública. Los dos tienen que ser arqueros distintos de la **misma categoría**: tiran desde la misma estaca, así que el puntaje se compara sin vueltas. El selector «Arquero B» lista solo a los de la categoría de A. Si en la categoría no hay nadie más, lo dice y «Comparar» no se habilita.
 
 **Accesos.** Se puede entrar de tres maneras:
-- El botón «Arena · comparar dos arqueros» en la página del torneo.
+- «Arena», en la fila de «Puntajes», «Info» y «Estadísticas» de la página del torneo. Es un enlace a otra página y no una pestaña más (2026-12-01).
 - «Comparar con…» en la tarjeta de un arquero, que lo pone como A.
 - El link: `?a=<participación>&b=<participación>` abre la comparación hecha. «Compartir esta comparación» usa la hoja de compartir del teléfono y, si no hay, copia el link.
 
