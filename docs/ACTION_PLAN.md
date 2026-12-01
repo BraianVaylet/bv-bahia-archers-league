@@ -1477,7 +1477,8 @@ _(Hecho. Un animal que se archivó **después** de ponerlo en un blanco se conse
 - Sin migración: los torneos existentes leen los campos como `null`.
 **DoD:** tests: animal inexistente o archivado → error con `code`; el nombre viene de la base aunque el request mande otro; editar el animal de un blanco con puntajes funciona y cambiar sus flechas no; detalle público y sesión de WAFL incluyen los campos; `FUNCTIONAL.md`; `/security-review`.
 
-### `[ ] FE-68` · WAFA: sección «Animales» · P1
+### `[x] FE-68` · WAFA: sección «Animales» · P1
+_(Hecho. **Desvío:** archivar **no** pide confirmación, ni siquiera con el animal en uso: el catálogo no sabe en qué torneos está (cada blanco tiene su copia), y archivar es reversible y no cambia ningún torneo. «Animales» se sumó a `e2e/objetivos-tactiles.spec.ts` en vez de una captura suelta. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/app/src/wafa/pages/Animales.tsx` (nuevo), `WafaApp.tsx` (ruta `/wafa/animales`), `pages/Home.tsx` (enlace), test
 **Depende de:** `BE-40`.
 - Lista de animales activos y, aparte, los archivados. Alta con un campo, renombrar en el lugar, archivar y reactivar. `Cargando forma="lista"` mientras carga; error con «Reintentar».

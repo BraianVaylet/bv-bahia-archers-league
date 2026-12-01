@@ -88,6 +88,13 @@ async function demasiadoChicos(pagina: import('@playwright/test').Page): Promise
 test('en WAFA nada tocable baja de 44 px', async ({ page, request }) => {
   const api = await adminApi(request);
   const { tournamentId } = await torneoIniciado(api, { nombre: 'objetivos tactiles' });
+  // `FE-68`: un animal activo y uno archivado, para que la pantalla tenga todos sus botones.
+  const sufijo = Date.now().toString(36);
+  await api.post('/api/admin/animals', { nombre: `Ciervo ${sufijo}` });
+  const { animal: archivado } = await api.post<{ animal: { id: string } }>('/api/admin/animals', {
+    nombre: `Oso ${sufijo}`,
+  });
+  await api.post(`/api/admin/animals/${archivado.id}/archive`);
 
   await page.setViewportSize(CELULAR);
 
@@ -105,6 +112,7 @@ test('en WAFA nada tocable baja de 44 px', async ({ page, request }) => {
     '/app/wafa',
     '/app/wafa/arqueros',
     '/app/wafa/temporadas',
+    '/app/wafa/animales',
     '/app/wafa/ranking',
     `/app/wafa/torneos/${tournamentId}`,
     `/app/wafa/torneos/${tournamentId}/pagos`,
@@ -113,6 +121,10 @@ test('en WAFA nada tocable baja de 44 px', async ({ page, request }) => {
   for (const ruta of pantallas) {
     await page.goto(ruta);
     await page.waitForLoadState('networkidle');
+    // Sin la ruta, WAFA vuelve al inicio y la medición pasaría sobre otra pantalla.
+    if (ruta.endsWith('/animales')) {
+      await expect(page.getByTestId('animales-archivados')).toBeVisible();
+    }
 
     const chicos = await demasiadoChicos(page);
     expect(chicos, `${ruta} tiene objetivos táctiles por debajo de ${MINIMO} px`).toEqual([]);

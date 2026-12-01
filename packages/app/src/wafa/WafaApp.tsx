@@ -12,6 +12,7 @@ import { Cargando } from '@bal/ui';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Screen } from '../components/ui.js';
 import { useSalidaBloqueada } from '../components/useSalidaBloqueada.js';
+import { AnimalesPage } from './pages/Animales.js';
 import { ArchersPage } from './pages/Archers.js';
 import { ChangePasswordPage } from './pages/ChangePassword.js';
 import { CorregirPage } from './pages/Corregir.js';
@@ -69,6 +70,7 @@ export function WafaApp() {
       <Route path="/" element={<HomePage onSalir={() => void salir()} />} />
       <Route path="/arqueros" element={<ArchersPage onVolver={alInicio} />} />
       <Route path="/temporadas" element={<SeasonsPage onVolver={alInicio} />} />
+      <Route path="/animales" element={<AnimalesPage onVolver={alInicio} />} />
       <Route path="/ranking" element={<RankingPage onVolver={alInicio} />} />
       {/* Recién creado el torneo se va derecho a las patrullas: es lo primero
           que el admin quiere revisar, y lo único editable antes de arrancar. */}

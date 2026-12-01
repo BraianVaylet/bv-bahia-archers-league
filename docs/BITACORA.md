@@ -30,6 +30,21 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `FE-68` — WAFA: sección «Animales»
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `wafa/fe-68-animales`. Sin cambios de backend.
+
+Pantalla `/wafa/animales`, con acceso desde el inicio (ícono de la modalidad 3D): alta, lista de activos con «Renombrar» (en el lugar) y «Archivar», y aparte los archivados con «Reactivar». Usa las rutas de `BE-40`.
+
+**Decisiones:**
+- Un nombre repetido muestra el mensaje del servidor (`ANIMAL_DUPLICATE`) y **no borra lo escrito**, para corregirlo sin volver a tipear.
+- Los botones de cada fila llevan el nombre en su `aria-label` («Archivar Jabalí»): un lector de pantalla oye a qué animal se refiere cada «Archivar».
+
+**Desvíos:** ver el `[x]` de `FE-68` en el plan (sin confirmación al archivar).
+**Tests:** app 801 (6 nuevos en `animales-ui.test.tsx`: activos y archivados aparte, alta, duplicado con el error del servidor, archivar y reactivar, renombrar, lista vacía; más «Animales» en los accesos del inicio). `e2e/objetivos-tactiles.spec.ts` mide «Animales» a 360 px con un activo y un archivado, y exige que la pantalla esté (sin la ruta, WAFA vuelve al inicio y la medición pasaría igual): verde. Captura revisada a 360 px. WAFA 142,25 / 145 KB (+0,95).
+
+---
+
 ## 2026-11-30 · `BE-41` — El torneo guarda y expone cara, distancia y animal
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `api/be-41-blancos`. Sin migración: los torneos de antes leen los tres datos como ausentes.

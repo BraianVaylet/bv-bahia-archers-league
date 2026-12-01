@@ -16,6 +16,7 @@ import {
 } from '@bal/shared';
 import {
   Cargando,
+  ICONO_DE_MODALIDAD,
   type Icono,
   IconoAgregar,
   IconoArqueros,
@@ -64,7 +65,7 @@ export interface TournamentRow {
 const ORDEN: readonly TournamentStatus[] = ['en_proceso', 'sin_iniciar', 'completado', 'publicado'];
 
 /**
- * Los tres accesos del inicio, con su dato **si no hace falta pedir nada para tenerlo**
+ * Los accesos del inicio, con su dato **si no hace falta pedir nada para tenerlo**
  * (`DISENO.md` §5.4): no se agrega ningún endpoint para esto. Las categorías son del dominio; la
  * cantidad de arqueros y la temporada activa piden una consulta, así que van sólo con el nombre.
  */
@@ -77,6 +78,8 @@ const ACCESOS: readonly { a: string; nombre: string; icono: Icono; dato?: string
     icono: IconoPodio,
     dato: `${BOW_CATEGORIES.length} categorías`,
   },
+  // `FE-68`: el catálogo del selector de animal; el ícono es el de la modalidad 3D.
+  { a: '/wafa/animales', nombre: 'Animales', icono: ICONO_DE_MODALIDAD['3d'] },
 ];
 
 /** Qué hay que hacer con un torneo que todavía no arrancó. */
