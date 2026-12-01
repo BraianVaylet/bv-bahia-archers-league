@@ -25,11 +25,15 @@ const colorDe = (b: BlancoEnArena) =>
 
 const pct = (n: number | null) => (n === null ? '—' : `${n}%`);
 
-/** «Pérez ganó 8 blancos; Gómez, 3; empataron 1.» */
+/** «Ana Pérez ganó 8 blancos; Luis Gómez, 3; empataron 1.» Sin empates, lo dice así. */
 export function lecturaDelConteo(d: Datos, a: string, b: string): string {
   const { ganados } = d;
   const blancos = (n: number) => (n === 1 ? '1 blanco' : `${n} blancos`);
-  return `${a} ganó ${blancos(ganados.a)}; ${b}, ${ganados.b}; empataron ${ganados.empates}.`;
+  const empates =
+    ganados.empates === 0
+      ? 'sin empates'
+      : `${ganados.empates === 1 ? 'empataron 1' : `empataron ${ganados.empates}`}`;
+  return `${a} ganó ${blancos(ganados.a)}; ${b}, ${ganados.b}; ${empates}.`;
 }
 
 function Lado({ blanco, lado }: { readonly blanco: BlancoEnArena; readonly lado: 'a' | 'b' }) {

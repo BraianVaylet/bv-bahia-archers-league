@@ -28,8 +28,13 @@ import type { Resultado, TorneoDetalle } from './torneo/tipos.js';
 
 type ArqueroDelTorneo = Resultado & { readonly id: string };
 
+/** En una lista, «Pérez, Ana»: se busca por apellido. */
 const nombreDe = (r: { readonly firstName: string; readonly lastName: string }) =>
   `${r.lastName}, ${r.firstName}`;
+
+/** En una frase, «Ana Pérez»: con la coma, «Pérez, Ana ganó 1 blanco; Gómez, Ana, 1» no se lee. */
+const nombreEnFrase = (r: { readonly firstName: string; readonly lastName: string }) =>
+  `${r.firstName} ${r.lastName}`;
 
 const CAMPO =
   'min-h-[44px] w-full px-3 text-base rounded-[var(--radius-md)] border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)]';
@@ -200,7 +205,7 @@ function Duelo({
   readonly a: ArqueroDelTorneo;
   readonly b: ArqueroDelTorneo;
 }) {
-  const duelo = useDuelo(torneoId, a.id, b.id, { a: nombreDe(a), b: nombreDe(b) });
+  const duelo = useDuelo(torneoId, a.id, b.id, { a: nombreEnFrase(a), b: nombreEnFrase(b) });
   const titulo = tituloDelDuelo(a, b, torneo);
 
   if (duelo.error !== undefined) {
@@ -224,16 +229,21 @@ function Duelo({
   const ladoA: LadoEnPantalla = {
     arquero: enArena(a.id, duelo.datos.a),
     tarjeta: duelo.datos.a,
-    nombre: nombreDe(a),
+    nombre: nombreEnFrase(a),
   };
   const ladoB: LadoEnPantalla = {
     arquero: enArena(b.id, duelo.datos.b),
     tarjeta: duelo.datos.b,
-    nombre: nombreDe(b),
+    nombre: nombreEnFrase(b),
   };
   const comparacion = compararEnArena(ladoA.arquero, ladoB.arquero);
   return (
-    <div className="flex flex-col gap-6" data-testid="duelo">
+    <div
+      // La cabecera del duelo es fija y mide ~11rem a 360 px: sin esto, el foco con Tab puede quedar debajo de
+      // ella (WCAG 2.4.11). El `scroll-padding-top` global sólo cubre el encabezado del sitio.
+      className="flex flex-col gap-6 [&_:is(a,button,summary,select,[tabindex])]:scroll-mt-48"
+      data-testid="duelo"
+    >
       <CabeceraDelDuelo a={ladoA} b={ladoB} comparacion={comparacion} />
       <Compartir titulo={titulo} />
       <Comparacion a={ladoA} b={ladoB} comparacion={comparacion} />
