@@ -179,6 +179,32 @@ Lo que la landing explica plegado al lado de cada número (`FE-64`, con `MasInfo
 | **Por qué falta alguien** | Los arqueros sin puntaje no entran en las estadísticas (`SH-19`). | «Estadísticas» |
 | **Ranking** | Ver «¿Cómo se arma el ranking?» (`FE-66`). | Portada |
 
+---
+
+### 5.6 Arena: dos arqueros cara a cara — `2026-12-01`
+
+Arena compara el torneo de dos arqueros, como las páginas que comparan dos celulares (Fase 15, `SH-25`..`TEST-10`). La ruta es `/torneos/:id/arena`.
+
+**Quién y cuándo.** Solo en torneos **publicados**, porque antes no hay tarjeta pública. Los dos tienen que ser arqueros distintos de la **misma categoría**: tiran desde la misma estaca, así que el puntaje se compara sin vueltas. El selector «Arquero B» lista solo a los de la categoría de A. Si en la categoría no hay nadie más, lo dice y «Comparar» no se habilita.
+
+**Accesos.** Se puede entrar de tres maneras:
+- El botón «Arena · comparar dos arqueros» en la página del torneo.
+- «Comparar con…» en la tarjeta de un arquero, que lo pone como A.
+- El link: `?a=<participación>&b=<participación>` abre la comparación hecha. «Compartir esta comparación» usa la hoja de compartir del teléfono y, si no hay, copia el link.
+
+Un parámetro que no sirve (otra categoría, un id que no es del torneo) se descarta con un aviso y no rompe la página.
+
+**Qué se compara.** Todo sale de las dos tarjetas públicas (§5.3), sin backend nuevo:
+- Resumen: puntaje, `%`, Máx, 2°, `X` (solo si hubo 18 m o aire libre) y `M`.
+- Puntos sobre el promedio de su categoría.
+- El blanco más fácil y el más difícil de cada uno.
+- `%` por modalidad, si hubo más de una en común.
+- Blanco a blanco, emparejados **por número** y no por orden de tiro.
+
+En cada fila queda arriba el que tiene más, salvo en `M`, donde queda arriba el que tiene menos. En el más difícil gana el `%` más alto: al que menos se le complicó. Un empate no marca a nadie. Arriba de todo va un marcador: cuántas filas ganó cada uno. No hay un «ganador» general, porque el puntaje ya dice quién quedó adelante.
+
+**Cómo se ve.** Dos columnas alrededor de un eje: A siempre a la izquierda y B a la derecha. Los identifica el lado, nunca un color. En el eje, una flecha apunta al que quedó arriba y su valor va en negrita. Cada fila tiene una frase para el lector de pantalla («Mejor: Pérez»). Los nombres y el marcador quedan fijos arriba al bajar. Se probó a 320 y 360 px sin scroll de costado.
+
 ## 6. WAFA — Web App for Admin
 
 Requiere sesión de administrador. Funciona **online**; puede leer datos cacheados sin conexión pero no crear ni editar.

@@ -9,6 +9,7 @@
  * Ver `docs/DOMAIN_WA.md`.
  */
 
+export * from './arena.js';
 export * from './compartir.js';
 export * from './constants.js';
 export * from './datosDelBlanco.js';

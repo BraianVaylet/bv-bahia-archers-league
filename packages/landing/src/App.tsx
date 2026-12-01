@@ -26,6 +26,8 @@ import { TournamentPage, TournamentsPage } from './pages/Tournaments.js';
 const ScorecardPage = lazy(() =>
   import('./pages/Scorecard.js').then((m) => ({ default: m.ScorecardPage })),
 );
+// `FE-82`: Arena se carga bajo demanda; la portada no paga su peso.
+const ArenaPage = lazy(() => import('./pages/Arena.js').then((m) => ({ default: m.ArenaPage })));
 const ArcherPage = lazy(() => import('./pages/Archer.js').then((m) => ({ default: m.ArcherPage })));
 const ArchersPage = lazy(() =>
   import('./pages/Archers.js').then((m) => ({ default: m.ArchersPage })),
@@ -94,6 +96,7 @@ export function App() {
                 <Route path="/ranking" element={<RankingPage />} />
                 <Route path="/torneos" element={<TournamentsPage />} />
                 <Route path="/torneos/:id" element={<TournamentPage />} />
+                <Route path="/torneos/:id/arena" element={<ArenaPage />} />
                 <Route
                   path="/torneos/:id/participantes/:participantId"
                   element={<ScorecardPage />}

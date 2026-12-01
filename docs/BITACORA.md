@@ -14,6 +14,33 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `SH-25`, `SH-26`, `FE-82`..`FE-85`, `TEST-10` — Arena
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `arena/fase-15`. `FE-86` («La carrera») y `FE-87` (flechas lado a lado), las dos P2, quedan pendientes.
+
+Arena compara a dos arqueros de la misma categoría en un torneo publicado. La ruta es `/torneos/:id/arena` y se carga bajo demanda (un chunk de 6 KB gz; la landing queda en 101 de 120 KB). Se entra desde un botón en el torneo, desde «Comparar con…» en la tarjeta o con un link `?a=&b=`. Muestra dos columnas alrededor de un eje, la cabecera fija con el marcador y el gráfico enfrentado blanco a blanco. No hay backend nuevo: son el detalle y dos tarjetas públicas, pedidas en paralelo.
+
+**Decisiones:**
+- Quién quedó arriba en cada fila lo decide `compararEnArena`, en `@bal/shared`. Su tabla `MAS_ES_MEJOR` es cerrada: sumar una fila sin decidir su dirección no compila.
+- El marcador y el conteo de blancos usan la misma función (`contar`).
+- El título de la pestaña («Pérez vs. Gómez · torneo») se decide en la página y no en el duelo: el efecto del padre corre después y lo pisaba.
+
+**Desvíos:**
+- **Decisión 7:** la marca del ganador es una flecha sobre el eje y no un `▲` junto al valor. Quedó documentado como patrón en `DESIGN_SYSTEM.md` §6.10.
+- **Esqueleto de carga:** se usa el `detalle` que ya existía, no uno de dos columnas.
+
+**Encontrado:** el E2E falló porque el `<label>` envolvía al `<select>` y el nombre accesible sumaba el texto de las opciones. El de B («…elegí al arquero A») también se encontraba buscando «Arquero A». Ahora el label va al lado.
+
+**Tests:** shared +21 (592 en total), landing +17 (234), E2E `fase-15` con 2 escenarios, verdes. Capturas a 360 y 320 px, en claro y oscuro, sin scroll de costado.
+
+**Pendiente:**
+- `FE-86` y `FE-87`.
+- Correr el E2E en iPhone SE y Pixel 5.
+- `web-design-guidelines` sobre la pantalla.
+- `/security-review` antes del merge (entrada nueva por la URL, aunque sea de solo lectura).
+
+---
+
 ## 2026-12-01 · Ajuste — Medallas del podio en los puntajes del torneo
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/medallas-del-podio`. Pedido del autor.

@@ -1729,7 +1729,8 @@ _(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se
 
 ### Hilo A — Dominio
 
-### `[ ] SH-25` · Dominio: qué compara Arena y quién quedó arriba · **TDD**
+### `[x] SH-25` · Dominio: qué compara Arena y quién quedó arriba · **TDD**
+_(Hecho. Vive en `arena.ts`. «Por modalidad» se ordena por `MODALITIES`, como `resumenDeTarjeta`, no por el recorrido. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/shared/src/arena.ts` (nuevo), `arena.test.ts`, `index.ts`, `docs/DOMAIN_WA.md` §10
 **Referencia:** decisiones 1, 4, 6 y 10
 - `puedenEnfrentarse(a, b)` → `{ ok: true } | { ok: false, code: 'MISMO_ARQUERO' | 'CATEGORIAS_DISTINTAS' }`. Errores tipados, sin strings sueltos.
@@ -1737,7 +1738,8 @@ _(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se
 - Los extremos de cada arquero salen de `extremosDelRecorrido` sobre sus propios blancos: ninguna fórmula nueva.
 **DoD:** tests vistos fallar primero: más es mejor y `M` al revés; empate exacto; sin `X` la fila no existe ni cuenta; una modalidad que sólo uno tiró no se compara; arquero con 0 → fila de categoría sin ganador; el marcador suma lo de las filas; `puedenEnfrentarse` rechaza mismo id y categorías distintas; `DOMAIN_WA.md` §10 lo dice.
 
-### `[ ] SH-26` · Dominio: blanco a blanco · **TDD**
+### `[x] SH-26` · Dominio: blanco a blanco · **TDD**
+_(Hecho. Vive en `arena.ts`. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/shared/src/arena.ts`, `arena.test.ts`
 **Referencia:** decisión 9
 - `blancoABlanco(filasA, filasB)` → por número de blanco `{ index, modality, pctA, pctB, diferencia, mejor }`, en el orden del recorrido, y el conteo `{ ganadosA, ganadosB, empates }`.
@@ -1746,7 +1748,8 @@ _(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se
 
 ### Hilo B — Landing
 
-### `[ ] FE-82` · Ruta y selectores de Arena · P1
+### `[x] FE-82` · Ruta y selectores de Arena · P1
+_(Hecho. **Desvíos:** mientras cargan las dos tarjetas se usa el esqueleto `detalle` de `Cargando`, no uno de dos columnas. El tipo de la tarjeta pública pasó a `lib/tarjetaPublica.ts`, compartido con la tarjeta. **Encontrado en el E2E:** con el `<label>` envolviendo al `<select>`, el nombre accesible sumaba el texto de las opciones; ahora el label va al lado. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/pages/Arena.tsx` (nuevo), `App.tsx`, `arena.test.tsx` (nuevo)
 **Depende de:** `SH-25`.
 - Ruta `/torneos/:id/arena`, **cargada con `lazy`**, como la pestaña de estadísticas: la portada no paga el peso de Arena (presupuesto de la landing, 120 KB).
@@ -1756,7 +1759,8 @@ _(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se
 - Las dos tarjetas se piden en paralelo (`Promise.all` de dos `useRecurso` o un hook `useArena`); mientras cargan, el esqueleto `Cargando` (`FE-65`) con la forma de dos columnas.
 **DoD:** tests de página: sin publicar no ofrece comparar; B se filtra por la categoría de A y se vacía al cambiar A de categoría; categoría con un solo arquero; «Comparar» escribe `?a=&b=`; abrir con la URL ya compara; un `b` de otra categoría se descarta con aviso; un id inválido no rompe; una tarjeta que falla muestra cuál y reintentar. Presupuesto de la landing verde.
 
-### `[ ] FE-83` · La comparación en dos columnas · P1
+### `[x] FE-83` · La comparación en dos columnas · P1
+_(Hecho. **Desvío de la decisión 7:** en lugar de un `▲` junto al valor, una flecha sobre el eje apunta al que quedó arriba, y su valor va en negrita sobre `--nock-soft`. Ver `docs/DESIGN_SYSTEM.md` §6.10 y `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/pages/arena/Comparacion.tsx` (nuevo), `components/FilaDeArena.tsx` (nuevo), tests, `docs/DESIGN_SYSTEM.md` (patrón nuevo)
 **Depende de:** `FE-82`, `SH-25`.
 **Referencia:** skill `frontend-design` · decisiones 4, 7 y 8 · reglas 8 y 9
@@ -1767,7 +1771,8 @@ _(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se
 - `DESIGN_SYSTEM.md` suma el patrón «comparación en dos columnas» (grilla, marca de ganador, empate, lado como identidad) para que no se reinvente.
 **DoD:** test de componente con dos arqueros: cada fila marca al que corresponde, empate sin marca, sin `X` no hay fila; el marcador coincide con `compararEnArena`; el lector de pantalla lee «Mejor: …» en cada fila; **captura a 360 px y a 320 px** en claro y oscuro con dos apellidos largos, sin scroll de costado (`scrollWidth` ≤ ancho); escritorio con un ancho máximo legible; `web-design-guidelines`.
 
-### `[ ] FE-84` · Gráfico enfrentado blanco a blanco · P1
+### `[x] FE-84` · Gráfico enfrentado blanco a blanco · P1
+_(Hecho. La diferencia de la tabla dice «13.63 a favor de Pérez», con palabras. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/pages/arena/BlancoABlanco.tsx` (nuevo), tests
 **Depende de:** `SH-26`, `FE-83`, `FE-75` (la tabla de datos).
 - Un **gráfico enfrentado** (barras desde un eje central): una fila por blanco con su número al medio, la barra de A creciendo hacia la izquierda y la de B hacia la derecha, en la misma escala 0-100 %. Sigue la grilla de dos columnas de `FE-83`, así que se lee igual en el celular que en escritorio, y 20 blancos son 20 filas, no 20 barras apretadas.
@@ -1776,7 +1781,8 @@ _(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se
 - «Ver los datos» (`VerLosDatos`, `FE-75`): tabla con blanco, qué se tiró, `%` de cada uno y diferencia (▲ / ▼ con texto, no sólo flecha). La tabla scrollea dentro de su contenedor, no la página.
 **DoD:** tests: emparejado por número con inicios distintos; blanco sin tirar; conteo correcto; la tabla trae una fila por blanco; captura a 360 px con 20 blancos en claro y oscuro; presupuesto de la landing verde.
 
-### `[ ] FE-85` · Accesos a Arena y link compartible · P1
+### `[x] FE-85` · Accesos a Arena y link compartible · P1
+_(Hecho. El botón del torneo aparece con al menos dos arqueros en los resultados. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/pages/Tournaments.tsx`, `pages/Scorecard.tsx`, `pages/Arena.tsx`, tests
 **Depende de:** `FE-82`.
 - **Torneo:** un botón secundario «Arena · comparar dos arqueros» en la cabecera de la página, sólo con el torneo publicado (decisión 2). Fuera de las pestañas: Arena es otra página, no una vista del torneo.
@@ -1802,7 +1808,8 @@ _(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se
 
 ### Hilo C — Cierre
 
-### `[ ] TEST-10` · E2E de la fase y documentación
+### `[x] TEST-10` · E2E de la fase y documentación
+_(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone SE y Pixel 5. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `e2e/fase-15.spec.ts`, `docs/FUNCTIONAL.md` (§5.6 nueva: Arena)
 1. Desde la página de un torneo publicado, «Arena» → elegir A, B se filtra por su categoría → «Comparar» → la URL lleva `a` y `b`.
 2. Recargar esa URL abre la misma comparación.
