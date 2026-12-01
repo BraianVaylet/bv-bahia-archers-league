@@ -16,7 +16,7 @@ Formato: entradas nuevas **arriba**.
 
 ## 2026-12-01 · `FE-64` — Cómo se leen los números: `%`, promedios y blancos
 
-**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/fe-64-explicaciones`; **los textos esperan la aprobación del autor** (decisión 9 de la Fase 13).
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/fe-64-explicaciones`; **textos aprobados por el autor el 2026-12-01** (decisión 9 de la Fase 13).
 
 Al lado de cada número que el arquero puede no entender, una explicación plegada (`MasInfo`): qué es el porcentaje (con el ejemplo «de cada 100 puntos…»), cómo se promedia una modalidad o categoría, cómo se lee un blanco fácil o difícil y qué es el promedio de la categoría («▲ 8 puntos arriba» son puntos de porcentaje). «Estadísticas» suma arriba la nota «Los arqueros sin puntaje no entran en las estadísticas» (`SH-19`). Van en las cuatro secciones de «Estadísticas», el resumen de la tarjeta y «Por modalidad» de la ficha. `FUNCTIONAL.md` §5.5 es el glosario con los mismos textos.
 
