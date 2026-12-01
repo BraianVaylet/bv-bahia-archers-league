@@ -9,7 +9,7 @@
  * Ver `docs/OFFLINE_SYNC.md` §1 y §3.
  */
 
-import type { Modality } from '@bal/shared';
+import type { CaraDeCampo, Modality, TipoDeDistancia } from '@bal/shared';
 import { type DBSchema, type IDBPDatabase, openDB } from 'idb';
 
 export const DB_NAME = 'bal-wafl';
@@ -20,6 +20,14 @@ export interface BundleTarget {
   modality: Modality;
   arrows: number;
   description: string | null;
+  /**
+   * Cara y distancia (campo) o animal (3D), desde `BE-41`. Opcionales: un bundle guardado antes no
+   * los trae, y no hace falta subir `DB_VERSION` para que convivan (son campos de un objeto que se
+   * guarda entero). `FE-70` los muestra con `datosDelBlanco`.
+   */
+  cara?: CaraDeCampo | null;
+  tipoDeDistancia?: TipoDeDistancia | null;
+  animal?: { id: string; nombre: string } | null;
 }
 
 export interface BundleParticipant {

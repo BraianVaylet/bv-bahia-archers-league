@@ -11,6 +11,7 @@
 
 export * from './compartir.js';
 export * from './constants.js';
+export * from './datosDelBlanco.js';
 export * from './distribucion.js';
 export * from './domain.js';
 export * from './edicion.js';

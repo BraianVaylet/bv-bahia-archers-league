@@ -106,13 +106,13 @@ La tarjeta de cada próxima fecha suma **cuántos se anotaron** (`FE-42`). Y cad
 Al entrar a un torneo:
 - **Si es una próxima fecha:** lo de arriba. Sin puntajes ni avance: no se jugó.
 - **Arriba, destacados:** cantidad de blancos y puntaje máximo posible, y la mezcla de modalidades si es multitarget («4 de campo · 2 de 3D…») — `FE-50`, 2026-11-29.
-- **Si está publicado:** configuración del recorrido (cantidad de blancos, modalidad y flechas de cada uno), podios por categoría y general, mejores puntajes por categoría, puntaje de cada arquero por blanco, estadísticas agregadas. Columnas de cada podio: puntaje, **1er anillo**, **2do anillo**, `X` (sólo si el torneo tiene blancos de 18 m o aire libre; con la aclaración si además tiene campo o 3D), `M` y `%`. Debajo, la leyenda plegada «¿Qué es el 1er y el 2do anillo?» (ver [`DOMAIN_WA.md`](DOMAIN_WA.md) §1).
+- **Si está publicado:** configuración del recorrido (cantidad de blancos, modalidad y flechas de cada uno), podios por categoría y general, mejores puntajes por categoría, puntaje de cada arquero por blanco, estadísticas agregadas. Columnas de cada podio: puntaje, **Máx** y **2°** (el 1er y el 2do anillo; nombres de `FE-63`), `X` (sólo si el torneo tiene blancos de 18 m o aire libre; con la aclaración si además tiene campo o 3D), `M` y `%`. Debajo, la leyenda plegada «¿Qué cuentan Máx y 2°?» (ver [`DOMAIN_WA.md`](DOMAIN_WA.md) §1).
 - **Si está publicado, además:** cada arquero de los podios es un enlace a su **tarjeta de puntajes** (§5.3.1). Desde `FE-58` (2026-11-30) **toda la fila** la abre, no sólo el nombre; el enlace sigue siendo uno por fila (el nombre), que es el que se alcanza con el teclado.
 - **Si está en proceso:** la distribución de patrullas (quién con quién, en qué estaca, desde qué blanco arranca) y el avance (cuántos blancos completó cada patrulla). **No se muestran puntajes** de un torneo sin publicar.
 
 **Pestañas** (`FE-57`, 2026-11-30, Fase 12). Debajo del encabezado —nombre, estado, fecha, blancos, puntaje máximo, mezcla de modalidades, descripción y pre-inscripción—, la página se reparte en tres:
 - **Puntajes:** los podios por categoría y la leyenda de los anillos. Sólo existe si hay resultados (publicado).
-- **Información:** los avisos de torneo en curso o de próxima fecha, los inscriptos, las patrullas y el recorrido. Cada blanco con el ícono y el color de su modalidad, y cada arquero con el chip de su categoría (`FE-61`).
+- **Información:** los avisos de torneo en curso o de próxima fecha, los inscriptos, las patrullas y el recorrido. Cada blanco con el ícono y el color de su modalidad, y cada arquero con el chip de su categoría (`FE-61`). Desde `FE-70` (2026-11-30), cada caja del recorrido suma, en texto, la cara y la distancia de un blanco de campo («Triple spot», «Distancia desconocida») o el animal de un 3D; sin datos, como antes.
 - **Estadísticas:** las donas de modalidades y categorías y, **sólo si está publicado**, las estadísticas de puntaje (`FE-60`): el `%` promedio de todos en cada modalidad; una tabla de cada categoría en cada modalidad, con la mejor de cada modalidad marcada; el `%` promedio de cada blanco —barras pintadas por modalidad, por número de blanco— con el más fácil y el más difícil; y lo mismo por categoría, eligiendo la categoría con un chip. Todos los `%` promedian a cada arquero por igual, sobre los blancos que tiró (`DOMAIN_WA.md` §10).
 
 Publicado abre en «Puntajes»; en curso o próxima fecha, en «Información». La pestaña queda en la URL (`?vista=puntajes|informacion|estadisticas`): un enlace compartido abre en la misma y «atrás» desde la tarjeta vuelve a ella.
@@ -257,7 +257,7 @@ Cada blanco muestra número, modalidad, cantidad de flechas y estado (pendiente 
 Arriba, siempre visible, el **indicador de sincronización**: `Al día` / `N por enviar` / `Sin señal · N guardados` / `No se pudo enviar · <motivo>` (textos cortos desde `ref-7`; ver [`OFFLINE_SYNC.md`](OFFLINE_SYNC.md) §9).
 
 ### 7.3 Página de blanco
-Muestra modalidad, cantidad de flechas, descripción, y los arqueros de la patrulla con **qué unidad tira primero, quién a la izquierda, quién a la derecha, y en qué estaca**.
+Muestra modalidad, cantidad de flechas, descripción y —desde `FE-70`— el animal del 3D o la cara y la distancia del campo («2 flechas · Ciervo · 1 de 14»), y los arqueros de la patrulla con **qué unidad tira primero, quién a la izquierda, quién a la derecha, y en qué estaca**.
 
 La carga de puntaje:
 - Teclado de tokens grande, adaptado a la modalidad de **ese** blanco (un blanco 3D ofrece `11 10 8 5 M`; el de sala ofrece `X 10 9 … 1 M`).

@@ -12,6 +12,7 @@
 import {
   type BowCategory,
   CATEGORY_INFO,
+  datosDelBlanco,
   distribucionDeModalidades,
   ESTADO_DE_TORNEO,
   formatearFecha,
@@ -61,7 +62,7 @@ import {
   Tabla,
 } from '../components/ui.js';
 import { REFRESCO_EN_VIVO_MS, REFRESCO_LENTO_MS, useRecurso } from '../lib/useRecurso.js';
-import type { Resultado, TorneoDetalle } from './torneo/tipos.js';
+import type { BlancoDelTorneo, Resultado, TorneoDetalle } from './torneo/tipos.js';
 
 /** Bajo demanda: los gráficos de «Estadísticas» no pesan en quien sólo mira los puntajes. */
 const PanelDeEstadisticas = lazy(() =>
@@ -658,11 +659,23 @@ function IconoDeModalidad({ modality }: { readonly modality: Modality }) {
   );
 }
 
-function DiagramaDelRecorrido({
-  targets,
-}: {
-  readonly targets: readonly { index: number; modality: keyof typeof SCORING; arrows: number }[];
-}) {
+function DatosDelBlanco({ blanco }: { readonly blanco: BlancoDelTorneo }) {
+  const datos = datosDelBlanco(blanco);
+  if (datos.length === 0) return null;
+  return (
+    // Renglones y no una lista: la caja ya es un ítem de la lista del recorrido.
+    <div
+      data-testid="datos-del-blanco"
+      className="pt-1 text-[11px] leading-tight text-[var(--ink)] [overflow-wrap:anywhere]"
+    >
+      {datos.map((d) => (
+        <p key={d}>{d}</p>
+      ))}
+    </div>
+  );
+}
+
+function DiagramaDelRecorrido({ targets }: { readonly targets: readonly BlancoDelTorneo[] }) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="font-display text-h2">Recorrido</h2>
@@ -689,6 +702,8 @@ function DiagramaDelRecorrido({
               <p className="text-xs text-[var(--ink-muted)] tabular-nums">
                 {b.arrows} {b.arrows === 1 ? 'flecha' : 'flechas'}
               </p>
+              {/* `FE-70`: cara y distancia (campo) o animal (3D), cada uno en su renglón. */}
+              <DatosDelBlanco blanco={b} />
             </div>
 
             {/* El camino entre blancos. Decorativo: la secuencia ya la da el
