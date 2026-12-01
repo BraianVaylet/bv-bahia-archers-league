@@ -161,6 +161,20 @@ Es la **primera ruta pública que escribe**, no sólo lee. Además de `RATE_LIMI
 
 ---
 
+### 5.5 Glosario público: cómo se leen los números — `2026-12-01`
+
+Lo que la landing explica plegado al lado de cada número (`FE-64`, con `MasInfo`). Los textos de la página salen de `landing/src/components/Explicaciones.tsx`; si cambia uno, cambia acá.
+
+| Número | Qué se le dice al arquero | Dónde |
+|---|---|---|
+| **Porcentaje** | Es el puntaje sobre el máximo que se podía hacer: un 62 % es que, de cada 100 puntos posibles en los blancos tirados, se hicieron 62. Se usa porque cada fecha tiene otra cantidad de blancos y flechas, y el bruto no compara. | «Estadísticas» (cada modalidad), tarjeta, ficha (por modalidad) |
+| **Promedio de una modalidad o categoría** | Se saca el porcentaje de cada arquero en esos blancos y se promedian: cada arquero pesa igual, y el que no terminó no rinde de menos. Los que no sumaron puntos no entran. | «Estadísticas» (categoría por modalidad, por categoría y blanco) |
+| **Blanco fácil o difícil** | Cada barra es el porcentaje promedio de los que lo tiraron: alta es fácil, baja es difícil, y se comparan blancos de distinta modalidad. | «Estadísticas» (cada blanco) |
+| **Promedio de la categoría** | El promedio del porcentaje de su categoría en el torneo, él incluido; los que no sumaron puntos no entran. «▲ 8 puntos arriba» son 8 puntos de porcentaje, no de flecha. | Tarjeta |
+| **Máx y 2°** | La leyenda de los anillos (§5.3). | Resultados y tarjeta |
+| **Por qué falta alguien** | Los arqueros sin puntaje no entran en las estadísticas (`SH-19`). | «Estadísticas» |
+| **Ranking** | Ver «¿Cómo se arma el ranking?» (`FE-66`). | Portada |
+
 ## 6. WAFA — Web App for Admin
 
 Requiere sesión de administrador. Funciona **online**; puede leer datos cacheados sin conexión pero no crear ni editar.

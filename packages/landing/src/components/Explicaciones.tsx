@@ -25,3 +25,67 @@ export function ComoSeArmaElRanking({ className }: { readonly className?: string
     </MasInfo>
   );
 }
+
+// ── Cómo se leen los números (`FE-64`, Fase 13) ──────────────────────────────
+
+/** Qué es el porcentaje de un arquero, con un ejemplo. */
+export function QueEsElPorcentaje({ className }: { readonly className?: string }) {
+  return (
+    <MasInfo rotulo="¿Qué es el porcentaje?" {...(className ? { className } : {})}>
+      <p>
+        Es el puntaje sobre el máximo que se podía hacer. Un 62 % quiere decir que, de cada 100
+        puntos que se podían hacer en los blancos tirados, se hicieron 62.
+      </p>
+      <p>
+        Se usa porque cada fecha tiene otra cantidad de blancos y de flechas: el puntaje bruto no
+        sirve para comparar una fecha con otra, el porcentaje sí.
+      </p>
+    </MasInfo>
+  );
+}
+
+/** Cómo se promedia el porcentaje de una modalidad o una categoría en el torneo. */
+export function ComoSePromedia() {
+  return (
+    <MasInfo rotulo="¿Cómo se calcula?">
+      <p>
+        Primero se saca el porcentaje de cada arquero en esos blancos —de cada 100 puntos que podía
+        hacer en los que tiró, cuántos hizo— y después se promedian. Cada arquero pesa lo mismo, y
+        el que no terminó el recorrido no rinde de menos.
+      </p>
+      <p>Los arqueros sin puntaje en el torneo no entran.</p>
+    </MasInfo>
+  );
+}
+
+/** Qué quiere decir que un blanco fue fácil o difícil. */
+export function BlancoFacilODificil() {
+  return (
+    <MasInfo rotulo="¿Cómo se lee?">
+      <p>
+        Cada barra es el porcentaje promedio de todos los que tiraron ese blanco. Una barra alta es
+        un blanco fácil; una baja, uno difícil. Como es un porcentaje, se pueden comparar blancos de
+        distinta modalidad.
+      </p>
+    </MasInfo>
+  );
+}
+
+/** Qué es el promedio de la categoría y qué significa «▲ 8 puntos arriba». */
+export function QueEsElPromedioDeLaCategoria() {
+  return (
+    <MasInfo rotulo="¿Qué es el promedio de la categoría?">
+      <p>
+        Es el promedio del porcentaje de los arqueros de tu categoría en este torneo, con vos
+        incluido. Los que no sumaron puntos no entran.
+      </p>
+      <p>
+        «▲ 8 puntos arriba» son 8 puntos de porcentaje: si el promedio es 62 %, hiciste 70 %. No son
+        puntos de flecha.
+      </p>
+    </MasInfo>
+  );
+}
+
+/** Por qué alguien no aparece en las estadísticas (`SH-19`). */
+export const NOTA_SIN_PUNTAJE = 'Los arqueros sin puntaje no entran en las estadísticas.';

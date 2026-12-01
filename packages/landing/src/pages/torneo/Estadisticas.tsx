@@ -30,6 +30,12 @@ import {
   ICONO_DE_MODALIDAD,
 } from '@bal/ui';
 import { type CSSProperties, type ReactNode, useState } from 'react';
+import {
+  BlancoFacilODificil,
+  ComoSePromedia,
+  NOTA_SIN_PUNTAJE,
+  QueEsElPorcentaje,
+} from '../../components/Explicaciones.js';
 import { Cabecera, Cargando, Celda, Cuerpo, cn, Fallo, Fila, Tabla } from '../../components/ui.js';
 import { useRecurso } from '../../lib/useRecurso.js';
 import type { TorneoDetalle } from './tipos.js';
@@ -90,6 +96,8 @@ function EstadisticasDePuntaje({
   const e = recurso.datos.estadisticas;
   return (
     <>
+      {/* `FE-64` / `SH-19`: por qué alguien que tiró no aparece en los promedios. */}
+      <p className="text-sm text-[var(--ink-muted)]">{NOTA_SIN_PUNTAJE}</p>
       <PorModalidad partes={e.porModalidad} />
       {e.porModalidad.length > 1 && <CategoriaPorModalidad estadisticas={e} />}
       <PorBlanco blancos={e.porBlanco} />
@@ -101,11 +109,14 @@ function EstadisticasDePuntaje({
 function Seccion({
   titulo,
   bajada,
+  explicacion,
   testid,
   children,
 }: {
   readonly titulo: string;
   readonly bajada: string;
+  /** `FE-64`: cómo se lee el número de la sección, plegado. */
+  readonly explicacion: ReactNode;
   readonly testid: string;
   readonly children: ReactNode;
 }) {
@@ -114,6 +125,7 @@ function Seccion({
       <div>
         <h2 className="font-display text-h2">{titulo}</h2>
         <p className="text-sm text-[var(--ink-muted)]">{bajada}</p>
+        {explicacion}
       </div>
       {children}
     </section>
@@ -160,6 +172,7 @@ function PorModalidad({ partes }: { readonly partes: EstadisticasDelTorneo['porM
     <Seccion
       titulo="Cada modalidad"
       bajada="El % promedio de todos los arqueros en los blancos de cada modalidad."
+      explicacion={<QueEsElPorcentaje />}
       testid="est-modalidades"
     >
       {partes.length === 1 && unica ? (
@@ -209,6 +222,7 @@ function CategoriaPorModalidad({ estadisticas }: { readonly estadisticas: Estadi
     <Seccion
       titulo="Cada categoría en cada modalidad"
       bajada="El % promedio de cada categoría. La que rindió mejor en cada modalidad va marcada."
+      explicacion={<ComoSePromedia />}
       testid="est-categoria-modalidad"
     >
       {/*
@@ -356,6 +370,7 @@ function PorBlanco({ blancos }: { readonly blancos: readonly PctDeBlanco[] }) {
     <Seccion
       titulo="Cada blanco"
       bajada="El % promedio de todos los arqueros en cada blanco, por número de blanco."
+      explicacion={<BlancoFacilODificil />}
       testid="est-blancos"
     >
       <GraficoDelRecorrido puntos={blancos} titulo="Promedio por blanco" />
@@ -379,6 +394,7 @@ function PorCategoriaYBlanco({
     <Seccion
       titulo="Cada blanco, por categoría"
       bajada="El % promedio de una categoría en cada blanco."
+      explicacion={<ComoSePromedia />}
       testid="est-por-categoria"
     >
       {grupos.length > 1 && (

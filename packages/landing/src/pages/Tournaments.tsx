@@ -57,6 +57,7 @@ import {
   clasesDeTarjeta,
   Dato,
   EnlaceInterno,
+  ETIQUETA_DEL_PORCENTAJE,
   Fallo,
   Fila,
   FilaEnlazada,
@@ -314,14 +315,14 @@ function Podios({
                     {e.entry.total}
                   </Celda>
                   <Celda
-                    etiqueta={ROTULO_DE_ANILLO.primero.largo}
+                    etiqueta={ROTULO_DE_ANILLO.primero.corto}
                     enLinea
                     className="text-right font-mono"
                   >
                     {e.entry.firstRingCount}
                   </Celda>
                   <Celda
-                    etiqueta={ROTULO_DE_ANILLO.segundo.largo}
+                    etiqueta={ROTULO_DE_ANILLO.segundo.corto}
                     enLinea
                     className="text-right font-mono"
                   >
@@ -335,7 +336,11 @@ function Podios({
                   <Celda etiqueta="M" enLinea className="text-right font-mono">
                     {e.entry.mCount}
                   </Celda>
-                  <Celda etiqueta="%" enLinea className="text-right font-mono">
+                  <Celda
+                    etiqueta={ETIQUETA_DEL_PORCENTAJE}
+                    enLinea
+                    className="text-right font-mono"
+                  >
                     {e.entry.normalizedPct}%
                   </Celda>
                 </FilaDeResultado>
