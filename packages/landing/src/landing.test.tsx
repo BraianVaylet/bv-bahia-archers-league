@@ -1840,6 +1840,32 @@ describe('TournamentPage · estadísticas de puntaje', () => {
     expect(screen.getByTestId('torta-modalidades')).toBeInTheDocument();
   });
 
+  /**
+   * `FE-64`, Fase 13: cada sección explica su número, plegado, en lenguaje de club. Y el panel dice
+   * por qué falta alguien: los arqueros sin puntaje no entran (`SH-19`).
+   */
+  it('cada sección explica su porcentaje, plegado', async () => {
+    con();
+    abrir();
+
+    await screen.findByTestId('est-modalidades');
+    for (const id of [
+      'est-modalidades',
+      'est-categoria-modalidad',
+      'est-blancos',
+      'est-por-categoria',
+    ]) {
+      const explicacion = screen.getByTestId(id).querySelector('details');
+      expect(explicacion, id).not.toBeNull();
+      expect(explicacion, id).not.toHaveAttribute('open');
+    }
+    expect(screen.getByTestId('est-modalidades')).toHaveTextContent(/de cada 100 puntos/i);
+    expect(screen.getByTestId('est-blancos')).toHaveTextContent(/fácil/);
+    expect(
+      screen.getByText(/Los arqueros sin puntaje no entran en las estadísticas/),
+    ).toBeVisible();
+  });
+
   it('cada modalidad con su ícono, su nombre y su % promedio', async () => {
     con();
     abrir();
@@ -2066,6 +2092,16 @@ describe('ArcherPage', () => {
     expect(screen.getByLabelText('1 primer puesto')).toBeInTheDocument();
     expect(screen.getByLabelText('2 segundo puesto')).toBeInTheDocument();
     expect(screen.getByLabelText('0 tercer puesto')).toBeInTheDocument();
+  });
+
+  it('por modalidad explica qué es el porcentaje (`FE-64`)', async () => {
+    servidor({ '/api/public/archers/a1': () => fichaDe() });
+    renderFicha();
+
+    const seccion = await screen.findByTestId('carrera-por-modalidad');
+    const explicacion = seccion.querySelector('details');
+    expect(explicacion).not.toBeNull();
+    expect(explicacion).toHaveTextContent(/de cada 100 puntos/i);
   });
 
   it('por modalidad: % de toda la carrera, mejor % y anillos; la X sólo donde existe', async () => {

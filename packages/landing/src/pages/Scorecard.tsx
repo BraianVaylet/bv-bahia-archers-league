@@ -34,6 +34,7 @@ import {
   useTituloDePagina,
 } from '@bal/ui';
 import { Link, useParams } from 'react-router-dom';
+import { QueEsElPorcentaje, QueEsElPromedioDeLaCategoria } from '../components/Explicaciones.js';
 import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
 import { NoAplica } from '../components/NoAplica.js';
 import {
@@ -390,6 +391,13 @@ export function ScorecardPage() {
         <Dato etiqueta="M" valor={t.mCount} />
         {t.categoria && <DatoDeCategoria category={t.archer.category} comparacion={t.categoria} />}
       </dl>
+
+      {/* `FE-64`: cómo se leen el porcentaje y el promedio, plegado. Máx y 2° los explica la
+          leyenda del pie. */}
+      <div className="flex flex-col" data-testid="explicacion-del-resumen">
+        <QueEsElPorcentaje />
+        {t.categoria && <QueEsElPromedioDeLaCategoria />}
+      </div>
 
       {modalidades.length > 1 && <PorModalidad resumen={resumen} />}
 

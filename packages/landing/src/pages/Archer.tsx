@@ -32,6 +32,7 @@ import {
 } from '@bal/ui';
 import { useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { QueEsElPorcentaje } from '../components/Explicaciones.js';
 import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
 import { NoAplica } from '../components/NoAplica.js';
 import {
@@ -119,6 +120,8 @@ function PorModalidad({ ficha }: { readonly ficha: FichaHistorica }) {
   return (
     <section className="flex flex-col gap-2" data-testid="carrera-por-modalidad">
       <h2 className="font-display text-h2">Por modalidad</h2>
+      {/* `FE-64`: qué es el porcentaje, plegado. */}
+      <QueEsElPorcentaje />
       <Tabla>
         <Cabecera>
           <th className="py-1 pr-2 font-medium">Modalidad</th>
