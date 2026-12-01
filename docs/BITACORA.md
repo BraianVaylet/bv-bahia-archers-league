@@ -14,6 +14,17 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · Ajuste — «Ver resultados y rankings» con la tarjeta de los roles
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `app/puerta-ver-resultados`. Pedido del autor.
+
+En la puerta `/app`, la salida a la landing deja de ser un enlace verde con flecha y pasa a ser una `TarjetaDeRol` como «Soy líder de patrulla» y «Soy administrador»: ícono de podio sobre `monte`, el título, «Torneos, puntajes y el ranking de la temporada» y el chevron. Sigue después de los dos roles y no es la principal: lleva el borde fino, no el verde de 2 px.
+
+**Decisiones:**
+- **`href` en `TarjetaDeRol`:** la tarjeta suma `href` para enlazar a otra app con un `<a>` común, porque el router de la PWA no sale de `/app`. Un tipo cerrado no deja pasar `a` y `href` juntos.
+- **Los logins no cambian:** los dos logins siguen con `VolverALaLiga`, porque el pedido era para la puerta.
+
+**Tests:** app 832; el test de la puerta pasó a exigir la piel de tarjeta y el `href` a la landing, y se vio fallar primero. La puerta pesa 90,29 KB de JS, con un tope de 91 KB: queda poco margen. Capturas a 360 px en claro y oscuro.
 ## 2026-12-01 · Ajuste — «Arena» en la fila de las pestañas del torneo
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/arena-en-pestanas`. Pedido del autor.
