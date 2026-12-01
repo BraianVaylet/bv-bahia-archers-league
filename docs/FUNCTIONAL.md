@@ -177,6 +177,8 @@ Listado de torneos agrupados por estado: en proceso, sin iniciar, completados, p
 
 **Paso 2 — Recorrido:** cantidad de blancos; para cada blanco, modalidad y cantidad de flechas (precargada con el default del reglamento, editable de 1 a 12) y descripción opcional. Se puede reordenar, agregar y eliminar blancos. Un panel muestra en vivo el **máximo posible del torneo**.
 
+Desde `FE-69` (2026-11-30), cada blanco de campo suma **cara** (triple spot, 40, 60 u 80 cm) y **distancia** (conocida o desconocida), y cada 3D el **animal**, elegido entre los activos del catálogo (§6.5 bis); los tres opcionales, «Sin indicar» por defecto. Con dos o más blancos de una modalidad, un panel «Todos los blancos de campo» (o «3D») los aplica de una vez. Cambiar la modalidad de un blanco borra los datos de la otra. Si no hay animales cargados, se avisa dónde se cargan (sin enlace: salir del wizard perdería el borrador). La revisión y la ficha del torneo los muestran, y editar el recorrido conserva los que ya tenía, aunque el animal se haya archivado después.
+
 **Paso 3 — Participantes:** se eligen del padrón de arqueros o se crean nuevos ahí mismo. Se ve el conteo por categoría, con un aviso si la composición va a hacer difícil respetar la regla de escuela.
 
 **Paso 4 — Revisión:** resumen completo, editable. Al confirmar, el sistema:
