@@ -194,6 +194,10 @@ export function RankingPage() {
     <Screen>
       <div className="pt-6">
         <h1 className="font-display text-display font-bold">Ranking</h1>
+        {/* `FE-66`: qué es. Cómo se arma ya lo explica el recuadro de cada vista, con el N real. */}
+        <p className="pt-1 max-w-[640px] text-[var(--ink-muted)]">
+          Cómo va cada categoría en la temporada que elijas.
+        </p>
       </div>
 
       {temporadas.estado === 'listo' && temporadas.datos.seasons.length > 0 && (

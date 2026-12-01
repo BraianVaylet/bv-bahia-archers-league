@@ -358,6 +358,8 @@ El texto es material de diseño, no relleno.
 
 > **Tablas que van una debajo de otra** (`FE-67`, decisión 10 de la Fase 13): la `Tabla` de la landing acepta `columnas`, una clase de ancho por `<col>`, y con eso pasa a `table-layout: fixed` desde `sm`. Las tablas de «Puntajes» (una por categoría) comparten los mismos anchos y quedan alineadas: el nombre se lleva lo que sobra y se corta con «…» (el entero en el `title`), las cifras tienen ancho fijo. En el celular la tabla sigue siendo tarjetas y el nombre se parte en renglones. Se descartó juntar todas las categorías en una sola tabla: se perderían sus encabezados como títulos navegables.
 
+> **«Más info»** (`FE-66`, Fase 13): lo visible de una sección de la landing dice **qué es y para qué sirve** y entra en dos renglones a 360 px; el resto va en `MasInfo` (`landing/src/components/MasInfo.tsx`), un `<details>` nativo plegado por defecto. El contenido está en el DOM aunque esté plegado (lo leen el buscador y el lector de pantalla), abre con dedo y teclado sin JavaScript, y el disparador («Más info» o una pregunta, como «¿Cómo se arma el ranking?») llega a 44 px, subrayado y en `--nock-text`. Los textos que se repiten entre páginas viven en `components/Explicaciones.tsx`.
+
 ---
 
 ## 8. Movimiento

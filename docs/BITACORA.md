@@ -14,6 +14,23 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `FE-66` — Textos de la landing y «Más info»
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/fe-66-textos`; **textos aprobados por el autor el 2026-12-01** (decisión 9 de la Fase 13).
+
+`MasInfo` (un `<details>` plegado, con el contenido en el DOM y el disparador de 44 px) y textos nuevos en la portada (hero, «Lo que viene», «Cómo se juega», «Torneos», «Quién va adelante», «Modalidades») y en `/torneos`, `/ranking` y `/arqueros`: cada sección dice qué es y para qué sirve en dos renglones a 360 px, y el detalle va plegado. La explicación del ranking vive en `components/Explicaciones.tsx`.
+
+**Decisiones:**
+- La explicación del ranking **no dice cuántos torneos promedia**: N es configurable (`LEAGUE_BEST_N`). Un test lo fija.
+- El hero no lleva «Más info»: es la primera pantalla y tiene que leerse de un vistazo.
+
+**Encontrado en el camino:** `/ranking` ya explicaba el «mejor de N» en el recuadro de cada vista, con el N real. Sumarle «¿Cómo se arma el ranking?» lo duplicaba; quedó sólo en la portada.
+**CI:** la auditoría de dependencias marcó `cross-spawn@7.0.6` como crítica (inyección de comandos en Windows, `GHSA-ghv9-86vm-4v8m`), traída por Stryker vía `execa`. No la trajo este cambio: apareció en el CI de este PR. Se fuerza `^7.1.0` en `pnpm.overrides` (queda la 7.1.2); siguen 6 moderadas, que el CI no bloquea.
+**Fuera de alcance:** las pestañas del torneo, la ficha y la tarjeta del arquero. Sus explicaciones (qué es el `%`, el promedio de la categoría, Máx y 2°) son `FE-64`, que reusa `MasInfo`.
+**Tests:** landing 200 (4 del componente; cada paso de «Cómo se juega» con su detalle plegado; la explicación del ranking sin un N fijo). Verificado a 360 px en la portada y `/ranking`: sin scroll de costado, cada disparador de 44 px, sin errores de consola. Landing 99,82 / 120 KB.
+
+---
+
 ## 2026-11-30 · `FE-70` — Landing y WAFL muestran cara, distancia y animal
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-70-blancos`. Sin cambios de backend ni de `DB_VERSION`.
