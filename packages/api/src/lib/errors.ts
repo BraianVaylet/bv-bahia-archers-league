@@ -27,6 +27,7 @@ export type ErrorCode =
   | 'SIGNATURE_MISMATCH'
   | 'SIGNATURE_LOCKED'
   | 'PATROL_CLOSED'
+  | 'PAYMENT_NOT_REQUIRED'
   | 'PAYLOAD_TOO_LARGE'
   | 'RATE_LIMITED'
   | 'INTERNAL';
@@ -50,6 +51,7 @@ const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   SIGNATURE_MISMATCH: 409,
   SIGNATURE_LOCKED: 409,
   PATROL_CLOSED: 409,
+  PAYMENT_NOT_REQUIRED: 409,
   PAYLOAD_TOO_LARGE: 413,
   RATE_LIMITED: 429,
   INTERNAL: 500,
@@ -76,6 +78,7 @@ const MENSAJES: Record<ErrorCode, string> = {
   SIGNATURE_LOCKED: 'Ese arquero ya firmó y su puntaje no se puede cambiar.',
   PATROL_CLOSED:
     'La patrulla ya cerró el circuito y no admite cambios. Consultá con la organización.',
+  PAYMENT_NOT_REQUIRED: 'Este torneo no cobra inscripción: no hay pagos que marcar.',
   PAYLOAD_TOO_LARGE: 'El contenido enviado es demasiado grande.',
   RATE_LIMITED: 'Demasiados intentos. Esperá un momento.',
   INTERNAL: 'Ocurrió un error inesperado.',

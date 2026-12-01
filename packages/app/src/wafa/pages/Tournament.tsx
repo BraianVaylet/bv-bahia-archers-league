@@ -87,12 +87,15 @@ export function TournamentPage({ onVolver }: { readonly onVolver: () => void }) 
                 Patrullas y credenciales
               </Link>
 
-              <Link
-                to={`/wafa/torneos/${id}/pagos`}
-                className={botonClases({ variante: 'secundario', ancho: true })}
-              >
-                Arqueros y pagos
-              </Link>
+              {/* `FE-71`: sólo si el torneo cobra. En uno gratuito no hay nada que anotar ahí. */}
+              {torneo.payment?.required && (
+                <Link
+                  to={`/wafa/torneos/${id}/pagos`}
+                  className={botonClases({ variante: 'secundario', ancho: true })}
+                >
+                  Arqueros y pagos
+                </Link>
+              )}
 
               {/* `FE-34`: contra la planilla de papel, sólo esperando publicación (`SH-11`). */}
               {camposEditables(torneo.status).has('scores') && (

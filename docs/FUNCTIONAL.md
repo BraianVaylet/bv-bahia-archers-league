@@ -216,6 +216,8 @@ Vista de todas las patrullas: composición, unidades `A`/`B`, posición izquierd
 
 ### 6.7 Torneo (detalle)
 
+**«Arqueros y pagos» sólo en torneos que cobran** (`FE-71`, 2026-11-30, decisión 8 de la Fase 13): el acceso aparece si el torneo tiene `payment.required`. Entrando por URL a uno gratuito, la pantalla dice «Este torneo no cobra inscripción». El servidor tampoco marca pagos en un torneo que no cobra (`PAYMENT_NOT_REQUIRED`). Si el admin desactiva el cobro con pagos ya marcados, los pagos quedan guardados y vuelven a verse al reactivarlo, pero mientras tanto el torneo recauda cero, en su pantalla y en la recaudación de la temporada, aunque el monto siga guardado.
+
 **Sin iniciar:** configuración completamente editable. Botón **Iniciar torneo**.
 
 **En proceso:**
