@@ -133,8 +133,10 @@ describe('el rojo del club', () => {
       expect(ribete).toMatch(/position:\s*absolute/);
       expect(ribete).toMatch(/z-index:\s*1\b/);
       expect(css).not.toMatch(/\.ribete-club[^{]*\{[^}]*box-shadow/);
+      // Recorta con `hidden` o con `clip`: el hero usa `clip` desde el parallax de la foto (2026-12-01),
+      // porque `hidden` lo vuelve contenedor de scroll y la `view-timeline` de la foto no avanzaba.
       for (const a of [HERO, APP]) {
-        expect(codigo.get(a), a).toContain('"ribete-club relative overflow-hidden');
+        expect(codigo.get(a), a).toMatch(/"ribete-club relative overflow-(hidden|clip)/);
       }
     });
 
