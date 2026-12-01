@@ -8,7 +8,12 @@
  * Ver `docs/FUNCTIONAL.md` §5.3.
  */
 
-import { armarTarjetaDePuntajes, compararConLaCategoria, resultadosVisibles } from '@bal/shared';
+import {
+  armarTarjetaDePuntajes,
+  compararConLaCategoria,
+  promedioDeCategoriaPorBlanco,
+  resultadosVisibles,
+} from '@bal/shared';
 import type { ObjectId } from 'mongodb';
 import { notFound } from '../lib/errors.js';
 import * as patrolRepo from '../repositories/patrolRepo.js';
@@ -31,11 +36,14 @@ export async function tarjetaDeParticipante(tournamentId: ObjectId, participantI
     throw notFound();
   }
 
-  // La categoría va en el mismo `Promise.all`: sin otra ida a Mongo en serie (`BE-38`).
-  const [puntajes, patrulla, deSuCategoria] = await Promise.all([
+  // La categoría va en el mismo `Promise.all`: sin otra ida a Mongo en serie (`BE-38`). Los
+  // totales del torneo y las categorías (`BE-42`) son las dos lecturas de `estadisticasPublicas`.
+  const [puntajes, patrulla, deSuCategoria, participantes, totales] = await Promise.all([
     scoreRepo.listScoresOfParticipant(participante._id),
     patrolRepo.findById(participante.patrolId),
     tournamentRepo.listPctsDeCategoria(torneo._id, participante.category),
+    tournamentRepo.listCategoriasDelTorneo(torneo._id),
+    scoreRepo.listTotalesDelTorneo(torneo._id),
   ]);
   const tarjeta = armarTarjetaDePuntajes(torneo.targets, puntajes);
 
@@ -66,6 +74,22 @@ export async function tarjetaDeParticipante(tournamentId: ObjectId, participantI
     // Cómo quedó respecto de su categoría (decisión 9 de la Fase 12): sólo el promedio y la
     // diferencia, nunca el % de los demás. Con 0 puntos no se compara (`BE-39`).
     categoria: compararConLaCategoria(participante, deSuCategoria),
+    // El % de su categoría en cada blanco (`BE-42`, decisión 7 de la Fase 14): la línea del gráfico.
+    // Sólo número de blanco y promedio: ni puntajes ni ids de nadie.
+    categoriaPorBlanco: promedioDeCategoriaPorBlanco(
+      torneo.targets,
+      participantes.map((p) => ({
+        id: p._id.toHexString(),
+        category: p.category,
+        status: p.status,
+      })),
+      totales.map((t) => ({
+        participantId: t.participantId.toHexString(),
+        targetIndex: t.targetIndex,
+        total: t.total,
+      })),
+      participante.category,
+    ).map((b) => ({ index: b.index, pct: b.pct })),
     rows: tarjeta.rows,
   };
 }

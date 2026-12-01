@@ -173,6 +173,44 @@ describe('ScorecardPage', () => {
     expect(screen.getByTestId('tabla-del-recorrido')).toHaveTextContent('96.67%');
   });
 
+  /**
+   * `FE-76`, Fase 14: el promedio de su categoría, blanco a blanco, como segunda línea del gráfico
+   * y como columnas de la tabla. Se empareja por número de blanco aunque se haya tirado desde el 2.
+   */
+  it('el gráfico suma el promedio de su categoría, y la tabla la diferencia en cada blanco', async () => {
+    respuestas[RUTA] = {
+      json: tarjeta({
+        categoriaPorBlanco: [
+          { index: 1, pct: null },
+          { index: 2, pct: 90 },
+        ],
+      }),
+    };
+    renderTarjeta();
+
+    const grafico = await screen.findByTestId('grafico-recorrido');
+    expect(within(grafico).getByText('Promedio de Raso')).toBeInTheDocument();
+    expect(within(grafico).getAllByTestId('marca-de-referencia')).toHaveLength(1);
+
+    const tabla = screen.getByTestId('tabla-del-recorrido');
+    expect(within(tabla).getByRole('columnheader', { name: 'Raso' })).toBeInTheDocument();
+    expect(within(tabla).getByRole('columnheader', { name: 'Diferencia' })).toBeInTheDocument();
+    // Orden de tiro: el 2 primero. 96,67 contra 90: 6,67 puntos arriba. El 1 no tiene promedio.
+    const [fila2, fila1] = within(tabla).getAllByRole('row').slice(1);
+    expect(fila2).toHaveTextContent('90%');
+    expect(fila2).toHaveTextContent('▲ 6.67 arriba');
+    expect(fila1).toHaveTextContent('—');
+  });
+
+  it('una respuesta sin el promedio por blanco no dibuja la línea ni las columnas', async () => {
+    respuestas[RUTA] = { json: tarjeta() };
+    renderTarjeta();
+
+    const grafico = await screen.findByTestId('grafico-recorrido');
+    expect(within(grafico).queryAllByTestId('marca-de-referencia')).toHaveLength(0);
+    expect(within(screen.getByTestId('tabla-del-recorrido')).queryByText('Diferencia')).toBeNull();
+  });
+
   it('pide la tarjeta del participante de ese torneo', async () => {
     respuestas[RUTA] = { json: tarjeta() };
     renderTarjeta();

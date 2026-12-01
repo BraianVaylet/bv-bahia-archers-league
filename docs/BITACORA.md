@@ -14,6 +14,18 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `SH-21`, `FE-74`, `FE-75`, `SH-22`, `BE-42`, `FE-76` — Estadísticas por categoría y el promedio blanco a blanco
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `estadisticas/fase-14-categorias`.
+
+«Cada blanco, por categoría» muestra el más fácil y el más difícil de la categoría elegida, como la general. «Ver los datos» se ve como un botón (borde, ícono de tabla, chevron que gira, «Ocultar la tabla» al abrir). En la tarjeta, «Cómo le fue blanco a blanco» suma una línea con el promedio de su categoría en cada blanco, y la tabla, la diferencia.
+
+**Decisiones:** el extremo pasó a `@bal/shared` (`extremosDelRecorrido`; estaba en el componente, contra la regla 2); un empate lo gana el número de blanco más bajo. El promedio por blanco **es** `estadisticasDelTorneo` filtrado a la categoría: la tarjeta y «Estadísticas» no pueden dar números distintos. La línea del promedio es continua, en `--ink-muted` y con marcas huecas; la del acumulado sigue punteada y con marcas llenas.
+**Desvíos:** ver los `[x]` de `SH-22`, `BE-42` y `FE-76` en el plan.
+**Tests:** shared +8 (`extremos.test.ts`, `promedio-categoria-blanco.test.ts`); ui +5 (la línea de referencia: trazo, cortes, `title`, lectura para el lector); landing +7 (extremos por categoría que cambian con el chip, `VerLosDatos`, la línea y las columnas de la tarjeta, una respuesta vieja sin el dato); API +1 (`categoriaPorBlanco` igual a «Estadísticas», sin datos de otros). Capturas a 360 px de la tarjeta y de «Cada blanco, por categoría» con la API simulada (`page.route`).
+
+---
+
 ## 2026-12-01 · `SH-24`, `BE-43`, `FE-80` — Editar la información de un torneo iniciado
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `torneos/sh-24-edicion-descriptiva` (incluye el commit del plan de la Fase 14, el mismo que el PR de las letras).
@@ -24,6 +36,8 @@ Un torneo completado o publicado edita nombre, descripción y, de cada blanco, d
 **Desvíos:** ver los `[x]` de `SH-24`, `BE-43` y `FE-80` en el plan.
 **Deuda:** las patrullas que ya bajaron su sesión no ven los cambios del recorrido hasta volver a entrar (WAFL lee de IndexedDB; la pantalla lo dice). `/security-review` antes del merge.
 **Tests:** shared +3 y la tabla actualizada; API +4 (publicado renombra y cambia el animal, la landing lo muestra; flechas o blanco agregado → `TARGET_STRUCTURE_LOCKED` sin tocar la base; la fecha no; la descripción de un blanco tirado en proceso) y tres tests de la Fase 9 llevados a la regla nueva; app +4 (publicado sin fecha y sin mandarla; el editor de datos con la forma fija; el aviso en proceso; el cuerpo del `PATCH`). Captura a 360 px del editor en proceso.
+
+---
 ## 2026-12-01 · `SH-23`, `FE-77`, `FE-78`, `FE-79`, `FE-81` — Letras de la patrulla
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `patrullas/sh-23-letras` (incluye el commit del plan de la Fase 14).

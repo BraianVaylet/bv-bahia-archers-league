@@ -10,6 +10,9 @@
  * La línea es de **tinta neutra punteada** (decisión 10 de la Fase 12): antes iba en
  * `--serie-2`, un violeta casi igual al de 18 m, y con las barras por modalidad se confundían.
  *
+ * **Referencia** (opcional, `FE-76`): el promedio de su categoría blanco a blanco, en la tarjeta. Línea
+ * continua de tinta apagada con marcas huecas, sobre el mismo eje; un blanco sin promedio la corta.
+ *
  * El orden es el que recibe: el **de tiro** en la tarjeta (ver `resumenDeTarjeta`), el número de
  * blanco en las estadísticas del torneo. Cada barra se rotula con su número de blanco. Un blanco
  * sin % (nadie lo tiró) queda en su lugar, sin barra.
@@ -33,12 +36,19 @@ export interface PuntoDelRecorrido {
   readonly pct: number | null;
   /** Si **todos** los puntos lo traen, se dibuja la línea del acumulado. */
   readonly pctAcumulado?: number;
+  /**
+   * Una referencia blanco a blanco —el promedio de su categoría en la tarjeta (`FE-76`)—. Si algún
+   * punto la trae, se dibuja una segunda línea; `null` la corta en ese blanco.
+   */
+  readonly pctReferencia?: number | null;
 }
 
 export interface GraficoDelRecorridoProps {
   readonly puntos: readonly PuntoDelRecorrido[];
   /** Qué miden las barras, para la descripción accesible. Por defecto, «Recorrido». */
   readonly titulo?: string;
+  /** Cómo se llama la línea de referencia en la leyenda: «Promedio de Recurvo». */
+  readonly rotuloDeReferencia?: string;
 }
 
 const ANCHO = 320;
@@ -78,7 +88,39 @@ const colorDe = (m: Modality) =>
 const nombre = (m: Modality) => SCORING[m].label;
 const valor = (pct: number | null) => (pct === null ? 'sin tirar' : `${pct}%`);
 
-export function GraficoDelRecorrido({ puntos, titulo = 'Recorrido' }: GraficoDelRecorridoProps) {
+/** Los tramos seguidos de puntos con referencia: un `null` corta la línea (`FE-76`). */
+function tramosDeReferencia(
+  puntos: readonly PuntoDelRecorrido[],
+): { readonly i: number; readonly pct: number }[][] {
+  const tramos: { i: number; pct: number }[][] = [];
+  let actual: { i: number; pct: number }[] = [];
+  puntos.forEach((p, i) => {
+    if (p.pctReferencia === undefined || p.pctReferencia === null) {
+      if (actual.length > 0) tramos.push(actual);
+      actual = [];
+    } else {
+      actual.push({ i, pct: p.pctReferencia });
+    }
+  });
+  if (actual.length > 0) tramos.push(actual);
+  return tramos;
+}
+
+/** «Comparado con …: quedó por arriba en 8 de 12 blancos.», sobre los que tienen con qué. */
+function lecturaDeReferencia(puntos: readonly PuntoDelRecorrido[], rotulo: string): string {
+  const comparables = puntos.filter(
+    (p): p is PuntoDelRecorrido & { pct: number; pctReferencia: number } =>
+      p.pct !== null && p.pctReferencia !== undefined && p.pctReferencia !== null,
+  );
+  const arriba = comparables.filter((p) => p.pct > p.pctReferencia).length;
+  return ` Comparado con ${rotulo}: quedó por arriba en ${arriba} de ${comparables.length} blancos.`;
+}
+
+export function GraficoDelRecorrido({
+  puntos,
+  titulo = 'Recorrido',
+  rotuloDeReferencia = 'Referencia',
+}: GraficoDelRecorridoProps) {
   if (puntos.length === 0) return null;
 
   const n = puntos.length;
@@ -93,9 +135,11 @@ export function GraficoDelRecorrido({ puntos, titulo = 'Recorrido' }: GraficoDel
 
   const linea = puntos.map((p, i) => `${centro(i)},${y(p.pctAcumulado ?? 0)}`).join(' ');
   const datos = puntos.map((p) => `blanco ${p.index}, ${valor(p.pct)}`).join('; ');
+  const tramos = tramosDeReferencia(puntos);
+  const conReferencia = tramos.length > 0;
   const descripcion = `${titulo} de ${n} blancos: ${datos}.${
     conLinea ? ` El acumulado termina en ${ultimo?.pctAcumulado ?? 0}%.` : ''
-  }`;
+  }${conReferencia ? lecturaDeReferencia(puntos, rotuloDeReferencia) : ''}`;
 
   return (
     <figure className="flex w-full max-w-xl flex-col gap-2" data-testid="grafico-recorrido">
@@ -125,6 +169,15 @@ export function GraficoDelRecorrido({ puntos, titulo = 'Recorrido' }: GraficoDel
               className="inline-block w-4 border-t-2 border-dashed border-[var(--ink)]"
             />
             % acumulado
+          </span>
+        )}
+        {conReferencia && (
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-block w-4 border-t-2 border-[var(--ink-muted)]"
+            />
+            {rotuloDeReferencia}
           </span>
         )}
       </figcaption>
@@ -180,6 +233,10 @@ export function GraficoDelRecorrido({ puntos, titulo = 'Recorrido' }: GraficoDel
               <title>
                 {`Blanco ${p.index} · ${nombre(p.modality)}: ${valor(p.pct)}${
                   p.pctAcumulado === undefined ? '' : ` · acumulado ${p.pctAcumulado}%`
+                }${
+                  p.pctReferencia === undefined || p.pctReferencia === null
+                    ? ''
+                    : ` · ${rotuloDeReferencia} ${p.pctReferencia}%`
                 }`}
               </title>
             </rect>
@@ -202,6 +259,40 @@ export function GraficoDelRecorrido({ puntos, titulo = 'Recorrido' }: GraficoDel
               </text>
             )}
           </g>
+        ))}
+
+        {/*
+          `FE-76`: la referencia antes que el acumulado, que queda arriba. Continua y en tinta apagada,
+          con marcas huecas: el acumulado es punteado y con marcas llenas. Ninguna usa un color de
+          modalidad ni de estaca (regla 8).
+        */}
+        {tramos.map((tramo) =>
+          tramo.length > 1 ? (
+            <polyline
+              key={`r-${tramo[0]?.i}`}
+              data-testid="linea-de-referencia"
+              points={tramo.map((t) => `${centro(t.i)},${y(t.pct)}`).join(' ')}
+              fill="none"
+              stroke="var(--ink-muted)"
+              strokeWidth={1.5}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              pointerEvents="none"
+            />
+          ) : null,
+        )}
+        {tramos.flat().map((t) => (
+          <circle
+            key={`rm-${t.i}`}
+            data-testid="marca-de-referencia"
+            cx={centro(t.i)}
+            cy={y(t.pct)}
+            r={2.5}
+            fill="var(--surface)"
+            stroke="var(--ink-muted)"
+            strokeWidth={1.5}
+            pointerEvents="none"
+          />
         ))}
 
         {conLinea && (

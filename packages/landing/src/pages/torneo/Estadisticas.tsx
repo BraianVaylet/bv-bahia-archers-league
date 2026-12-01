@@ -11,11 +11,13 @@
  */
 
 import {
+  type BlancoTirado,
   type BowCategory,
   CATEGORY_INFO,
   distribucionDeCategorias,
   distribucionDeModalidades,
   type EstadisticasDelTorneo,
+  extremosDelRecorrido,
   type Modality,
   type PctDeBlanco,
   SCORING,
@@ -37,6 +39,7 @@ import {
   QueEsElPorcentaje,
 } from '../../components/Explicaciones.js';
 import { Cabecera, Cargando, Celda, Cuerpo, cn, Fallo, Fila, Tabla } from '../../components/ui.js';
+import { VerLosDatos } from '../../components/VerLosDatos.js';
 import { useRecurso } from '../../lib/useRecurso.js';
 import type { TorneoDetalle } from './tipos.js';
 
@@ -286,8 +289,6 @@ function CategoriaPorModalidad({ estadisticas }: { readonly estadisticas: Estadi
   );
 }
 
-type BlancoTirado = PctDeBlanco & { readonly pct: number };
-
 function Extremo({
   rotulo,
   b,
@@ -309,17 +310,25 @@ function Extremo({
   );
 }
 
-/** El más alto y el más bajo, con su número y su modalidad. Con menos de dos tirados, nada. */
-function Extremos({ blancos }: { readonly blancos: readonly PctDeBlanco[] }) {
-  const tirados = blancos.filter((b): b is BlancoTirado => b.pct !== null);
-  if (tirados.length < 2) return null;
-  const facil = tirados.reduce((a, b) => (b.pct > a.pct ? b : a));
-  const dificil = tirados.reduce((a, b) => (b.pct < a.pct ? b : a));
+/**
+ * El más alto y el más bajo, con su número y su modalidad (`extremosDelRecorrido`, `SH-21`). Con
+ * menos de dos tirados, nada. `de` nombra a quién: «El más fácil para Recurvo» (`FE-74`).
+ */
+function Extremos({
+  blancos,
+  de,
+}: {
+  readonly blancos: readonly PctDeBlanco[];
+  readonly de?: string;
+}) {
+  const extremos = extremosDelRecorrido(blancos);
+  if (!extremos) return null;
+  const para = de ? ` para ${de}` : '';
 
   return (
     <dl className="grid gap-3 sm:grid-cols-2 sm:max-w-xl">
-      <Extremo rotulo="El más fácil" b={facil} testid="blanco-mas-facil" />
-      <Extremo rotulo="El más difícil" b={dificil} testid="blanco-mas-dificil" />
+      <Extremo rotulo={`El más fácil${para}`} b={extremos.facil} testid="blanco-mas-facil" />
+      <Extremo rotulo={`El más difícil${para}`} b={extremos.dificil} testid="blanco-mas-dificil" />
     </dl>
   );
 }
@@ -327,8 +336,7 @@ function Extremos({ blancos }: { readonly blancos: readonly PctDeBlanco[] }) {
 /** La tabla con los datos del gráfico, para quien no lee gráficos. */
 function DatosDeBlancos({ blancos }: { readonly blancos: readonly PctDeBlanco[] }) {
   return (
-    <details className="text-sm">
-      <summary className="flex min-h-[44px] cursor-pointer items-center">Ver los datos</summary>
+    <VerLosDatos>
       <table className="w-full max-w-sm border-collapse">
         <thead>
           <tr className="border-b text-left font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
@@ -359,7 +367,7 @@ function DatosDeBlancos({ blancos }: { readonly blancos: readonly PctDeBlanco[] 
           ))}
         </tbody>
       </table>
-    </details>
+    </VerLosDatos>
   );
 }
 
@@ -431,6 +439,7 @@ function PorCategoriaYBlanco({
         puntos={grupo.blancos}
         titulo={`Promedio de ${CATEGORY_INFO[grupo.category].label} por blanco`}
       />
+      <Extremos blancos={grupo.blancos} de={CATEGORY_INFO[grupo.category].label} />
       <DatosDeBlancos blancos={grupo.blancos} />
     </Seccion>
   );

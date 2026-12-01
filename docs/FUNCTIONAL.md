@@ -131,6 +131,8 @@ Desde `FE-51` (2026-11-29), además: **por modalidad** —sólo si el torneo es 
 
 Desde `FE-62` (2026-11-30): el resumen suma el **promedio de su categoría** en el torneo (él incluido) y cómo quedó: «▲ 8 puntos arriba», «▼ 3 puntos abajo», «En el promedio» o, si nadie más tiró en su categoría, «Único en su categoría». Desde `BE-39`, si el arquero hizo 0 puntos ve el promedio de los demás y «Sin puntaje: no entra en el promedio». Las barras del gráfico se pintan con el color de su modalidad, con una leyenda de ícono y nombre; la línea del acumulado es de tinta neutra punteada.
 
+Desde `FE-76` (2026-12-01): el gráfico suma una **segunda línea con el promedio de su categoría en cada blanco** —el mismo número de «Cada blanco, por categoría» en «Estadísticas»—, continua y en tinta apagada, cortada en un blanco que nadie de la categoría tiró. La descripción para lector de pantalla dice en cuántos blancos quedó por arriba, y la tabla plegada suma las columnas de la categoría y la «Diferencia» («▲ 6.67 arriba»). La respuesta suma `categoriaPorBlanco`: sólo número de blanco y promedio, nunca el puntaje de otro arquero (`BE-42`). «Ver los datos» se ve como un botón (`FE-75`).
+
 - Cada flecha lleva su token. Si el token no dice lo que vale —`X` vale 10, `M` vale 0— el valor va debajo; si ya lo dice (`9`), no se repite.
 - Un blanco donde al arquero no se le cargó nada dice «Sin puntaje»: **no es un cero**. Un blanco tirado todo a `M` sí vale cero, y muestra sus flechas.
 - Los valores y los totales los deriva el servidor desde los tokens y la modalidad **de cada blanco** (`armarTarjetaDePuntajes`, en `@bal/shared`). La landing no calcula nada.

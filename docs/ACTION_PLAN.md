@@ -1559,14 +1559,16 @@ _(Hecho: `e2e/fase-13.spec.ts`, tres casos (landing, WAFA y WAFL, pagos), verdes
 
 ### Hilo A — Estadísticas por categoría
 
-### `[ ] SH-21` · Dominio: el blanco más fácil y el más difícil · **TDD**
+### `[x] SH-21` · Dominio: el blanco más fácil y el más difícil · **TDD**
+_(Hecho. Vive en `estadisticasDelTorneo.ts`, con `BlancoTirado` exportado. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/shared/src/estadisticasDelTorneo.ts` (o `extremosDelRecorrido.ts` nuevo), sus tests
 **Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §10 · decisión 6
 - `extremosDelRecorrido(blancos: readonly PctDeBlanco[])` → `{ facil, dificil } | null`. Ignora los `pct === null`; con menos de dos tirados, `null`; empate → número de blanco más bajo.
 - La landing deja de calcularlo (`Extremos` lo importa).
 **DoD:** tests vistos fallar primero: dos o más tirados; uno solo → `null`; blancos sin tirar ignorados; empate de fácil y empate de difícil resueltos por número; `DOMAIN_WA.md` §10 lo dice.
 
-### `[ ] FE-74` · «Cada blanco, por categoría»: fácil y difícil de la categoría · P1
+### `[x] FE-74` · «Cada blanco, por categoría»: fácil y difícil de la categoría · P1
+_(Hecho. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/pages/torneo/Estadisticas.tsx`, `landing.test.tsx`
 **Depende de:** `SH-21`, `FE-64` mergeado (toca el mismo archivo).
 - Debajo del gráfico de la categoría elegida, el mismo par «El más fácil / El más difícil» que la general, recalculado al cambiar de categoría. Rótulo con la categoría: «El más fácil para Compuesto».
@@ -1574,7 +1576,8 @@ _(Hecho: `e2e/fase-13.spec.ts`, tres casos (landing, WAFA y WAFL, pagos), verdes
 - La explicación de `FE-64` («qué es un blanco fácil») ya está en la sección: no se duplica.
 **DoD:** test de página: con dos categorías, cada una muestra sus extremos y cambian al tocar el chip; una categoría con un solo blanco tirado no muestra el par; la general sigue igual (`blanco-mas-facil`).
 
-### `[ ] FE-75` · «Ver los datos» con cara de accionable · P1
+### `[x] FE-75` · «Ver los datos» con cara de accionable · P1
+_(Hecho. El ícono de tabla (`IconoTabla`) se sumó a `@bal/ui`. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/components/VerLosDatos.tsx` (nuevo), `pages/Scorecard.tsx`, `pages/torneo/Estadisticas.tsx`, tests
 **Referencia:** skill `frontend-design` · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · reglas 8 y 9
 - Un componente para los tres usos (tarjeta, «Cada blanco», «Cada blanco, por categoría»). Sigue siendo un `<details>` nativo (teclado y lector sin JavaScript), pero el `summary` se ve como **botón secundario**: borde, radio del sistema, ícono de tabla a la izquierda y chevron que gira al abrir; 44 px de alto (regla 9); foco visible; hover.
@@ -1584,21 +1587,24 @@ _(Hecho: `e2e/fase-13.spec.ts`, tres casos (landing, WAFA y WAFL, pagos), verdes
 
 ### Hilo B — Tarjeta: el promedio de la categoría blanco a blanco
 
-### `[ ] SH-22` · Dominio: el promedio de la categoría en cada blanco · **TDD**
+### `[x] SH-22` · Dominio: el promedio de la categoría en cada blanco · **TDD**
+_(Hecho. **Desvío:** en vez de extraer la cuenta, `promedioDeCategoriaPorBlanco` llama a `estadisticasDelTorneo` con los de la categoría: una sola fórmula por construcción. La evolución no se arma en el servidor sino en la landing (`resumenDeTarjeta`), así que el emparejamiento por número de blanco es `conPromedioDeCategoria`, que usa la página. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/shared/src/estadisticasDelTorneo.ts`, `resumenDeTarjeta.ts` (o donde se arma `evolucion`), sus tests
 **Referencia:** decisión 7 · [`DOMAIN_WA.md`](DOMAIN_WA.md) §10
 - Extraer de `estadisticasDelTorneo` el cálculo de «`%` de una categoría por blanco» a una función exportada, que usan las dos pantallas. Nada de una segunda fórmula.
 - La evolución de la tarjeta suma `pctCategoria: number | null` a cada punto, emparejado **por número de blanco** (la evolución va en orden de tiro).
 **DoD:** tests vistos fallar primero: el número es igual al de `porCategoriaYBlanco` para esa categoría; un arquero con 0 no entra (`SH-19`); un blanco que nadie de la categoría tiró → `null`; con un orden de tiro que arranca en el blanco 7, cada punto lleva el promedio de **su** blanco.
 
-### `[ ] BE-42` · La tarjeta trae el promedio de la categoría por blanco · P1
+### `[x] BE-42` · La tarjeta trae el promedio de la categoría por blanco · P1
+_(Hecho. **Desvío:** la respuesta suma `categoriaPorBlanco: [{ index, pct }]` en vez de un campo en cada punto de `evolucion` (la evolución la arma la landing). Las dos lecturas son las de `estadisticasPublicas`, en el mismo `Promise.all`. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/api/src/services/tarjetaService.ts`, `repositories/scoreRepo.ts`, tests
 **Depende de:** `SH-22`.
 - Los puntajes de la categoría salen de **una** consulta de los puntajes del torneo (proyección `participantId`, `targetIndex`, `total`) en el mismo `Promise.all` que ya trae a los de su categoría: se cruzan en memoria. Ninguna ida a Mongo en serie (cada una cuesta ~190 ms en producción).
 - Lista blanca de la respuesta: suma `pctCategoria` en cada punto de `evolucion`. Nada más.
 **DoD:** test de servicio con un fixture de dos categorías: los promedios por blanco son los de la categoría del arquero y no mezclan la otra; un arquero de la categoría con 0 no entra; la respuesta no trae puntajes de otros arqueros; `FUNCTIONAL.md` §5.3.
 
-### `[ ] FE-76` · Línea del promedio de la categoría en «Cómo le fue blanco a blanco» · P1
+### `[x] FE-76` · Línea del promedio de la categoría en «Cómo le fue blanco a blanco» · P1
+_(Hecho. **Desvío:** la descripción dice «Comparado con Promedio de Recurvo: quedó por arriba en 8 de 12 blancos». A 360 px la tabla con las columnas nuevas no entra: scrollea dentro de su contenedor, no la página. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/ui/src/GraficoDelRecorrido.tsx`, sus tests, `packages/landing/src/pages/Scorecard.tsx`, `landing.test.tsx`
 **Depende de:** `BE-42`, `FE-64` mergeado, `FE-75` (la tabla de datos).
 - `PuntoDelRecorrido` suma `pctReferencia?: number | null` y el gráfico un `rotuloDeReferencia` («Promedio de Compuesto»). Si algún punto lo trae, se dibuja la segunda línea sobre el mismo eje 0-100 % (nunca otra escala), cortada donde vale `null`. Trazo según la decisión 8.
@@ -1651,7 +1657,8 @@ _(Agregada durante `FE-78`, aprobada por el autor el 2026-12-01.)_
 
 ### Hilo D — Editar la información de un torneo iniciado
 
-### `[ ] SH-24` · Dominio: qué es descriptivo en cada estado · **TDD**
+### `[x] SH-24` · Dominio: qué es descriptivo en cada estado · **TDD**
+_(Hecho en #170. **Desvío:** no hizo falta `camposDescriptivosDeBlanco`: el formulario decide con `camposEditables` y el estado. El error lleva `cambios: [{ index, cambio }]` con `modalidad`, `flechas`, `agregado` o `quitado`. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/shared/src/edicion.ts`, sus tests, `docs/FUNCTIONAL.md` §6.7 y §8
 **Referencia:** decisiones 4 y 5
 - `EDITABLES`: completado suma `description` y `targets`; publicado pasa a `name`, `description` y `targets`. En proceso no cambia.
@@ -1659,7 +1666,8 @@ _(Agregada durante `FE-78`, aprobada por el autor el 2026-12-01.)_
 - `camposDescriptivosDeBlanco` exportado: lo usan el servicio y el formulario de WAFA.
 **DoD:** tests vistos fallar primero: publicado acepta nombre y descripción y rechaza fecha y pago; completado sigue aceptando puntajes; cambiar la cara de un blanco de un publicado se acepta y cambiar sus flechas, su modalidad o agregar un blanco se rechaza con todos los blancos en el error; `FUNCTIONAL.md` actualizado.
 
-### `[ ] BE-43` · El servicio acepta la edición descriptiva · P1
+### `[x] BE-43` · El servicio acepta la edición descriptiva · P1
+_(Hecho en #170. La estructura se verifica antes de validar los animales contra el catálogo. Ninguna lectura pública guarda una copia del nombre del torneo: la ficha y el ranking lo leen al vuelo. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/api/src/services/tournamentEditService.ts`, tests
 **Depende de:** `SH-24`.
 - Con el torneo completado o publicado, `targets` pasa por `exigirRecorridoDescriptivo` y por `armarBlancos` (el animal sigue validándose contra el catálogo y el nombre lo escribe el servidor, `BE-41`).
@@ -1668,7 +1676,8 @@ _(Agregada durante `FE-78`, aprobada por el autor el 2026-12-01.)_
 - Cada edición queda en la auditoría, como el resto.
 **DoD:** tests de servicio: renombrar un publicado y verlo en el detalle público y la ficha; cambiar el animal de un blanco de un publicado; cambiar sus flechas → `TARGET_STRUCTURE_LOCKED` y la base sin cambios; la descripción de un blanco con puntajes en proceso se edita; el ranking de la temporada idéntico antes y después; `/security-review`.
 
-### `[ ] FE-80` · WAFA: editar lo descriptivo en cualquier estado · P1
+### `[x] FE-80` · WAFA: editar lo descriptivo en cualquier estado · P1
+_(Hecho en #170. **Desvíos:** el editor de «datos de los blancos» también se ofrece **en proceso** (el servidor ya lo permitía desde la Fase 13 y no había pantalla); ahí la forma del recorrido queda fija aunque el servidor deje tocar blancos sin puntajes. Los campos deshabilitados de WAFA ahora se ven apagados. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/app/src/wafa/detalle/EdicionDelTorneo.tsx`, `EdicionDelRecorrido.tsx`, `RecorridoDelTorneo.tsx`, tests
 **Depende de:** `BE-43`, `FE-69`.
 - El formulario sigue leyendo `camposEditables`: en completado y publicado aparecen nombre y descripción, y en el recorrido sólo los campos descriptivos de cada blanco; modalidad y flechas a la vista pero deshabilitadas con el motivo («El torneo ya se jugó»). Reusa los selectores de `FE-69` (incluido «aplicar a todos»).

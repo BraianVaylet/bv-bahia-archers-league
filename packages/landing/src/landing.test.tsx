@@ -1962,6 +1962,25 @@ describe('TournamentPage · estadísticas de puntaje', () => {
     expect(within(seccion).getByText('Blanco 1 · 3D: 100%')).toBeInTheDocument();
   });
 
+  /** `FE-74`, Fase 14: el más fácil y el más difícil de cada categoría, como la general. */
+  it('por categoría: el más fácil y el más difícil de la elegida, y cambian con el chip', async () => {
+    con();
+    abrir();
+
+    const seccion = await screen.findByTestId('est-por-categoria');
+    expect(within(seccion).getByTestId('blanco-mas-facil')).toHaveTextContent(
+      /El más fácil para Recurvo.*Blanco 1.*85%/,
+    );
+    expect(within(seccion).getByTestId('blanco-mas-dificil')).toHaveTextContent(
+      /El más difícil para Recurvo.*Blanco 2.*45%/,
+    );
+
+    fireEvent.click(within(seccion).getByRole('button', { name: /Compuesto/ }));
+
+    expect(within(seccion).getByTestId('blanco-mas-facil')).toHaveTextContent(/Blanco 1.*100%/);
+    expect(within(seccion).getByTestId('blanco-mas-dificil')).toHaveTextContent(/Blanco 3.*46.5%/);
+  });
+
   it('una sola modalidad: sin la tabla de categoría y modalidad, y el % como dato', async () => {
     con(
       { targets: [{ index: 1, modality: '3d', arrows: 3 }] },
