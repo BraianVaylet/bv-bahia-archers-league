@@ -42,6 +42,7 @@ import {
   Cuerpo,
   clasesDeTarjeta,
   Dato,
+  ETIQUETA_DEL_PORCENTAJE,
   Fallo,
   Fila,
   Screen,
@@ -147,21 +148,25 @@ function PorModalidad({ ficha }: { readonly ficha: FichaHistorica }) {
                 {m.targets}
               </Celda>
               {/* De todos sus blancos de la modalidad, en todos los torneos. */}
-              <Celda etiqueta="%" enLinea className="text-right font-mono font-semibold">
+              <Celda
+                etiqueta={ETIQUETA_DEL_PORCENTAJE}
+                enLinea
+                className="text-right font-mono font-semibold"
+              >
                 {m.pct}%
               </Celda>
               <Celda etiqueta="Mejor %" enLinea className="text-right font-mono">
                 {m.mejorPct}%
               </Celda>
               <Celda
-                etiqueta={ROTULO_DE_ANILLO.primero.largo}
+                etiqueta={ROTULO_DE_ANILLO.primero.corto}
                 enLinea
                 className="text-right font-mono"
               >
                 {m.firstRingCount}
               </Celda>
               <Celda
-                etiqueta={ROTULO_DE_ANILLO.segundo.largo}
+                etiqueta={ROTULO_DE_ANILLO.segundo.corto}
                 enLinea
                 className="text-right font-mono"
               >

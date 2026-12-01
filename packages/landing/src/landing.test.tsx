@@ -1088,8 +1088,13 @@ describe('TournamentPage', () => {
     // `FE-63`: los rótulos cortos llevan el nombre largo, para el que no los conoce.
     expect(within(podio).getByTitle('Flechas al máximo')).toHaveTextContent('Máx');
     expect(within(podio).getByTitle('Flechas al valor siguiente')).toHaveTextContent('2°');
-    // En el celular la fila es tarjeta: la etiqueta es el nombre largo, no el corto.
-    expect(podio.querySelector('[data-etiqueta="Flechas al máximo"]')).not.toBeNull();
+    // En el celular la fila es tarjeta: etiquetas cortas, y el % se llama «Éxito» (pedido del
+    // autor, 2026-12-01).
+    for (const etiqueta of ['Máx', '2°', 'M', 'Éxito']) {
+      expect(podio.querySelector(`[data-etiqueta="${etiqueta}"]`), etiqueta).not.toBeNull();
+    }
+    expect(podio.querySelector('[data-etiqueta="Flechas al máximo"]')).toBeNull();
+    expect(podio.querySelector('[data-etiqueta="%"]')).toBeNull();
     // Multitarget con 18 m: la X lleva la aclaración.
     expect(
       within(podio).getByTitle('Sólo en los blancos de 18 m y aire libre'),

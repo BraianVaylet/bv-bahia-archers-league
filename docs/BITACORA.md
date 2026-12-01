@@ -14,6 +14,17 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · Ajuste — Etiquetas cortas en la tarjeta del celular
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/etiquetas-celular`. Pedido del autor, mirando producción en el celular.
+
+En las tablas que en el celular se vuelven tarjetas (resultados del torneo, «Por modalidad» de la tarjeta y de la ficha), las etiquetas pasan de «Flechas al máximo» y «Flechas al valor siguiente» a **«Máx» y «2°»**, y la del porcentaje, de «%» a **«Éxito»**. Con el nombre largo, cada tarjeta ocupaba cuatro renglones para cinco números. En escritorio los encabezados no cambian (`Máx`, `2°` con el largo en el `title`, y `%`).
+
+**Decisiones:** cambia lo que `FE-63` había decidido para el celular (el nombre largo); `DOMAIN_WA.md` §1 actualizado. «Éxito» vive en `ETIQUETA_DEL_PORCENTAJE` (`landing/src/components/ui.tsx`).
+**Tests:** landing 203 (el de las columnas exige las etiquetas cortas y «Éxito» y que no queden las viejas). Verificado a 360 px: «Máx 4 · 2° 3 · X 0 · M 0» en un renglón y «Éxito 95.95%» en el siguiente, sin scroll de costado.
+
+---
+
 ## 2026-12-01 · `TEST-8` — E2E de la Fase 13
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `test/test-8-fase-13`. **Cierra la Fase 13.**
