@@ -110,7 +110,7 @@ test('fase 12: pestañas, estadísticas del torneo y promedio de la categoría',
   });
 
   await test.step('«Información» y «Estadísticas», con la pestaña en la URL', async () => {
-    await page.getByRole('tab', { name: 'Información' }).click();
+    await page.getByRole('tab', { name: 'Info' }).click();
     await expect(page).toHaveURL(/vista=informacion/);
     await expect(page.getByTestId('diagrama-recorrido')).toBeVisible();
 

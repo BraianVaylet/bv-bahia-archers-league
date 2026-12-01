@@ -31,6 +31,12 @@ export interface PestañasProps {
   readonly onElegir: (clave: string) => void;
   /** Sin panel propio (un filtro, como en el ranking): sin `aria-controls`. */
   readonly sinPaneles?: boolean;
+  /**
+   * Cada pestaña toma el ancho de su texto y el sobrante se reparte (`flex-auto`), en vez de medir
+   * todas lo mismo. Para una fila apretada con rótulos de largo muy distinto, como la del torneo
+   * con Arena al lado: «Info» cede lugar y «Estadísticas» entra entera a 360 px.
+   */
+  readonly ajustarAlTexto?: boolean;
 }
 
 export const idDePestaña = (idBase: string, clave: string) => `${idBase}-pestana-${clave}`;
@@ -43,6 +49,7 @@ export function Pestañas({
   elegida,
   onElegir,
   sinPaneles = false,
+  ajustarAlTexto = false,
 }: PestañasProps) {
   const botones = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -86,7 +93,8 @@ export function Pestañas({
             onClick={() => onElegir(o.clave)}
             onKeyDown={(e) => alTeclear(e, i)}
             className={cn(
-              'flex-1 min-w-0 min-h-[44px] px-1.5 text-sm sm:px-2 sm:text-base inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-md)] border',
+              ajustarAlTexto ? 'flex-auto' : 'flex-1',
+              'min-w-0 min-h-[44px] px-1.5 text-sm sm:px-2 sm:text-base inline-flex items-center justify-center gap-1.5 rounded-[var(--radius-md)] border',
               activa
                 ? 'bg-[var(--nock-soft)] border-[var(--nock-soft)] text-[var(--ink)] font-semibold'
                 : 'bg-[var(--surface)] border-[var(--line-strong)] hover:bg-[var(--surface-2)]',

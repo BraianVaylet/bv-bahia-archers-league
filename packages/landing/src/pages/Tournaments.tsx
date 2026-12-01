@@ -30,13 +30,13 @@ import {
   AbreviaturaDeAnillo,
   AnilloDeRecorrido,
   BadgeEstado,
-  botonClases,
   ChipCategoria,
   ChipModalidad,
   COLOR_DE_CATEGORIA,
   COLOR_DE_MODALIDAD,
   ICONO_DE_CATEGORIA,
   ICONO_DE_MODALIDAD,
+  IconoChevron,
   idDePanel,
   idDePestaña,
   Pestañas,
@@ -366,7 +366,8 @@ const ID_DE_PESTANAS = 'torneo';
 /** Las tres pestañas (decisión 4). «Puntajes» sólo si hay resultados. */
 const VISTAS_DE_TORNEO = [
   { clave: 'puntajes', texto: 'Puntajes' },
-  { clave: 'informacion', texto: 'Información' },
+  // «Info» y no «Información»: a 360 px la fila suma Arena y las cuatro tienen que entrar.
+  { clave: 'informacion', texto: 'Info' },
   { clave: 'estadisticas', texto: 'Estadísticas' },
 ] as const;
 
@@ -413,6 +414,7 @@ export function TournamentPage() {
   // Decisión 4: sin resultados (en curso, próxima fecha) no hay «Puntajes». Decisión 5: la
   // pestaña va en la URL; una que no existe cae en la primera.
   const vistas = VISTAS_DE_TORNEO.filter((v) => v.clave !== 'puntajes' || t.results);
+  const conArena = t.status === 'publicado' && (t.results?.length ?? 0) > 1;
   const pedida = params.get('vista');
   const vista = vistas.find((v) => v.clave === pedida)?.clave ?? vistas[0]?.clave ?? 'informacion';
   // `replace`: cambiar de pestaña no apila historia, y «atrás» desde la tarjeta vuelve a esta.
@@ -465,27 +467,37 @@ export function TournamentPage() {
         )}
         {t.description && <p className="pt-2">{t.description}</p>}
         <BotonPreinscripcion href={t.registrationUrl} className="pt-3" />
-        {/* `FE-85`: Arena es otra página, no una pestaña. Sólo con resultados publicados (decisión 2). */}
-        {t.status === 'publicado' && t.results && t.results.length > 1 && (
-          <div className="pt-3">
-            <Link
-              to={`/torneos/${encodeURIComponent(t.id)}/arena`}
-              className={botonClases({ variante: 'secundario' })}
-              data-testid="acceso-arena"
-            >
-              Arena · comparar dos arqueros
-            </Link>
-          </div>
-        )}
       </div>
 
-      <Pestañas
-        etiqueta="Secciones del torneo"
-        idBase={ID_DE_PESTANAS}
-        opciones={vistas}
-        elegida={vista}
-        onElegir={elegir}
-      />
+      {/*
+        Arena va en la misma fila que las pestañas, pero **fuera** del `tablist`: es otra página, no
+        una vista del torneo. Adentro, las flechas la saltarían y el lector anunciaría una pestaña que
+        navega. Misma piel que una pestaña sin elegir y un chevron que dice «lleva a otro lado».
+        Sólo con resultados publicados (decisión 2 de la Fase 15).
+      */}
+      <div className="flex gap-2">
+        <div className="min-w-0 flex-auto">
+          <Pestañas
+            etiqueta="Secciones del torneo"
+            idBase={ID_DE_PESTANAS}
+            opciones={vistas}
+            elegida={vista}
+            onElegir={elegir}
+            ajustarAlTexto={conArena}
+          />
+        </div>
+        {conArena && (
+          <Link
+            to={`/torneos/${encodeURIComponent(t.id)}/arena`}
+            className="flex-auto min-w-0 min-h-[44px] px-1.5 text-sm sm:px-2 sm:text-base inline-flex items-center justify-center gap-1 rounded-[var(--radius-md)] border bg-[var(--surface)] border-[var(--line-strong)] hover:bg-[var(--surface-2)]"
+            data-testid="acceso-arena"
+          >
+            <span className="truncate">Arena</span>
+            {/* Debajo de 360 px no entra: el texto manda. */}
+            <IconoChevron size={14} aria-hidden="true" className="shrink-0 max-[359px]:hidden" />
+          </Link>
+        )}
+      </div>
 
       <div
         role="tabpanel"
