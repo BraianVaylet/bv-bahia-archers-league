@@ -1485,7 +1485,8 @@ _(Hecho. **Desvío:** archivar **no** pide confirmación, ni siquiera con el ani
 - Botones de 44 px (regla 9). Archivar pide confirmación sólo si el animal está en uso en un torneo que no terminó.
 **DoD:** test de UI: alta, nombre repetido muestra el error del servidor, archivar lo pasa a la otra lista; captura a 360 px; presupuesto de WAFA verde.
 
-### `[ ] FE-69` · WAFA: cara, distancia y animal al crear y editar el recorrido · P1
+### `[x] FE-69` · WAFA: cara, distancia y animal al crear y editar el recorrido · P1
+_(Hecho. **Desvíos:** sin enlace a «Animales» cuando el catálogo está vacío (salir del wizard perdía el borrador): se dice dónde se cargan. «Editar el animal de un blanco bloqueado» no tiene camino en la UI: `EdicionDelRecorrido` sólo aparece sin iniciar (cuando no hay puntajes); el servidor sí lo permite (`BE-41`). La ficha del torneo en WAFA también muestra los datos. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/app/src/wafa/crear/PasoRecorrido.tsx`, `PasoRevision.tsx`, `detalle/EdicionDelRecorrido.tsx`, `wizard.ts`, tests
 **Depende de:** `SH-20`, `BE-41`, `FE-68`.
 - Blanco de campo: selector de cara (cuatro opciones y «Sin indicar») y de distancia (conocida, desconocida, «Sin indicar»). Blanco 3D: selector de animal con los activos; si no hay ninguno, un enlace a «Animales».

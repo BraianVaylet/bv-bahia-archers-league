@@ -2,6 +2,7 @@
  * El recorrido de un torneo: sus blancos, y por qué alguno está bloqueado.
  */
 
+import { datosDelBlanco } from '@bal/shared';
 import { ChipModalidad, IconoCandado } from '@bal/ui';
 import { cn } from '../../components/ui.js';
 import { motivoDeBloqueo } from '../torneo.js';
@@ -42,6 +43,11 @@ export function RecorridoDelTorneo({
                   {t.arrows} flechas
                 </span>
               </div>
+
+              {/* `FE-69`: la cara y la distancia del campo, o el animal del 3D. */}
+              {datosDelBlanco(t).length > 0 && (
+                <p className="text-sm text-[var(--ink-muted)]">{datosDelBlanco(t).join(' · ')}</p>
+              )}
 
               {/* Un blanco bloqueado dice POR QUÉ: si no, parece un error. */}
               {bloqueo && (

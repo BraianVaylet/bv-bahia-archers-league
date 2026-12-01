@@ -4,6 +4,7 @@
  */
 
 import {
+  datosDelBlanco,
   distribucionDeCategorias,
   distribucionDeModalidades,
   formatearFecha,
@@ -67,13 +68,17 @@ export function PasoRevision({
             ))}
           </ul>
 
-          <ol className="pt-1 flex flex-wrap gap-1.5">
+          <ol className="pt-1 flex flex-wrap gap-1.5" data-testid="revision-blancos">
             {borrador.blancos.map((b) => (
               <li
                 key={b.index}
                 className="px-2 py-1 rounded-[var(--radius-sm)] bg-[var(--surface-2)]"
               >
-                {b.index}. {SCORING[b.modality].label} ×{b.arrows}
+                {/* `FE-69`: con su cara y distancia, o su animal, para revisarlos antes de crear. */}
+                {[
+                  `${b.index}. ${SCORING[b.modality].label} ×${b.arrows}`,
+                  ...datosDelBlanco(b),
+                ].join(' · ')}
               </li>
             ))}
           </ol>

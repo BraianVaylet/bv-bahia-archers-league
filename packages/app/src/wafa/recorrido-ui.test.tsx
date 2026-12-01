@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PasoRecorrido } from './crear/PasoRecorrido.js';
-import { type BlancoBorrador, blancoNuevo } from './wizard.js';
+import { PasoRevision } from './crear/PasoRevision.js';
+import { type BlancoBorrador, blancoNuevo, borradorVacio } from './wizard.js';
 
 /**
  * Cara, distancia y animal al armar el recorrido (`FE-69`, Fase 13).
@@ -136,5 +137,30 @@ describe('PasoRecorrido · cara, distancia y animal (FE-69)', () => {
     render(<Arnes inicial={[blancoNuevo(1, 'campo'), blancoNuevo(2, 'sala')]} />);
 
     expect(screen.queryByTestId('aplicar-a-campo')).toBeNull();
+  });
+});
+
+describe('PasoRevision · cara, distancia y animal (FE-69)', () => {
+  it('cada blanco del resumen dice sus datos', () => {
+    render(
+      <PasoRevision
+        borrador={{
+          ...borradorVacio(),
+          blancos: [
+            { ...blancoNuevo(1, '3d'), animal: { id: 'a1', nombre: 'Ciervo' } },
+            { ...blancoNuevo(2, 'campo'), cara: 'triple', tipoDeDistancia: 'conocida' },
+            blancoNuevo(3, 'sala'),
+          ],
+        }}
+        onIrA={vi.fn()}
+      />,
+    );
+
+    const blancos = screen.getByTestId('revision-blancos');
+    expect(within(blancos).getByText(/1\. 3D ×2 · Ciervo/)).toBeInTheDocument();
+    expect(
+      within(blancos).getByText(/2\. Campo ×3 · Triple spot · Distancia conocida/),
+    ).toBeInTheDocument();
+    expect(within(blancos).getByText(/^3\. 18 m ×3$/)).toBeInTheDocument();
   });
 });
