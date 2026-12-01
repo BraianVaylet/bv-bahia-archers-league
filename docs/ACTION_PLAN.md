@@ -1494,7 +1494,8 @@ _(Hecho. **Desvío:** archivar **no** pide confirmación, ni siquiera con el ani
 - En la edición, un blanco bloqueado deja cambiar estos tres campos y nada más.
 **DoD:** tests del wizard (`wizard.test.ts`) y de UI: crear un torneo con un campo «Triple spot · desconocida» y un 3D «Ciervo»; cambiar de campo a 3D borra la cara; «aplicar a todos»; editar el animal de un blanco bloqueado; objetivos de 44 px.
 
-### `[ ] FE-70` · Landing y WAFL muestran cara, distancia y animal · P2
+### `[x] FE-70` · Landing y WAFL muestran cara, distancia y animal · P2
+_(Hecho. Los textos salen de `datosDelBlanco` en `@bal/shared` (nuevo, con test), así landing y WAFL dicen lo mismo. En WAFL van en el recorrido **y** en la pantalla del blanco, junto a las flechas y la descripción. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/landing/src/pages/Tournaments.tsx` (`DiagramaDelRecorrido`), `app/src/wafl/CircuitPage.tsx`, tests
 **Depende de:** `BE-41`.
 - Landing: cada caja del recorrido suma, en texto, «Triple spot · distancia desconocida» o «Ciervo». Sin datos, como hoy.

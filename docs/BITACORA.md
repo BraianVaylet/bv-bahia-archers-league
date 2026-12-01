@@ -14,6 +14,22 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `FE-70` — Landing y WAFL muestran cara, distancia y animal
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-70-blancos`. Sin cambios de backend ni de `DB_VERSION`.
+
+`datosDelBlanco` (`@bal/shared`) arma los renglones de un blanco: cara y tipo de distancia en campo, el animal en 3D, nada si no hay datos o si llegan de otra modalidad. La landing los muestra debajo de las flechas en cada caja del recorrido; WAFL, en la línea del blanco del recorrido y de la pantalla de carga («2 flechas · Ciervo · 1 de 14»).
+
+**Decisiones:**
+- En WAFL los datos se leen del bundle de IndexedDB (regla 6): el bundle se guarda entero, así que llegan sin tocar el guardado ni subir `DB_VERSION`. Un bundle de antes, sin los campos, se ve como siempre.
+- En la landing van como renglones (`<p>`), no como lista: la caja ya es un ítem de la lista del recorrido.
+
+**Encontrado en el camino:** `FUNCTIONAL.md` §5.3 seguía nombrando «1er anillo» y «2do anillo» y la leyenda vieja: lo dejó `FE-63`. Corregido acá.
+**Verificación:** landing a 360 px con datos inyectados en la respuesta (sin tocar la base local): cajas parejas, sin scroll de costado. WAFL a 360×640 con un animal de 45 caracteres, con un spec temporal sobre el entorno del E2E (borrado): la línea pasa a dos renglones, el teclado sigue anclado abajo sin scroll de página y la primera unidad entra entera.
+**Tests:** shared 544 (4 nuevos), landing 194 (1), app 795 (2: recorrido y pantalla del blanco). Presupuestos: WAFL 104,15 / 125, elegir rol 90,1 / 91, landing 99,17 / 120.
+
+---
+
 ## 2026-11-30 · `FE-68` — WAFA: sección «Animales»
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `wafa/fe-68-animales`. Sin cambios de backend.

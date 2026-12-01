@@ -1708,6 +1708,48 @@ describe('TournamentPage · iconos de modalidad y categoría', () => {
     expect(cajas[1]).toHaveTextContent(SCORING.campo.label);
   });
 
+  /**
+   * `FE-70`, Fase 13: la cara, la distancia y el animal del blanco, en texto, debajo de las
+   * flechas. Un blanco sin datos —o de un torneo de antes— se ve como siempre.
+   */
+  it('cada blanco del recorrido muestra su cara, su distancia o su animal', async () => {
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: {
+            id: 't1',
+            name: '3ª fecha',
+            date: '2026-08-08',
+            description: '',
+            status: 'en_proceso',
+            payment: { required: false, amount: 0 },
+            targets: [
+              { index: 1, modality: '3d', arrows: 2, animal: { id: 'a1', nombre: 'Ciervo' } },
+              {
+                index: 2,
+                modality: 'campo',
+                arrows: 3,
+                cara: 'triple',
+                tipoDeDistancia: 'desconocida',
+                animal: null,
+              },
+              { index: 3, modality: 'campo', arrows: 3 },
+            ],
+            maxPossibleScore: 58,
+            patrols: [],
+          },
+        },
+      }),
+    });
+    renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
+
+    const cajas = within(await screen.findByTestId('diagrama-recorrido')).getAllByRole('listitem');
+    expect(cajas[0]).toHaveTextContent('Ciervo');
+    expect(cajas[1]).toHaveTextContent('Triple spot');
+    expect(cajas[1]).toHaveTextContent('Distancia desconocida');
+    expect(cajas[2]?.querySelector('[data-testid="datos-del-blanco"]')).toBeNull();
+  });
+
   it('la categoría de cada miembro de la patrulla va con su ícono', async () => {
     renderEn(<TournamentPage />, '/torneos/t1', '/torneos/:id');
 

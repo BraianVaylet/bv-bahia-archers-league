@@ -8,6 +8,7 @@
  * Ver `docs/FUNCTIONAL.md` §7.2.
  */
 
+import { datosDelBlanco } from '@bal/shared';
 import { AnilloDeRecorrido, Cargando, ChipModalidad, useTituloDePagina } from '@bal/ui';
 import { useEffect, useState } from 'react';
 import { CerrarSesion } from '../components/CerrarSesion.js';
@@ -186,8 +187,14 @@ export function CircuitPage({
                     */}
                     <ChipModalidad modality={target.modality} compacto />
                     <span className="text-sm text-[var(--ink-muted)]">
-                      {target.arrows} {target.arrows === 1 ? 'flecha' : 'flechas'}
-                      {target.description ? ` · ${target.description}` : ''}
+                      {[
+                        `${target.arrows} ${target.arrows === 1 ? 'flecha' : 'flechas'}`,
+                        target.description,
+                        // `FE-70`: el animal del 3D, o la cara y la distancia del campo.
+                        ...datosDelBlanco(target),
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </span>
                   </span>
 

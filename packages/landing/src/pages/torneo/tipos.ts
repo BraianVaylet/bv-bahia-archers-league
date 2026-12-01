@@ -4,7 +4,17 @@
  * demanda, no arrastre la página entera a su chunk.
  */
 
-import type { BowCategory, SCORING, TournamentStatus } from '@bal/shared';
+import type { BlancoDescrito, BowCategory, SCORING, TournamentStatus } from '@bal/shared';
+
+/**
+ * Un blanco del recorrido, como lo manda el detalle público. Desde `BE-41` puede traer su cara, su
+ * distancia o su animal (`BlancoDescrito`); un torneo de antes no los trae.
+ */
+export interface BlancoDelTorneo extends BlancoDescrito {
+  readonly index: number;
+  readonly modality: keyof typeof SCORING;
+  readonly arrows: number;
+}
 
 export interface Resultado {
   /**
@@ -36,7 +46,7 @@ export interface TorneoDetalle {
   readonly registrationUrl?: string | null;
   readonly status: TournamentStatus;
   readonly payment: { readonly required: boolean; readonly amount: number };
-  readonly targets: readonly { index: number; modality: keyof typeof SCORING; arrows: number }[];
+  readonly targets: readonly BlancoDelTorneo[];
   readonly maxPossibleScore: number;
   /**
    * De una próxima fecha (`BE-29`) no vienen ni el estado ni el avance de la patrulla, ni la estaca

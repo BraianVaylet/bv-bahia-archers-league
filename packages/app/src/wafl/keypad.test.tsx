@@ -400,6 +400,39 @@ describe('TargetPage · piel de REF7-10', () => {
     expect(numero).toHaveAttribute('aria-hidden', 'true');
   });
 
+  /**
+   * `FE-70`, Fase 13: el animal del 3D o la cara y la distancia del campo, en la misma línea. Sale
+   * del bundle guardado en IndexedDB (regla 6); uno de antes, sin los datos, se ve como siempre.
+   */
+  it('la línea del blanco dice su animal, o su cara y su distancia', async () => {
+    renderPagina({
+      target: {
+        index: 1,
+        modality: '3d',
+        arrows: 2,
+        description: null,
+        animal: { id: 'a1', nombre: 'Ciervo' },
+      },
+      totalDeBlancos: 6,
+    });
+    expect(await screen.findByText('2 flechas · Ciervo · 1 de 6')).toBeDefined();
+    cleanup();
+
+    renderPagina({
+      target: {
+        index: 7,
+        modality: 'campo',
+        arrows: 3,
+        description: null,
+        cara: 'triple',
+        tipoDeDistancia: 'desconocida',
+      },
+    });
+    expect(
+      await screen.findByText('3 flechas · Triple spot · Distancia desconocida'),
+    ).toBeDefined();
+  });
+
   it('la línea del blanco dice cuál de cuántos es', async () => {
     renderPagina({ totalDeBlancos: 6 });
     expect(await screen.findByText(/2 flechas · Jabalí · 1 de 6/)).toBeDefined();

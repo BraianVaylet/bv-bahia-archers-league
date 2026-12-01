@@ -7,7 +7,7 @@
  * Ver `docs/FUNCTIONAL.md` §7.3 y `docs/OFFLINE_SYNC.md` §1.
  */
 
-import { type Modality, tokenValue } from '@bal/shared';
+import { datosDelBlanco, type Modality, tokenValue } from '@bal/shared';
 import { ChipModalidad, useTituloDePagina } from '@bal/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Encabezado, Pantalla, Screen } from '../components/ui.js';
@@ -248,6 +248,8 @@ export function TargetPage({
   const linea = [
     `${target.arrows} ${target.arrows === 1 ? 'flecha' : 'flechas'}`,
     target.description,
+    // `FE-70`: el animal del 3D, o la cara y la distancia del campo.
+    ...datosDelBlanco(target),
     totalDeBlancos ? `${target.index} de ${totalDeBlancos}` : null,
   ]
     .filter(Boolean)
