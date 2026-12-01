@@ -184,9 +184,33 @@ describe('HomePage · portada nueva', () => {
       '/ranking',
     );
     expect(
-      within(screen.getByTestId('hero')).getByRole('link', { name: 'Torneos' }),
+      within(screen.getByTestId('accesos-computadora')).getByRole('link', { name: 'Torneos' }),
     ).toHaveAttribute('href', '/torneos');
     expect(await screen.findByText('Temporada 2026 · Bahía Blanca')).toBeInTheDocument();
+  });
+
+  /**
+   * Pedido del autor, 2026-12-01: en el celular, tres accesos —Torneos, Ranking y Arqueros— en vez
+   * de «Ver el ranking» y «Torneos». En la computadora sigue como estaba. jsdom no aplica media
+   * queries: se mira qué bloque se oculta en cada ancho.
+   */
+  it('en el celular el hero ofrece Torneos, Ranking y Arqueros; en la computadora, los dos de siempre', async () => {
+    conDatos();
+    renderEn(<HomePage />);
+
+    const celular = within(screen.getByTestId('accesos-celular'));
+    expect(
+      celular.getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')]),
+    ).toEqual([
+      ['Torneos', '/torneos'],
+      ['Ranking', '/ranking'],
+      ['Arqueros', '/arqueros'],
+    ]);
+    expect(screen.getByTestId('accesos-celular').className).toContain('min-[760px]:hidden');
+
+    const computadora = screen.getByTestId('accesos-computadora');
+    expect(computadora.className).toContain('max-[759px]:hidden');
+    expect(within(computadora).getByRole('link', { name: /Ver el ranking/ })).toBeInTheDocument();
   });
 
   it('con un torneo en curso, la tarjeta muestra su avance y lleva a seguirlo', async () => {

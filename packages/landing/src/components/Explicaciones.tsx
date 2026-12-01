@@ -29,9 +29,19 @@ export function ComoSeArmaElRanking({ className }: { readonly className?: string
 // ── Cómo se leen los números (`FE-64`, Fase 13) ──────────────────────────────
 
 /** Qué es el porcentaje de un arquero, con un ejemplo. */
-export function QueEsElPorcentaje({ className }: { readonly className?: string }) {
+export function QueEsElPorcentaje({
+  className,
+  variante,
+}: {
+  readonly className?: string;
+  readonly variante?: 'enlace' | 'tarjeta';
+}) {
   return (
-    <MasInfo rotulo="¿Qué es el porcentaje?" {...(className ? { className } : {})}>
+    <MasInfo
+      rotulo="¿Qué es el porcentaje?"
+      {...(className ? { className } : {})}
+      {...(variante ? { variante } : {})}
+    >
       <p>
         Es el puntaje sobre el máximo que se podía hacer. Un 62 % quiere decir que, de cada 100
         puntos que se podían hacer en los blancos tirados, se hicieron 62.
@@ -72,9 +82,13 @@ export function BlancoFacilODificil() {
 }
 
 /** Qué es el promedio de la categoría y qué significa «▲ 8 puntos arriba». */
-export function QueEsElPromedioDeLaCategoria() {
+export function QueEsElPromedioDeLaCategoria({
+  variante,
+}: {
+  readonly variante?: 'enlace' | 'tarjeta';
+}) {
   return (
-    <MasInfo rotulo="¿Qué es el promedio de la categoría?">
+    <MasInfo rotulo="¿Qué es el promedio de la categoría?" {...(variante ? { variante } : {})}>
       <p>
         Es el promedio del porcentaje de los arqueros de tu categoría en este torneo, con vos
         incluido. Los que no sumaron puntos no entran.

@@ -446,11 +446,14 @@ export function ScorecardPage() {
         {t.categoria && <DatoDeCategoria category={t.archer.category} comparacion={t.categoria} />}
       </dl>
 
-      {/* `FE-64`: cómo se leen el porcentaje y el promedio, plegado. Máx y 2° los explica la
-          leyenda del pie. */}
-      <div className="flex flex-col" data-testid="explicacion-del-resumen">
-        <QueEsElPorcentaje />
-        {t.categoria && <QueEsElPromedioDeLaCategoria />}
+      {/*
+        `FE-64`: cómo se leen los números del resumen, plegado. Pedido del autor (2026-12-01): las
+        tres juntas, debajo del resumen, con el diseño de la leyenda de anillos, que antes iba al pie.
+      */}
+      <div className="flex flex-col gap-2" data-testid="explicacion-del-resumen">
+        <QueEsElPorcentaje variante="tarjeta" />
+        {t.categoria && <QueEsElPromedioDeLaCategoria variante="tarjeta" />}
+        <LeyendaDeAnillos modalidades={modalidades} />
       </div>
 
       {modalidades.length > 1 && <PorModalidad resumen={resumen} />}
@@ -470,8 +473,6 @@ export function ScorecardPage() {
           ))}
         </ol>
       </section>
-
-      <LeyendaDeAnillos modalidades={modalidades} />
     </Screen>
   );
 }

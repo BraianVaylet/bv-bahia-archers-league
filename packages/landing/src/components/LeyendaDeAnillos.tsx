@@ -17,6 +17,7 @@
 
 import { MODALITIES, type Modality, SCORING, tokensDeAnillo } from '@bal/shared';
 import { AbreviaturaDeAnillo, ROTULO_DE_ANILLO } from '@bal/ui';
+import { TARJETA_PLEGABLE } from './MasInfo.js';
 import { cn } from './ui.js';
 
 /** Modalidades con `X`: son las únicas donde la nota aplica. */
@@ -37,11 +38,8 @@ export function LeyendaDeAnillos({ modalidades, className }: LeyendaDeAnillosPro
   const hayX = presentes.some((m) => CON_X.includes(m));
 
   return (
-    <details
-      className={cn('rounded-[var(--radius-md)] bg-[var(--surface-2)] text-sm', className)}
-      data-testid="leyenda-anillos"
-    >
-      <summary className="flex min-h-[44px] cursor-pointer items-center px-3 font-medium">
+    <details className={cn(TARJETA_PLEGABLE.details, className)} data-testid="leyenda-anillos">
+      <summary className={TARJETA_PLEGABLE.summary}>
         ¿Qué cuentan {MAX} y {SEGUNDO}?
       </summary>
 

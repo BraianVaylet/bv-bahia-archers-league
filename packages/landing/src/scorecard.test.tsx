@@ -388,6 +388,26 @@ describe('ScorecardPage · promedio de la categoría', () => {
     expect(explicacion).toHaveTextContent(/no entran/);
   });
 
+  /**
+   * Pedido del autor, 2026-12-01: «¿Qué cuentan Máx y 2°?» va arriba, debajo de las otras dos
+   * explicaciones, y las tres con el mismo diseño de tarjeta gris.
+   */
+  it('las tres explicaciones van juntas bajo el resumen, Máx y 2° la última, con el mismo diseño', async () => {
+    conCategoria({ promedio: 60.79, diferencia: 37.29, sentido: 'arriba', arqueros: 3 });
+
+    const explicacion = await screen.findByTestId('explicacion-del-resumen');
+    const plegables = [...explicacion.querySelectorAll('details')];
+    expect(plegables.map((d) => d.querySelector('summary')?.textContent)).toEqual([
+      '¿Qué es el porcentaje?',
+      '¿Qué es el promedio de la categoría?',
+      '¿Qué cuentan Máx y 2°?',
+    ]);
+    for (const d of plegables) expect(d.className).toContain('bg-[var(--surface-2)]');
+
+    // Ya no está al pie, después de «Flechas por blanco».
+    expect(screen.getAllByTestId('leyenda-anillos')).toHaveLength(1);
+  });
+
   it('una respuesta vieja sin el dato no lo muestra', async () => {
     respuestas[RUTA] = { json: tarjeta() };
     renderTarjeta();

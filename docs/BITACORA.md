@@ -14,6 +14,17 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · Ajuste — Tres accesos en el hero del celular y las explicaciones de la tarjeta juntas
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/hero-y-explicaciones`. Pedido del autor.
+
+En el celular, el hero de la portada ofrece **Torneos, Ranking y Arqueros** en una fila de tres, con el ranking en el medio como acción principal; desde 760 px sigue como estaba («Ver el ranking →» y «Torneos»). En la tarjeta del arquero, «¿Qué cuentan Máx y 2°?» sube del pie a debajo del resumen, después de «¿Qué es el porcentaje?» y «¿Qué es el promedio de la categoría?», y las tres comparten el diseño de tarjeta gris de la leyenda.
+
+**Decisiones:** dos bloques del hero ocultos por ancho, no uno que cambia: el oculto no se lee ni se tabula. El diseño compartido vive en `TARJETA_PLEGABLE` (`MasInfo.tsx`) y lo usan la leyenda y la variante `tarjeta` de `MasInfo`; el resto de la landing sigue con el «Más info» subrayado.
+**Tests:** landing +2 (los tres accesos con su destino y qué bloque se oculta en cada ancho; las tres explicaciones en orden y con el mismo diseño, la leyenda una sola vez). E2E de objetivos táctiles y de las fases 11 y 13 en Chromium y Pixel 7, verdes. Capturas a 360 px del hero y de la tarjeta.
+
+---
+
 ## 2026-12-01 · `SH-21`, `FE-74`, `FE-75`, `SH-22`, `BE-42`, `FE-76` — Estadísticas por categoría y el promedio blanco a blanco
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `estadisticas/fase-14-categorias`.
