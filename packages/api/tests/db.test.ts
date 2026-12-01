@@ -86,6 +86,8 @@ describe('índices', () => {
     expect(indices[COLLECTIONS.standings]).not.toContain('ix_ranking_puntaje');
     expect(indices[COLLECTIONS.standings]).not.toContain('ix_ranking_posicion');
     expect(indices[COLLECTIONS.auditLog]).toEqual(expect.arrayContaining(['ix_at', 'ix_entidad']));
+    // `BE-40`: el nombre del animal es único sin mayúsculas ni tildes.
+    expect(indices[COLLECTIONS.animals]).toContain('uk_nombre');
   });
 
   it('es idempotente: se puede correr en cada arranque', async () => {
