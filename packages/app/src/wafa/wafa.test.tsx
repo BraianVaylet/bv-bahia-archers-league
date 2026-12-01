@@ -363,7 +363,7 @@ describe('HomePage', () => {
     expect(screen.getByRole('banner')).toHaveTextContent(/Inicio/);
   });
 
-  it('un solo primario, y tres accesos que dicen a dónde llevan', async () => {
+  it('un solo primario, y cuatro accesos que dicen a dónde llevan', async () => {
     servidor({ 'GET /api/admin/tournaments': () => ({ json: { tournaments: [] } }) });
     renderHome();
 
@@ -374,6 +374,8 @@ describe('HomePage', () => {
       [/^Arqueros/, '/wafa/arqueros'],
       [/^Temporadas/, '/wafa/temporadas'],
       [/^Ranking/, '/wafa/ranking'],
+      // `FE-68`: el catálogo del selector de animal de los blancos 3D.
+      [/^Animales/, '/wafa/animales'],
     ] as const) {
       const acceso = screen.getByRole('link', { name: nombre });
       expect(acceso).toHaveAttribute('href', a);
