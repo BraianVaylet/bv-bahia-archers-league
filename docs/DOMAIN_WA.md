@@ -78,6 +78,20 @@ normalizedPct(participante)        = (total / maxPossibleScore) × 100
 
 El default sale de la tabla, pero el admin puede sobreescribir las flechas de cualquier blanco (ej. un 3D a 1 flecha para acelerar el recorrido). Rango permitido: **1 a 12**. El cambio recalcula `maxPossibleScore`.
 
+### Cara, distancia y animal — `2026-11-30`
+
+Datos **descriptivos** del blanco (`SH-20`, Fase 13): dicen qué hay en el puesto, no cuánto vale una flecha. Ninguno entra en el puntaje ni en `maxPossibleScore`. Todos son opcionales; «sin indicar» es `null`, y los torneos de antes los leen así.
+
+| Dato | Modalidad | Valores |
+|---|---|---|
+| `cara` | Campo | `triple` (Triple spot) · `40` · `60` · `80` (cm) — `CARAS_DE_CAMPO` |
+| `tipoDeDistancia` | Campo | `conocida` · `desconocida` — `TIPOS_DE_DISTANCIA` |
+| animal | 3D | uno del **catálogo del admin** (`BE-40`), que se archiva y no se borra |
+
+- Un dato en la modalidad equivocada (una cara en un 3D, un animal en un campo) **se rechaza** con el campo señalado; no se descarta en silencio. Si el admin cambia la modalidad de un blanco, la pantalla borra los datos de la otra (decisión 7).
+- Del animal, el request trae **sólo el id** (`animalId`). El nombre lo copia el servidor desde el catálogo y queda guardado en el blanco como `animal: { id, nombre }` (decisión 5): el detalle público y WAFL lo leen sin otra consulta, y renombrar un animal no reescribe torneos ya creados.
+- Como no cambian el puntaje, se pueden editar aunque el blanco ya tenga puntajes (decisión 3).
+
 ---
 
 ## 2. Notación de carga

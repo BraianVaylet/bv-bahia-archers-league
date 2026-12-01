@@ -1448,7 +1448,8 @@ _(Hecho. Anchos en `rem` de Tailwind (`w-12`, `w-16`, `w-20`) en vez de `ch`: el
 
 ### Hilo D — Blancos de campo y 3D descritos
 
-### `[ ] SH-20` · Dominio: cara, distancia y animal del blanco · **TDD**
+### `[x] SH-20` · Dominio: cara, distancia y animal del blanco · **TDD**
+_(Hecho. **Desvío:** el request trae `animalId`, no `animal: { id, nombre }`: el nombre lo escribe el servidor desde el catálogo (decisión 5), así que el esquema de entrada ni lo acepta. El esquema de animales se llama `AnimalInputSchema`. Hasta `BE-41` el servidor valida los tres datos pero no los guarda. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/shared/src/schemas.ts` (`TargetConfigSchema`), `constants.ts`, sus tests
 **Referencia:** decisiones 3, 5 y 7
 - Constantes: `CARAS_DE_CAMPO` (`triple`, `40`, `60`, `80` con su rótulo: «Triple spot», «40 cm»…) y `TIPOS_DE_DISTANCIA` (`conocida`, `desconocida`).

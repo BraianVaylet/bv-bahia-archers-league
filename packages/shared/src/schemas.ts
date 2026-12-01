@@ -12,10 +12,12 @@
 import { z } from 'zod';
 import './configuracionZod.js';
 import {
+  CARAS_DE_CAMPO,
   MAX_ARROWS_PER_TARGET,
   MAX_PATROL_SIZE,
   MIN_ARROWS_PER_TARGET,
   MIN_PATROL_SIZE,
+  TIPOS_DE_DISTANCIA,
 } from './constants.js';
 import { BOW_CATEGORIES, MODALITIES, SEXES, UNITS } from './domain.js';
 
@@ -159,11 +161,56 @@ export const SeasonInputSchema = z
 
 // ── Torneo ───────────────────────────────────────────────────────────────────
 
-export const TargetConfigSchema = z.strictObject({
-  index: z.number().int().min(1).max(MAX_TARGETS),
-  modality: ModalitySchema,
-  arrows: z.number().int().min(MIN_ARROWS_PER_TARGET).max(MAX_ARROWS_PER_TARGET),
-  description: texto(1, 120).nullable().default(null),
+/**
+ * Un blanco del recorrido.
+ *
+ * Desde `SH-20` (Fase 13) lleva tres datos descriptivos, opcionales («sin indicar» es `null`) y
+ * cada uno de su modalidad: `cara` y `tipoDeDistancia` en campo, `animalId` en 3D. Uno en la
+ * modalidad equivocada se **rechaza**, no se descarta en silencio: si el admin cambió la modalidad,
+ * la pantalla tiene que borrar el dato de la otra (decisión 7).
+ *
+ * Del animal llega **sólo el id**: el nombre lo copia el servidor desde el catálogo (decisión 5),
+ * como el monto de un pago. Ninguno de los tres entra en el puntaje ni en el máximo.
+ */
+export const TargetConfigSchema = z
+  .strictObject({
+    index: z.number().int().min(1).max(MAX_TARGETS),
+    modality: ModalitySchema,
+    arrows: z.number().int().min(MIN_ARROWS_PER_TARGET).max(MAX_ARROWS_PER_TARGET),
+    description: texto(1, 120).nullable().default(null),
+    cara: z.enum(CARAS_DE_CAMPO).nullable().default(null),
+    tipoDeDistancia: z.enum(TIPOS_DE_DISTANCIA).nullable().default(null),
+    animalId: ObjectIdSchema.nullable().default(null),
+  })
+  .superRefine((blanco, ctx) => {
+    if (blanco.modality !== 'campo') {
+      if (blanco.cara !== null) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['cara'],
+          message: 'La cara sólo se indica en los blancos de campo.',
+        });
+      }
+      if (blanco.tipoDeDistancia !== null) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['tipoDeDistancia'],
+          message: 'El tipo de distancia sólo se indica en los blancos de campo.',
+        });
+      }
+    }
+    if (blanco.modality !== '3d' && blanco.animalId !== null) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['animalId'],
+        message: 'El animal sólo se indica en los blancos 3D.',
+      });
+    }
+  });
+
+/** Un animal del catálogo de 3D (`SH-20`). Lo gestiona el admin; se archiva, no se borra. */
+export const AnimalInputSchema = z.strictObject({
+  nombre: texto(1, 60),
 });
 
 // Escritos explícitos, no generados desde STAKES: las tres estacas son

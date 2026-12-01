@@ -14,6 +14,19 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `SH-20` — Cara, distancia y animal del blanco
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `shared/sh-20-blancos`. Sin migración.
+
+`TargetConfigSchema` suma tres datos descriptivos, opcionales y de una sola modalidad: `cara` (`triple`, `40`, `60`, `80`) y `tipoDeDistancia` (`conocida`, `desconocida`) en campo, `animalId` en 3D. Uno en la modalidad equivocada se rechaza con el campo señalado. Constantes `CARAS_DE_CAMPO` y `TIPOS_DE_DISTANCIA` con sus rótulos, y `AnimalInputSchema` (nombre de 1 a 60, sin espacios al borde) para el catálogo de `BE-40`.
+
+**Decisiones:** del animal llega **sólo el id**; el esquema rechaza un `animal: { id, nombre }` mandado por el cliente. El nombre lo copia el servidor desde el catálogo (decisión 5), igual que el monto de un pago.
+**Desvíos:** ver el `[x]` de `SH-20` en el plan.
+**Deuda:** hasta `BE-41`, el servidor acepta los tres datos (pasan la validación) pero no los guarda: los servicios del torneo copian el blanco campo por campo. Ninguna pantalla los manda todavía.
+**Tests:** shared 540 (12 nuevos, vistos fallar: campo acepta cara y distancia; sin indicarlos quedan en `null`; valores fuera de lista; 3D acepta `animalId` y rechaza el nombre y operadores de Mongo; cuatro combinaciones de modalidad equivocada; `AnimalInputSchema`; rótulos). El resto de los paquetes, verdes sin cambios.
+
+---
+
 ## 2026-11-30 · `FE-73` — El rojo y el escudo del club
 
 **Autor:** Claude Opus 5.5 (diseño y revisión) y Claude Sonnet 5.5 (implementación) · **Estado:** implementado en la rama `design/paleta-club`. **Falta que el autor confirme la excepción a la regla 8**, y verlo en un celular real.
