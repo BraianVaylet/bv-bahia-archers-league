@@ -12,6 +12,7 @@ import {
   Cargando,
   IconoEditar,
   IconoPanel,
+  IconoPodio,
   IndicadorDeAmbiente,
   Logo,
   useTituloDePagina,
@@ -23,7 +24,7 @@ import { NavegacionAccesible } from './components/NavegacionAccesible.js';
 import { RegistroDeVersion } from './components/registroDeVersion.js';
 import { TarjetaDeRol } from './components/TarjetaDeRol.js';
 import { Screen } from './components/ui.js';
-import { VolverALaLiga } from './components/VolverALaLiga.js';
+import { A_LA_LANDING } from './components/VolverALaLiga.js';
 
 /**
  * Las dos apps se cargan **cuando se entra a ellas** (`REF6-8` / `P-5`).
@@ -122,9 +123,15 @@ function Elegir() {
           {/*
             La salida al sitio público. Va **después** de los dos roles: quien abre `/app/` viene a
             entrar, no a mirar resultados. Pero sin esto la pantalla es un callejón para el que
-            llegó por error — y desde `ref-3` el botón Atrás ya no saca de la app.
+            llegó por error — y desde `ref-3` el botón Atrás ya no saca de la app. Con la misma
+            tarjeta que los roles (pedido del autor, 2026-12-01); los logins siguen con el enlace.
           */}
-          <VolverALaLiga alinear="inicio" className="mt-4" />
+          <TarjetaDeRol
+            href={A_LA_LANDING}
+            titulo="Ver resultados y rankings"
+            descripcion="Torneos, puntajes y el ranking de la temporada."
+            icono={IconoPodio}
+          />
 
           <div className="mt-3">
             <InstalarApp />

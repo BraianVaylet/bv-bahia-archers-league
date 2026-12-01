@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { InstalarApp } from './InstalarApp.js';
+import { A_LA_LANDING } from './VolverALaLiga.js';
 
 /**
  * La puerta de entrada (`REF4-4`).
@@ -196,7 +197,11 @@ describe('la puerta nueva', () => {
 
   it('cada tarjeta de rol mide al menos 96px de alto', async () => {
     await enLaPuerta();
-    for (const nombre of [/^Soy líder de patrulla/, /^Soy administrador/]) {
+    for (const nombre of [
+      /^Soy líder de patrulla/,
+      /^Soy administrador/,
+      /^Ver resultados y rankings/,
+    ]) {
       expect(screen.getByRole('link', { name: nombre }).className).toContain('min-h-[96px]');
     }
   });
@@ -210,12 +215,15 @@ describe('la puerta nueva', () => {
     );
   });
 
-  it('volver a la liga es un enlace verde con su flecha', async () => {
+  it('volver a la liga tiene el diseño de las tarjetas de rol y lleva a la landing', async () => {
     await enLaPuerta();
-    const salida = screen.getByRole('link', { name: 'Ver resultados y rankings' });
+    const salida = screen.getByRole('link', { name: /^Ver resultados y rankings/ });
 
-    expect(salida.className).toContain('text-[var(--nock-text)]');
-    expect(salida.querySelector('svg')).toHaveAttribute('aria-hidden');
+    // Pedido del autor (2026-12-01): la misma tarjeta que los dos roles, sin ser la principal.
+    expect(salida.className).toContain('min-h-[96px]');
+    expect(salida.className).toContain('border-[var(--line-strong)]');
+    expect(salida).toHaveAttribute('href', A_LA_LANDING);
+    expect(salida.querySelectorAll('svg')).toHaveLength(2);
   });
 
   it('el pie de la caja nombra al club', async () => {
