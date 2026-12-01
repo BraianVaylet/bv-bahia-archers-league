@@ -24,6 +24,7 @@ Colección `animals` (`nombre`, `nombreNormalizado`, `activo`, fechas) con índi
 **Desvíos:** ver el `[x]` de `BE-40` en el plan.
 **Seguridad:** las rutas viven bajo `/api/admin` (sesión de admin y CSRF del grupo); el cuerpo pasa por `AnimalInputSchema` (`.strict()`, nombre de 1 a 60); el id por `toObjectId`. La respuesta es lista blanca (`id`, `nombre`, `activo`). Revisado el diff: sin hallazgos.
 **Deploy:** el índice se crea solo al arrancar (`ensureIndexes`). Conviene fuera de un día de torneo, como todo cambio de índices.
+**Además:** el commit suma `docs/handicap/` (dos PDF sobre el hándicap de la liga), a pedido del autor.
 **Tests:** api 694 (10 nuevos: alta, orden por nombre, duplicado con mayúsculas y tildes, renombrar con choque, archivar y reactivar, sin `DELETE`, 404, auditoría, 401, 400 por campos de más u operadores, id mal formado; más el índice en `db.test.ts`).
 
 ---
@@ -38,6 +39,9 @@ Colección `animals` (`nombre`, `nombreNormalizado`, `activo`, fechas) con índi
 **Desvíos:** ver el `[x]` de `SH-20` en el plan.
 **Deuda:** hasta `BE-41`, el servidor acepta los tres datos (pasan la validación) pero no los guarda: los servicios del torneo copian el blanco campo por campo. Ninguna pantalla los manda todavía.
 **Tests:** shared 540 (12 nuevos, vistos fallar: campo acepta cara y distancia; sin indicarlos quedan en `null`; valores fuera de lista; 3D acepta `animalId` y rechaza el nombre y operadores de Mongo; cuatro combinaciones de modalidad equivocada; `AnimalInputSchema`; rótulos). El resto de los paquetes, verdes sin cambios.
+
+---
+
 ## 2026-11-30 · `FE-71` — «Arqueros y pagos» sólo en torneos que cobran
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `wafa/fe-71-pagos`. Sin migración.
