@@ -260,7 +260,9 @@ describe('tarjeta: qué se tiró en cada blanco', () => {
     const res = await cliente().get(
       `/api/public/tournaments/${tournamentId}/participants/${ids[0] as string}`,
     );
-    const { scorecard } = (await res.json()) as { scorecard: { targets: Record<string, unknown>[] } };
+    const { scorecard } = (await res.json()) as {
+      scorecard: { targets: Record<string, unknown>[] };
+    };
 
     expect(scorecard.targets).toEqual([
       {
