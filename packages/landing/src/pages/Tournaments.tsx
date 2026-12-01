@@ -98,6 +98,11 @@ export function TournamentsPage() {
     <Screen>
       <div className="pt-6">
         <h1 className="font-display text-display font-bold">Torneos</h1>
+        {/* `FE-66`: qué hay en esta página. */}
+        <p className="pt-1 max-w-[640px] text-[var(--ink-muted)]">
+          Todas las fechas de la liga. Las publicadas tienen resultados y estadísticas; las que
+          vienen, su convocatoria.
+        </p>
       </div>
 
       {/* `FE-38`: lo que viene, arriba de todo. Sin próximas fechas no aparece. */}

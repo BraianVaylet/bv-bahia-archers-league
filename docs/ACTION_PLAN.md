@@ -1429,7 +1429,8 @@ _(Hecho. **Desvío:** `tabla` y `tarjetas` no viven dentro de `Cargando` sino en
 - Antes de cerrar: medir con DevTools qué secciones tardan más en producción y anotarlo en la bitácora. Si alguna pasa de 1 s con la latencia a Mongo descontada, va a una tarea aparte; esta no la arregla.
 **DoD:** test del componente en `@bal/ui` (los de `cargando.test.tsx` mudados, verdes); test de página: con la respuesta demorada se ve el esqueleto con su texto y con datos no; un refresco con datos no lo muestra; presupuestos de la landing (120 KB) y de WAFA (145 KB) verdes; captura a 360 px en claro y oscuro.
 
-### `[ ] FE-66` · Textos de la landing y «Más info» · P1
+### `[x] FE-66` · Textos de la landing y «Más info» · P1
+_(Hecho; **textos aprobados por el autor el 2026-12-01** (decisión 9). Las pestañas del torneo, la ficha y la tarjeta no se tocaron: sus explicaciones son `FE-64`. `/ranking` ya tenía su recuadro explicativo con el N real; no se le sumó otro. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/components/MasInfo.tsx` (nuevo), `components/portada/*`, las páginas de la landing
 **Referencia:** decisión 9 · skill `frontend-design`
 - `MasInfo`: un `<details>` plegado con «Más info» de 44 px (regla 9). El contenido está en el DOM aunque esté plegado (lo leen el buscador y el lector de pantalla). Sin colores de estaca.

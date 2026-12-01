@@ -76,7 +76,8 @@ export function ArchersPage() {
       <div className="pt-6">
         <h1 className="font-display text-display font-bold">Arqueros</h1>
         <p className="pt-1 text-[var(--ink-muted)]">
-          Los que tienen al menos un torneo publicado. Entrá a cada uno para ver toda su historia.
+          Los arqueros con al menos un torneo publicado. Entrá a uno para ver su historia: torneos,
+          podios, mejores marcas y cómo fue mejorando.
         </p>
       </div>
 

@@ -11,6 +11,7 @@ import { COLOR_DE_CATEGORIA, cn, ICONO_DE_CATEGORIA, RotuloDeSeccion } from '@ba
 import { type CSSProperties, useState } from 'react';
 import { formatearPuntos } from '../../lib/portada.js';
 import type { Recurso } from '../../lib/useRecurso.js';
+import { ComoSeArmaElRanking } from '../Explicaciones.js';
 import { Cargando, EnlaceInterno, Fallo } from '../ui.js';
 import { CONTENEDOR, TituloDeSeccion } from './Secciones.js';
 
@@ -115,6 +116,10 @@ export function RankingDeLaPortada({
         nivel={false}
       />
       <TituloDeSeccion id="ranking">Quién va adelante</TituloDeSeccion>
+      <p className="-mt-3 mb-1 max-w-[640px] text-[var(--ink-muted)]">
+        Los primeros de cada categoría en lo que va de la temporada.
+      </p>
+      <ComoSeArmaElRanking className="mb-6" />
 
       {vacio ? (
         <p className="text-[var(--ink-muted)]">
