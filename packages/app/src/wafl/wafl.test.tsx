@@ -262,6 +262,36 @@ describe('CircuitPage', () => {
    * Un bundle sin arqueros mostraba el recorrido entero como completo y
    * habilitaba las firmas sin que nadie hubiera anotado nada.
    */
+  it('cada blanco del recorrido dice su animal, o su cara y su distancia (`FE-70`)', async () => {
+    const descrito = {
+      ...bundle,
+      tournament: {
+        ...bundle.tournament,
+        targets: [
+          {
+            index: 1,
+            modality: '3d' as const,
+            arrows: 2,
+            description: null,
+            animal: { id: 'a1', nombre: 'Ciervo' },
+          },
+          {
+            index: 2,
+            modality: 'campo' as const,
+            arrows: 3,
+            description: null,
+            cara: '40' as const,
+            tipoDeDistancia: 'conocida' as const,
+          },
+        ],
+      },
+    };
+    render(<CircuitPage bundle={descrito} onAbrirBlanco={vi.fn()} onResultados={vi.fn()} />);
+
+    expect(await screen.findByText('2 flechas · Ciervo')).toBeDefined();
+    expect(screen.getByText('3 flechas · 40 cm · Distancia conocida')).toBeDefined();
+  });
+
   describe('un bundle vacío no puede dar todo por hecho', () => {
     const renderCon = (b: StoredBundle) =>
       render(<CircuitPage bundle={b} onAbrirBlanco={vi.fn()} onResultados={vi.fn()} />);
