@@ -90,6 +90,16 @@ export async function tarjetaDeParticipante(tournamentId: ObjectId, participantI
       })),
       participante.category,
     ).map((b) => ({ index: b.index, pct: b.pct })),
+    // Qué se tiró en cada blanco (pedido del autor, 2026-12-01): para asociar el número con lo que
+    // se recuerda del recorrido. Lo mismo que ya muestra el detalle público, por lista blanca.
+    targets: torneo.targets.map((b) => ({
+      index: b.index,
+      modality: b.modality,
+      description: b.description ?? null,
+      cara: b.cara ?? null,
+      tipoDeDistancia: b.tipoDeDistancia ?? null,
+      animal: b.animal ? { nombre: b.animal.nombre } : null,
+    })),
     rows: tarjeta.rows,
   };
 }

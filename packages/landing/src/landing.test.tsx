@@ -1959,6 +1959,31 @@ describe('TournamentPage · estadísticas de puntaje', () => {
     expect(mejores[1]?.closest('td')).toHaveTextContent('80.75%');
   });
 
+  /**
+   * Pedido del autor, 2026-12-01: en la tabla de cada gráfico y en el más fácil y el más difícil,
+   * qué se tiró en cada blanco, para asociar el número con lo que se recuerda del recorrido.
+   */
+  it('las tablas y los extremos dicen qué se tiró en cada blanco', async () => {
+    con({
+      targets: [
+        { index: 1, modality: '3d', arrows: 2, animal: { id: 'a1', nombre: 'Ciervo' } },
+        { index: 2, modality: '3d', arrows: 2, description: 'Jabalí' },
+        { index: 3, modality: 'campo', arrows: 3, cara: 'triple', tipoDeDistancia: 'desconocida' },
+      ],
+    });
+    abrir();
+
+    const seccion = await screen.findByTestId('est-blancos');
+    const filas = within(seccion).getAllByRole('row').slice(1);
+    expect(filas[0]).toHaveTextContent('Ciervo');
+    expect(filas[1]).toHaveTextContent('Jabalí');
+    expect(filas[2]).toHaveTextContent('Triple spot · Distancia desconocida');
+    expect(within(seccion).getByTestId('blanco-mas-facil')).toHaveTextContent('Ciervo');
+
+    const porCategoria = screen.getByTestId('est-por-categoria');
+    expect(within(porCategoria).getAllByRole('row')[1]).toHaveTextContent('Ciervo');
+  });
+
   it('el gráfico de blancos va por número y dice el más fácil y el más difícil', async () => {
     con();
     abrir();

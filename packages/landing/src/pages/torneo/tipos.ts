@@ -14,6 +14,7 @@ export interface BlancoDelTorneo extends BlancoDescrito {
   readonly index: number;
   readonly modality: keyof typeof SCORING;
   readonly arrows: number;
+  readonly description?: string | null;
 }
 
 export interface Resultado {

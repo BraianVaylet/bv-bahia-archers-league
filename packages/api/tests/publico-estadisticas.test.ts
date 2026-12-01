@@ -241,3 +241,46 @@ describe('tarjeta: promedio de la categoría en cada blanco (BE-42)', () => {
     );
   });
 });
+
+describe('tarjeta: qué se tiró en cada blanco', () => {
+  it('trae los blancos con su descripción, cara, distancia y animal, y nada más', async () => {
+    const { tournamentId, ids } = await sembrar();
+    await tournaments().updateOne(
+      { _id: new ObjectId(tournamentId) },
+      {
+        $set: {
+          'targets.0.animal': { id: 'a1', nombre: 'Ciervo' },
+          'targets.1.cara': 'triple',
+          'targets.1.tipoDeDistancia': 'desconocida',
+          'targets.1.description': 'Bajada larga',
+        },
+      },
+    );
+
+    const res = await cliente().get(
+      `/api/public/tournaments/${tournamentId}/participants/${ids[0] as string}`,
+    );
+    const { scorecard } = (await res.json()) as {
+      scorecard: { targets: Record<string, unknown>[] };
+    };
+
+    expect(scorecard.targets).toEqual([
+      {
+        index: 1,
+        modality: '3d',
+        description: null,
+        cara: null,
+        tipoDeDistancia: null,
+        animal: { nombre: 'Ciervo' },
+      },
+      {
+        index: 2,
+        modality: 'campo',
+        description: 'Bajada larga',
+        cara: 'triple',
+        tipoDeDistancia: 'desconocida',
+        animal: null,
+      },
+    ]);
+  });
+});

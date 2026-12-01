@@ -36,3 +36,24 @@ export function datosDelBlanco(blanco: BlancoDescrito): string[] {
   if (blanco.modality === '3d' && blanco.animal) return [blanco.animal.nombre];
   return [];
 }
+
+/**
+ * Qué se tiró en un blanco, en una línea: «Ciervo», «Triple spot · Distancia desconocida · Bajada
+ * larga» (pedido del autor, 2026-12-01). Sirve para que el arquero asocie el número de blanco con lo
+ * que recuerda del recorrido, en la tarjeta y en las estadísticas.
+ *
+ * Suma la descripción libre después de los datos: en los torneos de antes de \`SH-20\` el animal iba
+ * ahí. Si la descripción repite un dato (sin mayúsculas ni espacios de más), no se repite. Sin
+ * ningún dato, \`null\`.
+ */
+export function queSeTiroEnElBlanco(
+  blanco: BlancoDescrito & { readonly description?: string | null | undefined },
+): string | null {
+  const datos = datosDelBlanco(blanco);
+  const descripcion = blanco.description?.trim() ?? '';
+  const repetida = datos.some(
+    (d) => d.toLocaleLowerCase('es') === descripcion.toLocaleLowerCase('es'),
+  );
+  const partes = descripcion && !repetida ? [...datos, descripcion] : datos;
+  return partes.length > 0 ? partes.join(' · ') : null;
+}
