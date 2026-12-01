@@ -45,6 +45,7 @@ import {
   clasesDeTarjeta,
   cn,
   Dato,
+  ETIQUETA_DEL_PORCENTAJE,
   Fallo,
   Fila,
   Screen,
@@ -231,18 +232,18 @@ function PorModalidad({ resumen }: { readonly resumen: ResumenDeTarjeta }) {
                   <span className="text-[var(--ink-muted)] font-normal"> / {r.maxPossible}</span>
                 </span>
               </Celda>
-              <Celda etiqueta="%" enLinea className="text-right font-mono">
+              <Celda etiqueta={ETIQUETA_DEL_PORCENTAJE} enLinea className="text-right font-mono">
                 {r.pct}%
               </Celda>
               <Celda
-                etiqueta={ROTULO_DE_ANILLO.primero.largo}
+                etiqueta={ROTULO_DE_ANILLO.primero.corto}
                 enLinea
                 className="text-right font-mono"
               >
                 {r.firstRingCount}
               </Celda>
               <Celda
-                etiqueta={ROTULO_DE_ANILLO.segundo.largo}
+                etiqueta={ROTULO_DE_ANILLO.segundo.corto}
                 enLinea
                 className="text-right font-mono"
               >

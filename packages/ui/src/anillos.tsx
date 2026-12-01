@@ -19,7 +19,7 @@ export type Anillo = 'primero' | 'segundo';
 export interface RotuloDeAnillo {
   /** Para encabezados de tabla y datos chicos: lo que entra en una columna. */
   readonly corto: string;
-  /** Para el `title` del corto y la etiqueta de la tarjeta en el celular, donde hay lugar. */
+  /** Para el `title` del corto. En la tarjeta del celular va el corto (pedido del autor, 2026-12-01). */
   readonly largo: string;
 }
 

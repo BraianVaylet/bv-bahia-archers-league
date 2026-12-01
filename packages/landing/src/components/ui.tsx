@@ -46,6 +46,12 @@ export type FormaDeCargaDeLaLanding = FormaDeCarga | 'tabla' | 'tarjetas';
  * pasan por `esqueleto` en vez de vivir dentro de `Cargando`: así la PWA, que no las usa, no las
  * baja en su arranque (ver `Esqueletos.tsx`).
  */
+/**
+ * Cómo se llama el porcentaje en la tarjeta del celular (pedido del autor, 2026-12-01): «Éxito», que
+ * se lee como palabra al lado del número. En las tablas de escritorio el encabezado sigue siendo «%».
+ */
+export const ETIQUETA_DEL_PORCENTAJE = 'Éxito';
+
 export function Cargando({
   texto,
   forma = 'lista',
