@@ -308,6 +308,7 @@ export function TargetPage({
                 lastName={p.lastName}
                 stake={p.stake}
                 unit={p.unit}
+                position={p.position}
                 modality={target.modality}
                 arrows={deEste}
                 total={totalParcial(target.modality, deEste)}

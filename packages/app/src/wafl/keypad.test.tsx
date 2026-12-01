@@ -487,6 +487,32 @@ describe('TargetPage · piel de REF7-10', () => {
     const fila = await screen.findByTestId(`fila-${participantes[0]?.lastName}`);
     expect(fila.className).toContain('border-[var(--nock-text)]');
   });
+
+  /** `FE-77`, Fase 14: la letra es el lugar del arquero; la unidad se llama «Turno AB / CD». */
+  it('cada arquero muestra su letra y su turno', async () => {
+    const tres = [
+      { ...participantes[0], id: P1, lastName: 'Uno', unit: 'A', position: 'izquierda' },
+      { ...participantes[0], id: P2, lastName: 'Dos', unit: 'B', position: 'izquierda' },
+      {
+        ...participantes[0],
+        id: 'aaaaaaaaaaaaaaaaaaaaaaa3',
+        lastName: 'Tres',
+        unit: 'B',
+        position: 'derecha',
+      },
+    ] as typeof participantes;
+    renderPagina({ participants: tres });
+
+    const letraDe = async (apellido: string) =>
+      (await screen.findByTestId(`fila-${apellido}`)).querySelector('[data-letra]')?.textContent;
+    expect(await letraDe('Uno')).toBe('A');
+    expect(await letraDe('Dos')).toBe('C');
+    expect(await letraDe('Tres')).toBe('D');
+
+    expect(within(screen.getByTestId('fila-Uno')).getByText(/Turno AB/)).toBeDefined();
+    expect(within(screen.getByTestId('fila-Tres')).getByText(/Turno CD/)).toBeDefined();
+    expect(screen.queryByText(/Unidad [AB]/i)).toBeNull();
+  });
 });
 
 describe('ScoreKeypad · piel de REF7-10', () => {

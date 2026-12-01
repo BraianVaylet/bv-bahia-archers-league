@@ -227,7 +227,7 @@ Alta de temporadas con nombre, fecha de inicio y fin. Una temporada activa por v
 El catálogo de animales que se eligen en los blancos 3D (`FE-68`, sobre `BE-40`). Acceso desde el inicio de WAFA. Alta con un nombre, renombrar en el lugar, archivar y reactivar. **Un animal no se borra**: archivarlo lo saca del selector, y los torneos que ya lo usan conservan su copia del nombre (decisiones 5 y 6 de la Fase 13). El nombre no se puede repetir, sin importar mayúsculas ni tildes («Jabalí» y «jabali» son el mismo); el aviso es el del servidor y lo escrito queda para corregirlo. Archivar no pide confirmación: es reversible y no cambia ningún torneo.
 
 ### 6.6 Patrullas (de un torneo)
-Vista de todas las patrullas: composición, unidades `A`/`B`, posición izquierda/derecha, estaca, blanco de inicio y credenciales.
+Vista de todas las patrullas: composición, turnos («Turno AB» / «Turno CD»), la letra de cada arquero (`A`-`D`, `FE-78`), estaca, blanco de inicio y credenciales.
 
 - **Mientras el torneo está `sin_iniciar`:** el admin puede reacomodar arqueros entre patrullas y unidades, eliminar patrullas y **crear nuevas** (`BE-30`: una patrulla nueva sale con su usuario y un PIN propio; las que ya estaban conservan el suyo). Un validador en vivo muestra qué reglas se estarían violando (ver `DOMAIN_WA.md` §5). **Avisa pero no bloquea**: el admin puede tener motivos válidos, y la excepción queda registrada.
 - **Credenciales:** usuario y PIN visibles, con botón para **regenerar** el PIN y opción de mostrar un **QR** para que el líder entre sin tipear.
@@ -273,7 +273,7 @@ Cada blanco muestra número, modalidad, cantidad de flechas y estado (pendiente 
 Arriba, siempre visible, el **indicador de sincronización**: `Al día` / `N por enviar` / `Sin señal · N guardados` / `No se pudo enviar · <motivo>` (textos cortos desde `ref-7`; ver [`OFFLINE_SYNC.md`](OFFLINE_SYNC.md) §9).
 
 ### 7.3 Página de blanco
-Muestra modalidad, cantidad de flechas, descripción y —desde `FE-70`— el animal del 3D o la cara y la distancia del campo («2 flechas · Ciervo · 1 de 14»), y los arqueros de la patrulla con **qué unidad tira primero, quién a la izquierda, quién a la derecha, y en qué estaca**.
+Muestra modalidad, cantidad de flechas, descripción y —desde `FE-70`— el animal del 3D o la cara y la distancia del campo («2 flechas · Ciervo · 1 de 14»), y los arqueros de la patrulla con **su letra (`A`-`D`: turno y lado, `FE-77`), qué turno tira primero y en qué estaca**.
 
 La carga de puntaje:
 - Teclado de tokens grande, adaptado a la modalidad de **ese** blanco (un blanco 3D ofrece `11 10 8 5 M`; el de sala ofrece `X 10 9 … 1 M`).

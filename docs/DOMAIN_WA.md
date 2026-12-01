@@ -151,6 +151,7 @@ Estacas por cercanía al blanco: **roja** (más lejos) › **azul** (media) › 
 - **Patrulla**: grupo de arqueros que recorre el circuito junto. Tiene un líder con credenciales para la WAFL.
 - **Unidad de tiro** (o par): 1 o 2 arqueros que tiran a la vez. Una patrulla se compone de 1 o 2 unidades, identificadas como `A` y `B`. `A` tira primero.
 - **Posición**: dentro de una unidad de 2, uno tira a la **izquierda** y otro a la **derecha**.
+- **Letra** (`SH-23`, Fase 14): el **lugar** de cada arquero, derivado de unidad y posición por `letraDelArquero` (`letras.ts`). `A` y `B` tiran en el primer turno (unidad `A`), `C` y `D` en el segundo (unidad `B`); `A` y `C` a la izquierda, `B` y `D` a la derecha. Es un lugar, no un orden: una patrulla de tres cuyo primer turno es de un solo arquero queda `A`, `C`, `D` (falta la `B`), y tras una baja las letras siguen a las posiciones re-derivadas. **En pantalla la unidad se llama «Turno AB» y «Turno CD»** (`ROTULO_DE_TURNO`), para que «el arquero B» nunca conviva con «la unidad A»; en el código y en la base sigue siendo `unit: 'A' | 'B'`.
 
 ### Restricciones duras (`H`) — nunca se violan en el armado automático
 

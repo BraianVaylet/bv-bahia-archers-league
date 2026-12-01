@@ -62,6 +62,9 @@ export interface TorneoDetalle {
       lastName: string;
       category: BowCategory;
       stake?: string;
+      /** Unidad y lado: sólo en proceso o publicado. Dan la letra del arquero (`FE-79`). */
+      unit?: string;
+      position?: string;
     }[];
   }[];
   readonly results?: readonly Resultado[];

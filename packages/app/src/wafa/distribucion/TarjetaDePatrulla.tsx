@@ -2,9 +2,9 @@
  * Una patrulla del borrador: su inicio, sus unidades, a quién se mueve adónde y su credencial.
  */
 
-import { MAX_PATROL_SIZE } from '@bal/shared';
+import { letraDelArquero, MAX_PATROL_SIZE, ROTULO_DE_TURNO } from '@bal/shared';
 import { ChipCategoria, IconoBajar, IconoEliminar, IconoMover, IconoSubir } from '@bal/ui';
-import { Button, clasesDeTarjeta, cn, StakeChip } from '../../components/ui.js';
+import { Button, clasesDeTarjeta, cn, LetraDelArquero, StakeChip } from '../../components/ui.js';
 import {
   type Borrador,
   cambiarInicio,
@@ -117,10 +117,10 @@ export function TarjetaDePatrulla({
         </p>
       ) : (
         <ol className="flex flex-col gap-2">
-          {unidadesDe(p.miembros).map((u) => (
+          {unidadesDe(p.miembros, p.enTurnoAB).map((u) => (
             <li key={u.label} className="flex flex-col gap-1">
               <span className="text-xs uppercase tracking-wide text-[var(--ink-muted)]">
-                Unidad {u.label}
+                {ROTULO_DE_TURNO[u.label]}
                 {u.label === 'A' && ' · tira primero'}
               </span>
 
@@ -143,8 +143,17 @@ export function TarjetaDePatrulla({
                 >
                   {/* 1 · Quién es. Completo: en una planilla impresa
                                 el apellido solo no alcanza para desempatar. */}
-                  <p className="font-medium">
-                    {m.lastName}, {m.firstName}
+                  <p className="flex items-center gap-2 font-medium">
+                    {/* `FE-78`: la letra es el lugar (turno y lado), y sale del mismo orden. */}
+                    <LetraDelArquero
+                      letra={letraDelArquero(u.label, i === 0 ? 'izquierda' : 'derecha')}
+                    />
+                    <span className="min-w-0">
+                      <span className="sr-only">
+                        Arquero {letraDelArquero(u.label, i === 0 ? 'izquierda' : 'derecha')}:{' '}
+                      </span>
+                      {m.lastName}, {m.firstName}
+                    </span>
                   </p>
 
                   {/* 2 · Con qué tira: categoría y estaca. Las dos

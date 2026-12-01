@@ -6,15 +6,17 @@
  * Ver `docs/DOMAIN_WA.md` §2.
  */
 
-import { type Modality, sortArrowsDescending } from '@bal/shared';
+import { lugarEnLaPatrulla, type Modality, sortArrowsDescending } from '@bal/shared';
 import { memo } from 'react';
-import { cn, StakeChip } from '../components/ui.js';
+import { cn, LetraDelArquero, StakeChip } from '../components/ui.js';
 
 export interface ArrowRowProps {
   readonly firstName: string;
   readonly lastName: string;
   readonly stake: string;
   readonly unit: string;
+  /** `izquierda` o `derecha`: con la unidad da la letra del arquero (`FE-77`). */
+  readonly position: string;
   readonly modality: Modality;
   readonly arrows: readonly string[];
   readonly total: number;
@@ -37,6 +39,7 @@ function ArrowRowBase({
   lastName,
   stake,
   unit,
+  position,
   modality,
   arrows,
   total,
@@ -51,6 +54,8 @@ function ArrowRowBase({
 
   // A tira primero (`DOMAIN_WA.md`): es lo que el líder tiene que saber al llamar a cada unidad.
   const orden = unit === 'B' ? 2 : 1;
+  // La letra es el lugar del arquero (turno y lado). Un dato raro no inventa una (`SH-23`).
+  const lugar = lugarEnLaPatrulla(unit, position);
   // El próximo casillero a cargar, sólo en la unidad elegida y si todavía se puede cargar.
   const siguiente = seleccionado && !firmado && !completo ? arrows.length : -1;
 
@@ -79,15 +84,23 @@ function ArrowRowBase({
         aria-pressed={seleccionado}
         className="col-span-2 grid grid-cols-[1fr_auto] items-center gap-3 text-left min-h-[44px] after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] focus-visible:outline-none focus-visible:after:outline-solid focus-visible:after:outline-[3px] focus-visible:after:outline-offset-2 focus-visible:after:outline-(color:--focus-ring)"
       >
-        <span className="flex flex-col gap-1 min-w-0">
-          <span className="text-h3 truncate">
-            {lastName}, {firstName}
-          </span>
-          <span className="flex flex-wrap items-center gap-2 font-mono text-mono text-[var(--ink-muted)]">
-            <span className="uppercase">
-              Unidad {unit} · tira {orden}º
+        <span className="flex items-center gap-3 min-w-0">
+          {/*
+            La letra, en un cuadro fijo delante del nombre: es lo que el líder grita para llamar a
+            cada uno. Tinta neutra, nunca un color de estaca (regla 8); la estaca tiene su chip.
+          */}
+          {lugar && <LetraDelArquero letra={lugar.letra} />}
+          <span className="flex flex-col gap-1 min-w-0">
+            <span className="text-h3 truncate">
+              {lugar && <span className="sr-only">Arquero {lugar.letra}: </span>}
+              {lastName}, {firstName}
             </span>
-            <StakeChip stake={stake} compacto />
+            <span className="flex flex-wrap items-center gap-2 font-mono text-mono text-[var(--ink-muted)]">
+              <span className="uppercase">
+                {lugar ? `${lugar.turno} · ` : ''}tira {orden}º
+              </span>
+              <StakeChip stake={stake} compacto />
+            </span>
           </span>
         </span>
 
@@ -167,6 +180,7 @@ function filaIgual(a: ArrowRowProps, b: ArrowRowProps): boolean {
     a.lastName === b.lastName &&
     a.stake === b.stake &&
     a.unit === b.unit &&
+    a.position === b.position &&
     a.modality === b.modality &&
     a.total === b.total &&
     a.arrowsPerTarget === b.arrowsPerTarget &&

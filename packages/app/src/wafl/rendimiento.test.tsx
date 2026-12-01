@@ -227,6 +227,7 @@ describe('ArrowRow', () => {
     lastName: 'Pérez',
     stake: 'azul',
     unit: 'A',
+    position: 'izquierda',
     modality: '3d' as const,
     total: 19,
     arrowsPerTarget: 2,

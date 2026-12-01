@@ -831,6 +831,26 @@ describe('endpoints públicos', () => {
       expect(body.tournament.patrols[0]).toHaveProperty('username');
       expect(body.tournament.patrols[0]).toHaveProperty('targetsCompleted');
     });
+
+    // `FE-79`, Fase 14: la landing dibuja la letra de cada arquero (turno y lado).
+    it('en proceso, cada arquero trae su unidad y su lado, y nada más del padrón', async () => {
+      const c = await admin();
+      const { tournamentId } = await torneoNuevo(c);
+      await c.post(`/api/admin/tournaments/${tournamentId}/start`);
+
+      const body = (await (
+        await cliente().get(`/api/public/tournaments/${tournamentId}`)
+      ).json()) as { tournament: { patrols: { members: Record<string, unknown>[] }[] } };
+
+      const miembros = body.tournament.patrols.flatMap((p) => p.members);
+      expect(miembros.length).toBeGreaterThan(0);
+      for (const m of miembros) {
+        expect(Object.keys(m).sort()).toEqual(
+          ['category', 'firstName', 'lastName', 'position', 'stake', 'unit'].sort(),
+        );
+        expect(['izquierda', 'derecha']).toContain(m.position);
+      }
+    });
   });
 
   // El admin sí tiene que poder mirar los puntajes de un torneo completado: es
