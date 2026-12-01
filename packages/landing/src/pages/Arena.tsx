@@ -14,6 +14,7 @@ import {
   CATEGORY_INFO,
   compararEnArena,
   formatearFecha,
+  laCarrera,
   puedenEnfrentarse,
 } from '@bal/shared';
 import { botonClases, useTituloDePagina } from '@bal/ui';
@@ -24,6 +25,7 @@ import { type Recurso, useRecurso } from '../lib/useRecurso.js';
 import { BlancoABlanco } from './arena/BlancoABlanco.js';
 import { CabeceraDelDuelo, Comparacion, type LadoEnPantalla } from './arena/Comparacion.js';
 import { enArena, useDuelo } from './arena/datos.js';
+import { LaCarrera } from './arena/LaCarrera.js';
 import type { Resultado, TorneoDetalle } from './torneo/tipos.js';
 
 type ArqueroDelTorneo = Resultado & { readonly id: string };
@@ -248,6 +250,7 @@ function Duelo({
       <Compartir titulo={titulo} />
       <Comparacion a={ladoA} b={ladoB} comparacion={comparacion} />
       <BlancoABlanco datos={blancoABlanco(ladoA.arquero, ladoB.arquero)} a={ladoA} b={ladoB} />
+      <LaCarrera datos={laCarrera(ladoA.arquero, ladoB.arquero)} a={ladoA} b={ladoB} />
     </div>
   );
 }

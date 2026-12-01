@@ -5,8 +5,10 @@ import {
   type ComparacionEnArena,
   compararEnArena,
   type FilaDeTarjeta,
+  laCarrera,
   type Modality,
   puedenEnfrentarse,
+  resumenDeTarjeta,
   tokenValue,
 } from '../src/index.js';
 
@@ -69,6 +71,7 @@ function arquero(id: string, cambios: Partial<ArqueroEnArena> = {}): ArqueroEnAr
     xCount: 1,
     mCount: 1,
     categoria: null,
+    blancoDeInicio: 1,
     rows: [fila(1, '3d', ['11', '8']), fila(2, '3d', ['10', 'M'])],
     ...cambios,
   };
@@ -304,5 +307,53 @@ describe('blancoABlanco: sin tirar y el conteo', () => {
     );
 
     expect(r.ganados).toEqual({ a: 1, b: 1, empates: 1 });
+  });
+});
+
+describe('laCarrera (FE-86): el % acumulado de los dos, blanco tirado por blanco tirado', () => {
+  it('va por blancos tirados, cada uno en su orden de tiro aunque hayan arrancado en blancos distintos', () => {
+    const r = laCarrera(
+      // Arranca en el 1: 19/22 = 86,36 %; después 29/44 = 65,91 %.
+      arquero('p1', { blancoDeInicio: 1 }),
+      // Arranca en el 2: 20/22 = 90,91 %; después 36/44 = 81,82 %.
+      arquero('p2', {
+        blancoDeInicio: 2,
+        rows: [fila(1, '3d', ['8', '8']), fila(2, '3d', ['10', '10'])],
+      }),
+    );
+
+    expect(r.puntos).toEqual([
+      { paso: 1, pctA: 86.36, pctB: 90.91, adelante: 'b' },
+      { paso: 2, pctA: 65.91, pctB: 81.82, adelante: 'b' },
+    ]);
+  });
+});
+
+describe('laCarrera: quién iba adelante', () => {
+  it('cuenta en cuántos pasos iba adelante cada uno, sólo donde los dos llevaban ese blanco tirado', () => {
+    const r = laCarrera(
+      // 86,36 % → 90,91 % → 80,3 % (tres tirados).
+      arquero('p1', {
+        rows: [fila(1, '3d', ['11', '8']), fila(2, '3d', ['11', '10']), fila(3, '3d', ['8', '5'])],
+      }),
+      // 90,91 % → 90,91 % → (no tiró el 3).
+      arquero('p2', {
+        rows: [fila(1, '3d', ['10', '10']), fila(2, '3d', ['10', '10']), fila(3, '3d', null)],
+      }),
+    );
+
+    expect(r.puntos.map((p) => p.adelante)).toEqual(['b', 'empate', null]);
+    expect(r.adelante).toEqual({ a: 0, b: 1, empates: 1 });
+  });
+});
+
+describe('laCarrera: la llegada', () => {
+  it('el último punto de cada uno es su % de los blancos tirados', () => {
+    const a = arquero('p1', { blancoDeInicio: 2 });
+    const b = arquero('p2', { rows: [fila(1, '3d', ['8', '8']), fila(2, '3d', ['10', '10'])] });
+    const ultimo = laCarrera(a, b).puntos.at(-1);
+
+    expect(ultimo?.pctA).toBe(resumenDeTarjeta(a.rows, 1).general.pct);
+    expect(ultimo?.pctB).toBe(resumenDeTarjeta(b.rows, 1).general.pct);
   });
 });

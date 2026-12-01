@@ -106,6 +106,9 @@ test('Arena: del torneo a la comparación, en un celular de 360 px', async ({
   await expect(page.locator('[data-clave="puntaje"]')).toHaveAttribute('data-mejor', 'a');
   await expect(page.locator('[data-clave="m"]')).toHaveAttribute('data-mejor', 'b');
   await expect(page.getByTestId('blanco-a-blanco')).toContainText('ganó 1 blanco');
+  // FE-86: después del 3D el primero iba adelante; al cerrar, también (41 contra 40).
+  await expect(page.getByTestId('la-carrera')).toContainText('fue adelante en 2 de 2 blancos');
+  await page.getByTestId('la-carrera').screenshot({ path: `${CAPTURAS}/arena-carrera-360.png` });
 
   // 5. Sin scroll de costado, y la cabecera de los dos queda arriba al bajar.
   await sinScrollDeCostado(page);

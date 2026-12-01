@@ -1791,7 +1791,8 @@ _(Hecho. El botón del torneo aparece con al menos dos arqueros en los resultado
 - Los tres de 44 px, con foco visible.
 **DoD:** tests: el botón del torneo sólo con resultados publicados; «Comparar con…» lleva `a`; compartir llama a `share` o al portapapeles según lo que haya; el título de la pestaña; captura a 360 px de la cabecera del torneo sin empujar las pestañas.
 
-### `[ ] FE-86` · «La carrera»: el acumulado de los dos · P2
+### `[x] FE-86` · «La carrera»: el acumulado de los dos · P2
+_(Hecho. La cuenta es `laCarrera` (`@bal/shared`, TDD). Con muchos blancos, el eje rotula uno de cada cinco. Se sumó una tabla en «Ver los datos». Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/pages/arena/LaCarrera.tsx` (nuevo), tests
 **Depende de:** `FE-84`.
 - Dos líneas del `%` acumulado sobre el mismo eje 0-100 %, **por blancos tirados** (1.º, 2.º, …), no por número de blanco: es la cuenta de cómo iba cada uno a esa altura de su recorrido, aunque hayan arrancado en blancos distintos. Sale de la `evolucion` de `resumenDeTarjeta` de cada uno.

@@ -310,6 +310,23 @@ describe('Arena: la comparación', () => {
     expect(within(screen.getByTestId('tabla-blanco-a-blanco')).getAllByRole('row')).toHaveLength(3);
   });
 
+  it('la carrera: dos líneas nombradas en la leyenda y quién fue adelante', async () => {
+    await comparar();
+
+    const seccion = screen.getByTestId('la-carrera');
+    // Pérez 86,36 % → 65,91 %; Gómez 90,91 % → 90,91 %: Gómez adelante en los dos.
+    expect(seccion).toHaveTextContent(
+      'Ana Pérez fue adelante en 0 de 2 blancos; Ana Gómez, en 2; sin empates.',
+    );
+    expect(
+      within(screen.getByTestId('leyenda-de-la-carrera')).getAllByRole('listitem'),
+    ).toHaveLength(2);
+    expect(screen.getByTestId('grafico-de-la-carrera')).toHaveAccessibleName(
+      /La carrera\. Ana Pérez fue adelante/,
+    );
+    expect(within(screen.getByTestId('tabla-de-la-carrera')).getAllByRole('row')).toHaveLength(3);
+  });
+
   it('el título de la pestaña dice quiénes y dónde', async () => {
     await comparar();
 

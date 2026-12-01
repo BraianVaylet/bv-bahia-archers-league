@@ -14,6 +14,21 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `FE-86` — «La carrera» en Arena
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `arena/pulido` (#177).
+
+Dos líneas con el `%` acumulado de cada uno **por blancos tirados**, cada uno en su orden de tiro. El texto dice en cuántos blancos fue adelante cada uno. La cuenta es `laCarrera`, en `@bal/shared` (TDD); por eso `ArqueroEnArena` suma `blancoDeInicio`.
+
+**Decisiones:**
+- Las líneas van en tinta: A continua con puntos llenos, B punteada con puntos huecos. Cada una aparece en la leyenda con su nombre y una muestra del trazo. No usan color de estaca ni de modalidad.
+- Con más de 12 blancos, el eje rotula uno de cada cinco, más el primero y el último.
+- Se sumó una tabla en «Ver los datos», que el plan no pedía: los números del gráfico quedan accesibles sin depender del SVG.
+
+**Tests:** shared +3 (595), landing +1 (237). El E2E `fase-15` verifica el texto. Captura a 360 px.
+
+---
+
 ## 2026-12-01 · Ajuste — Arena: revisión de seguridad y de interfaz
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `arena/pulido`. Es el cierre de lo que quedó pendiente de #175, que ya está en `main`.
