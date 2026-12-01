@@ -99,7 +99,7 @@ export function Hero({
     <section
       data-testid="hero"
       aria-labelledby="titular"
-      className="relative overflow-hidden bg-[var(--monte)] text-[var(--monte-ink)]"
+      className="ribete-club relative overflow-hidden bg-[var(--monte)] text-[var(--monte-ink)]"
     >
       <AnillosDeFondo className="w-[560px] h-[560px] -right-[260px] -top-[140px] min-[760px]:w-[900px] min-[760px]:h-[900px] min-[760px]:-top-[200px]" />
 
@@ -111,7 +111,7 @@ export function Hero({
         )}
       >
         <div>
-          <p className="font-mono text-eyebrow uppercase text-[var(--monte-muted)]">
+          <p className="escudo-cba [--escudo:56px] font-mono text-eyebrow uppercase text-[var(--monte-muted)]">
             {año ? `Temporada ${año} · Bahía Blanca` : 'Bahía Blanca'}
           </p>
 
@@ -161,7 +161,7 @@ export function Hero({
               width={1120}
               height={630}
               loading="eager"
-              className="block w-full h-auto aspect-[4/3] min-[760px]:aspect-[4/3.2] object-cover rounded-[var(--radius-lg)]"
+              className="block w-full h-auto aspect-[4/3] min-[760px]:aspect-[4/3.2] object-cover object-right rounded-[var(--radius-lg)]"
             />
             {tarjeta(true)}
           </div>

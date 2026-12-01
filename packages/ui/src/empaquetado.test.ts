@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -42,6 +42,18 @@ describe('exports y files de package.json', () => {
     expect(imagenes).toEqual(
       expect.arrayContaining(['cba.webp', 'portada.webp', 'liga.svg', 'liga-1024.png']),
     );
+  });
+
+  /**
+   * Los topes de `scripts/imagenes.mjs`. El script los exige al generar, pero una imagen puesta a
+   * mano en `assets/` no pasa por él: así la portada pesó 2,2 MB desde el 2026-11-09 sin que nada
+   * avisara, y es lo primero que baja la landing.
+   */
+  it.each([
+    ['portada.webp', 150],
+    ['cba.webp', 30],
+  ])('%s no pasa de %i KB', (archivo, maxKb) => {
+    expect(statSync(join(RAIZ, 'assets', archivo)).size / 1024).toBeLessThanOrEqual(maxKb);
   });
 });
 

@@ -1,6 +1,6 @@
 # Imágenes de origen
 
-Los archivos grandes **tal como llegaron**, sin tocar. De acá salen los assets
+Los archivos grandes de los que se parte (`wallpaper.png`, tal como llegó). De acá salen los assets
 que se publican, con `node scripts/imagenes.mjs`.
 
 Están afuera de `packages/ui/assets/` a propósito: esa carpeta se empaqueta
@@ -10,7 +10,8 @@ salidas si cambia un tamaño o un formato.
 
 | Archivo | Qué genera |
 |---|---|
-| `wallpaper.png` | `packages/ui/assets/portada.webp` |
+| `portada.webp` | `packages/ui/assets/portada.webp` (desde `FE-73`: la foto anterior, con la cara del blanco reemplazada por una reglamentaria) |
+| `wallpaper.png` | Ya nada: fue la portada hasta el 2026-11-09 (`portada1.webp`) |
 
 El logo del CBA vive en `packages/logos/` y genera `assets/cba.webp`. Es de un
 club, no del proyecto: se reescala y nada más.

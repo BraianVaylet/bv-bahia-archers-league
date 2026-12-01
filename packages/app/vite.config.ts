@@ -36,8 +36,8 @@ export default defineConfig({
         orientation: 'portrait',
         // El mismo que el `meta theme-color` de `index.html`: barra del sistema de un
         // color con la app instalada y de otro en la pestaña son dos productos.
-        theme_color: '#fbfaf5',
-        background_color: '#fbfaf5',
+        theme_color: '#f8faf7',
+        background_color: '#f8faf7',
         icons: [
           // Android e iOS esperan PNG; el SVG queda para quien lo entienda.
           { src: '/app/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -56,7 +56,7 @@ export default defineConfig({
 
       workbox: {
         // `webp` y `png` tienen que estar: `cba.webp` pesa 18 KB, por encima del límite de
-        // inline de Vite, y lo usan el login de WAFL y el pie, que está siempre visible.
+        // inline de Vite, y lo usan la puerta y los dos logins (clase `escudo-cba`).
         // Sin señal se veía roto.
         //
         // De las fuentes (`REF7-1`) se precachea sólo el subset `latin`, que cubre el castellano

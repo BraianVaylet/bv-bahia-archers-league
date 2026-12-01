@@ -42,6 +42,6 @@ export function alternarTema(actual: Tema): Tema {
  * los cuatro lugares para que no se separen.
  */
 export const COLOR_DE_BARRA: Record<Tema, string> = {
-  light: '#fbfaf5',
-  dark: '#16170f',
+  light: '#f8faf7',
+  dark: '#0f1511',
 };

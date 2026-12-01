@@ -59,10 +59,10 @@ const RASTER = [
     porQue: 'logo del CBA para los pies de página',
   },
   {
-    origen: 'origen/wallpaper.png',
+    origen: 'origen/portada.webp',
     destino: 'packages/ui/assets/portada.webp',
     ancho: 1120,
-    calidad: 0.62,
+    calidad: 0.8,
     maxKb: 150,
     porQue: 'portada de la landing',
   },
@@ -117,7 +117,7 @@ const PNG_DEL_LOGO = [
  * color de la placa en **todo** el cuadrado y dibuja el logo al 60 %, dentro de
  * la zona segura.
  */
-const FONDO_MASKABLE = '#16170f';
+const FONDO_MASKABLE = '#000000';
 const ESCALA_MASKABLE = 0.6;
 
 const MASKABLE = {

@@ -165,9 +165,11 @@ test.describe('instalación', () => {
   });
 
   /**
-   * `cba.webp` pesa 18 KB, por encima del límite de inline de Vite, y lo usan el
-   * login de WAFL y el pie, que está **siempre visible**. `globPatterns` no
+   * `cba.webp` pesa 18 KB, por encima del límite de inline de Vite. `globPatterns` no
    * incluía `webp`: sin señal, el logo se veía roto.
+   *
+   * Desde `FE-73` el escudo es un fondo en CSS (`.escudo-cba::before`), no un `<img>`: se
+   * miran las dos cosas. Un fondo que no carga no deja ni el ícono de imagen rota.
    */
   test('sin conexión, todas las imágenes del login de WAFL se ven', async ({ browser }) => {
     const contexto = await browser.newContext();
@@ -186,14 +188,34 @@ test.describe('instalación', () => {
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
 
-    const imagenes = page.locator('img');
-    await expect(imagenes.first()).toBeVisible();
+    await expect(page.getByText('Círculo Bahiense de Arquería')).toBeVisible();
 
-    const rotas = await imagenes.evaluateAll((todas) =>
-      (todas as HTMLImageElement[])
-        .filter((i) => !i.complete || i.naturalWidth === 0)
-        .map((i) => i.currentSrc || i.src),
-    );
+    const imagenes = await page.evaluate(async () => {
+      const fondos = [...document.querySelectorAll('*')].flatMap((e) =>
+        [null, '::before', '::after'].flatMap((pseudo) =>
+          [...getComputedStyle(e, pseudo).backgroundImage.matchAll(/url[(]"(.+?)"[)]/g)].map(
+            ([, url]) => url as string,
+          ),
+        ),
+      );
+      const urls = [...[...document.images].map((i) => i.currentSrc || i.src), ...fondos];
+
+      return Promise.all(
+        [...new Set(urls)].map(async (url) => {
+          const imagen = new Image();
+          imagen.src = url;
+          const carga = await imagen.decode().then(
+            () => imagen.naturalWidth > 0,
+            () => false,
+          );
+          return { url, carga };
+        }),
+      );
+    });
+
+    // Que la lista traiga el escudo: con la lista vacía, «ninguna está rota» pasa sin mirar nada.
+    expect(imagenes.map((i) => i.url).join(' ')).toContain('cba');
+    const rotas = imagenes.filter((i) => !i.carga).map((i) => i.url);
     expect(rotas, 'imágenes que no cargan sin conexión').toEqual([]);
 
     await contexto.close();
