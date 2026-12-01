@@ -41,6 +41,17 @@ Arena compara a dos arqueros de la misma categoría en un torneo publicado. La r
 
 ---
 
+## 2026-12-01 · Ajuste — Medallas del podio en los puntajes del torneo
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/medallas-del-podio`. Pedido del autor.
+
+En «Puntajes» de un torneo publicado, los tres primeros de cada categoría llevan 🏅, 🥈 o 🥉 al lado del nombre, para ver el podio de un vistazo.
+
+**Decisiones:** la medalla sale del puesto que ya calcula `rankByCategory` (el mismo del servidor): un empate comparte el puesto y la medalla, y el siguiente salta (dos segundos y un cuarto, sin bronce). Va fuera del enlace y del recorte del nombre largo, así se ve siempre entera. Es decorativa (`aria-hidden`): el puesto ya lo dice la columna `#`. Los emojis son los que pidió el autor (🏅 para el primero, no 🥇).
+**Tests:** landing +2 (medallas por categoría con empate; oro, plata y bronce en orden). Capturas a 360 y 1280 px con un nombre largo; sin scroll de costado.
+
+---
+
 ## 2026-12-01 · Plan — Fase 15, Arena
 
 **Autor:** Claude Opus 5.5 · **Estado:** plan escrito en [`ACTION_PLAN.md`](ACTION_PLAN.md), Fase 15 (`SH-25`..`TEST-10`), en la rama `docs/fase-15-arena`. Pedido del autor: un módulo para comparar el torneo de dos arqueros en dos columnas, marcando quién quedó arriba en cada dato, pulido para el celular, con acceso desde la página del torneo.

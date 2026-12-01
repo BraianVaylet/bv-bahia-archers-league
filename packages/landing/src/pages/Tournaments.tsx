@@ -289,26 +289,33 @@ function Podios({
                     {/* Al tocar el nombre se abre la tarjeta del arquero: flecha
                         por flecha. Subrayado y de 44 px: se tiene que ver que
                         es un enlace y se tiene que poder tocar con guantes. */}
-                    {e.entry.id ? (
-                      // `FE-67`: desde `sm` un nombre largo se corta con «…» para no correr las
-                      // columnas; el entero queda en el `title`. En el celular, la tarjeta lo parte.
-                      <Link
-                        to={`/torneos/${torneoId}/participantes/${e.entry.id}`}
-                        title={`${e.entry.lastName}, ${e.entry.firstName}`}
-                        className="inline-flex items-center min-h-[44px] max-w-full underline underline-offset-2"
-                      >
-                        <span className="sm:truncate">
+                    {/*
+                      Pedido del autor (2026-12-01): la medalla al lado del nombre, fuera del enlace
+                      y del recorte del nombre largo, para que siempre se vea entera.
+                    */}
+                    <span className="inline-flex max-w-full items-center gap-1.5">
+                      {e.entry.id ? (
+                        // `FE-67`: desde `sm` un nombre largo se corta con «…» para no correr las
+                        // columnas; el entero queda en el `title`. En el celular, la tarjeta lo parte.
+                        <Link
+                          to={`/torneos/${torneoId}/participantes/${e.entry.id}`}
+                          title={`${e.entry.lastName}, ${e.entry.firstName}`}
+                          className="inline-flex items-center min-h-[44px] min-w-0 max-w-full underline underline-offset-2"
+                        >
+                          <span className="sm:truncate">
+                            {e.entry.lastName}, {e.entry.firstName}
+                          </span>
+                        </Link>
+                      ) : (
+                        <span
+                          title={`${e.entry.lastName}, ${e.entry.firstName}`}
+                          className="block min-w-0 sm:truncate"
+                        >
                           {e.entry.lastName}, {e.entry.firstName}
                         </span>
-                      </Link>
-                    ) : (
-                      <span
-                        title={`${e.entry.lastName}, ${e.entry.firstName}`}
-                        className="block sm:truncate"
-                      >
-                        {e.entry.lastName}, {e.entry.firstName}
-                      </span>
-                    )}
+                      )}
+                      <Medalla puesto={e.position} />
+                    </span>
                   </Celda>
 
                   {/* Las seis cifras, cada una con su nombre al lado. */}
@@ -615,6 +622,24 @@ export function TournamentPage() {
 }
 
 // ── Piezas de la ficha del torneo ────────────────────────────────────────────
+
+/** Las medallas del podio, por puesto (pedido del autor, 2026-12-01). */
+const MEDALLA: Readonly<Record<number, string>> = { 1: '🏅', 2: '🥈', 3: '🥉' };
+
+/**
+ * La medalla de los tres primeros de una categoría, al lado del nombre: el podio se ve de un
+ * vistazo. Un empate comparte el puesto (`rankByCategory`) y, con él, la medalla; el siguiente
+ * salta (dos segundos y un cuarto, sin bronce). Decorativa: el puesto ya está en la columna `#`.
+ */
+function Medalla({ puesto }: { readonly puesto: number }) {
+  const medalla = MEDALLA[puesto];
+  if (!medalla) return null;
+  return (
+    <span data-medalla aria-hidden="true" className="shrink-0 leading-none">
+      {medalla}
+    </span>
+  );
+}
 
 type MiembroDePatrulla = TorneoDetalle['patrols'][number]['members'][number];
 
