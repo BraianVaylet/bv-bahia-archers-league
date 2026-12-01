@@ -12,13 +12,22 @@
 import { IconoChevron, IconoTabla } from '@bal/ui';
 import type { ReactNode } from 'react';
 
-export function VerLosDatos({ children }: { readonly children: ReactNode }) {
+export function VerLosDatos({
+  children,
+  texto = 'Ver los datos en tabla',
+  textoAbierto = 'Ocultar la tabla',
+}: {
+  readonly children: ReactNode;
+  /** Lo que dice plegado y desplegado. Por defecto, la tabla de un gráfico. */
+  readonly texto?: string;
+  readonly textoAbierto?: string;
+}) {
   return (
     <details className="group text-sm">
       <summary className="inline-flex min-h-[44px] cursor-pointer list-none items-center gap-2 rounded-[var(--radius-md)] border border-[var(--line-strong)] bg-[var(--surface)] px-3 font-medium hover:bg-[var(--surface-2)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-(color:--focus-ring) [&::-webkit-details-marker]:hidden">
         <IconoTabla size={18} aria-hidden="true" />
-        <span className="group-open:hidden">Ver los datos en tabla</span>
-        <span className="hidden group-open:inline">Ocultar la tabla</span>
+        <span className="group-open:hidden">{texto}</span>
+        <span className="hidden group-open:inline">{textoAbierto}</span>
         <IconoChevron
           size={16}
           aria-hidden="true"

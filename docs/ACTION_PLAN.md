@@ -1800,7 +1800,8 @@ _(Hecho. La cuenta es `laCarrera` (`@bal/shared`, TDD). Con muchos blancos, el e
 - Descripción accesible: «Pérez fue adelante en 14 de 20 blancos».
 **DoD:** tests: el último punto es el `%` general; la descripción cuenta bien; captura a 360 px en claro y oscuro.
 
-### `[ ] FE-87` · Flechas lado a lado · P2
+### `[x] FE-87` · Flechas lado a lado · P2
+_(Hecho. `CajaDeFlecha` pasó a `components/CajaDeFlecha.tsx`, compartida con la tarjeta, y `VerLosDatos` acepta otro texto. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/pages/arena/FlechasLadoALado.tsx` (nuevo), tests
 **Depende de:** `FE-83`.
 - Plegado por defecto: por cada blanco, las flechas de A y de B en las dos columnas, con el total de cada uno y la marca del que ganó ese blanco. Reusa el dibujo de las flechas de la tarjeta (`Blanco` de `Scorecard.tsx`, extraído a un componente compartido si hace falta).

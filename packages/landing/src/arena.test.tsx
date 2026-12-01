@@ -327,6 +327,41 @@ describe('Arena: la comparación', () => {
     expect(within(screen.getByTestId('tabla-de-la-carrera')).getAllByRole('row')).toHaveLength(3);
   });
 
+  it('flechas lado a lado: plegado, con las flechas de los dos y quién ganó cada blanco', async () => {
+    await comparar();
+
+    const seccion = screen.getByTestId('flechas-lado-a-lado');
+    expect(seccion.querySelector('details')).not.toHaveAttribute('open');
+    const blanco1 = screen.getByTestId('flechas-blanco-1');
+    // Blanco 1: Pérez 19 (11, 8), Gómez 20 (10, 10).
+    expect(blanco1).toHaveAttribute('data-mejor', 'b');
+    expect(
+      within(blanco1).getByRole('list', { name: 'Flechas de Ana Pérez' }).children,
+    ).toHaveLength(2);
+    expect(
+      within(blanco1).getByRole('list', { name: 'Flechas de Ana Gómez' }).children,
+    ).toHaveLength(2);
+    expect(within(blanco1).getByText('Lo ganó Ana Gómez.')).toBeInTheDocument();
+  });
+
+  it('flechas lado a lado: seis flechas de aire libre por lado entran en su columna', async () => {
+    const seis = (t: string) => Array.from({ length: 6 }, () => flecha(t, Number(t)));
+    const filas = (t: string) => [
+      { index: 1, modality: 'aire_libre', arrows: seis(t), total: 6 * Number(t), maxTotal: 60 },
+    ];
+    respuestas[DETALLE] = { json: detalle() };
+    respuestas[TARJETA('p1')] = { json: tarjeta('Pérez', { rows: filas('9') }) };
+    respuestas[TARJETA('p2')] = { json: tarjeta('Gómez', { rows: filas('8') }) };
+    renderArena('/torneos/t1/arena?a=p1&b=p2');
+
+    const blanco1 = await screen.findByTestId('flechas-blanco-1');
+    const lista = within(blanco1).getByRole('list', { name: 'Flechas de Ana Pérez' });
+    expect(lista.children).toHaveLength(6);
+    // Se parten en renglones: nunca empujan la columna de al lado.
+    expect(lista).toHaveClass('flex-wrap');
+    expect(blanco1).toHaveAttribute('data-mejor', 'a');
+  });
+
   it('el título de la pestaña dice quiénes y dónde', async () => {
     await comparar();
 

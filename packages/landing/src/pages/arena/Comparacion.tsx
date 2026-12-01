@@ -101,7 +101,7 @@ function veredicto(mejor: MejorEnArena, a: LadoEnPantalla, b: LadoEnPantalla): s
 }
 
 /** La marca sobre el eje: flecha hacia el que quedó arriba, «=» en un empate, nada sin dato. */
-function MarcaDelEje({ mejor }: { readonly mejor: MejorEnArena }) {
+export function MarcaDelEje({ mejor }: { readonly mejor: MejorEnArena }) {
   if (mejor === 'a' || mejor === 'b') {
     return (
       <span

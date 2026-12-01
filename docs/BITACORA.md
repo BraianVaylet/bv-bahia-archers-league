@@ -14,6 +14,21 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `FE-87` — Flechas lado a lado en Arena
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `arena/fe-86-carrera` (#178). Con esto se cierran todas las tareas de la Fase 15.
+
+Por cada blanco, plegado por defecto, se ven las flechas de los dos en sus columnas, con el total de cada uno y la flecha del eje hacia quien lo ganó, que sale de `blancoABlanco`.
+
+**Decisiones:**
+- `CajaDeFlecha` pasó de la tarjeta a `components/CajaDeFlecha.tsx`, para que Arena y la tarjeta no dibujen las flechas de dos maneras distintas.
+- `VerLosDatos` acepta otro texto («Ver las flechas de los dos»).
+- Entre caja y caja quedan 4 px: a 360 px cada columna mide unos 142 px, y así las tres flechas de 18 m entran en un renglón. Las seis de aire libre se parten en dos renglones.
+
+**Tests:** landing +2 (239): plegado, con las flechas de los dos y quién ganó, y seis flechas de aire libre por lado. El E2E `fase-15` abre las flechas a 360 px sin scroll de costado.
+
+---
+
 ## 2026-12-01 · `FE-86` — «La carrera» en Arena
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `arena/pulido` (#177).
