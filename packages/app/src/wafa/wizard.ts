@@ -11,12 +11,14 @@
 import {
   type BowCategory,
   buildPatrols,
+  type CaraDeCampo,
   isEscuela,
   type Modality,
   maxPossibleScore,
   type ParticipantInput,
   RegistrationUrlSchema,
   SCORING,
+  type TipoDeDistancia,
 } from '@bal/shared';
 
 export interface BlancoBorrador {
@@ -24,7 +26,20 @@ export interface BlancoBorrador {
   readonly modality: Modality;
   readonly arrows: number;
   readonly description: string | null;
+  /** Cara y distancia de un blanco de campo (`FE-69`). `null` = sin indicar. */
+  readonly cara: CaraDeCampo | null;
+  readonly tipoDeDistancia: TipoDeDistancia | null;
+  /**
+   * El animal de un 3D, **con su nombre** para mostrarlo (la revisión, un archivado en el
+   * selector). Al servidor va sólo el id (`blancosParaEnviar`, decisión 5 de la Fase 13).
+   */
+  readonly animal: { readonly id: string; readonly nombre: string } | null;
 }
+
+/** Lo que se le puede aplicar a todos los blancos de una modalidad de una vez (`FE-69`). */
+export type DatosParaTodos =
+  | { readonly cara?: CaraDeCampo | null; readonly tipoDeDistancia?: TipoDeDistancia | null }
+  | { readonly animal: BlancoBorrador['animal'] };
 
 export interface ArqueroElegible {
   readonly id: string;
@@ -35,7 +50,15 @@ export interface ArqueroElegible {
 
 /** Un blanco nuevo, con las flechas que manda el reglamento para su modalidad. */
 export function blancoNuevo(index: number, modality: Modality = 'sala'): BlancoBorrador {
-  return { index, modality, arrows: SCORING[modality].defaultArrows, description: null };
+  return {
+    index,
+    modality,
+    arrows: SCORING[modality].defaultArrows,
+    description: null,
+    cara: null,
+    tipoDeDistancia: null,
+    animal: null,
+  };
 }
 
 /**
@@ -44,9 +67,44 @@ export function blancoNuevo(index: number, modality: Modality = 'sala'): BlancoB
  * Es lo que casi siempre se quiere: quien pasa un blanco a 3D espera 2 flechas,
  * no las 3 que tenía de sala. Si el admin las había tocado a mano, se pierden —
  * pero conservarlas dejaría un 3D de 6 flechas sin que nadie lo pidiera.
+ *
+ * Y borra los datos de la otra modalidad (`FE-69`, decisión 7): la cara y la distancia son de
+ * campo, el animal de 3D. El servidor rechaza uno fuera de lugar.
  */
 export function conModalidad(blanco: BlancoBorrador, modality: Modality): BlancoBorrador {
-  return { ...blanco, modality, arrows: SCORING[modality].defaultArrows };
+  return {
+    ...blanco,
+    modality,
+    arrows: SCORING[modality].defaultArrows,
+    cara: modality === 'campo' ? blanco.cara : null,
+    tipoDeDistancia: modality === 'campo' ? blanco.tipoDeDistancia : null,
+    animal: modality === '3d' ? blanco.animal : null,
+  };
+}
+
+/**
+ * Le pone los mismos datos a todos los blancos de una modalidad (`FE-69`): cargar veinte blancos
+ * de campo uno por uno, con guantes, no es razonable. Los de otras modalidades no se tocan.
+ */
+export function aplicarATodos(
+  blancos: readonly BlancoBorrador[],
+  modalidad: 'campo' | '3d',
+  datos: DatosParaTodos,
+): BlancoBorrador[] {
+  return blancos.map((b) => (b.modality === modalidad ? { ...b, ...datos } : b));
+}
+
+/** Los blancos como los espera el servidor: del animal, sólo el id. */
+export function blancosParaEnviar(blancos: readonly BlancoBorrador[]) {
+  return blancos.map((t) => ({
+    index: t.index,
+    modality: t.modality,
+    arrows: t.arrows,
+    description: t.description,
+    cara: t.cara,
+    tipoDeDistancia: t.tipoDeDistancia,
+    animalId: t.animal?.id ?? null,
+  }));
 }
 
 /**
@@ -254,12 +312,7 @@ export function cuerpoDeCreacion(b: BorradorTorneo) {
     // volver a marcar la casilla, y el torneo termina cobrando sin que nadie lo
     // haya decidido.
     payment: b.payment.required ? { ...b.payment } : { required: false, amount: 0 },
-    targets: b.blancos.map((t) => ({
-      index: t.index,
-      modality: t.modality,
-      arrows: t.arrows,
-      description: t.description,
-    })),
+    targets: blancosParaEnviar(b.blancos),
     archerIds: b.elegidos.map((a) => a.id),
   };
 }

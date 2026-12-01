@@ -42,6 +42,23 @@ Al lado de cada número que el arquero puede no entender, una explicación plega
 
 ---
 
+## 2026-11-30 · `FE-69` — WAFA: cara, distancia y animal al crear y editar el recorrido
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `wafa/fe-69-recorrido`. Cierra el hilo de blancos de la Fase 13 (`SH-20`..`FE-70`).
+
+El paso «Recorrido» del wizard (y la edición del recorrido, que lo reusa) suma por blanco: cara y distancia en campo, animal en 3D (selectores nativos de 52 px, «Sin indicar» por defecto). Con dos o más blancos de una modalidad, «Todos los blancos de campo / 3D» los aplica de una vez. La revisión y la ficha del torneo los muestran con `datosDelBlanco`.
+
+**Decisiones:**
+- El borrador guarda el animal **con su nombre** (`{ id, nombre }`, la forma que manda el servidor), para mostrarlo en la revisión y para que un animal archivado después siga visible en el selector («Oso (archivado)»). Al servidor va sólo `animalId` (`blancosParaEnviar`, que usan la creación y la edición).
+- El catálogo se pide sólo si el recorrido tiene algún 3D.
+- `conModalidad` borra los datos de la otra modalidad (decisión 7); el servidor rechazaría uno fuera de lugar.
+
+**Desvíos:** ver el `[x]` de `FE-69` en el plan.
+**Verificación:** a 360 px, con un spec temporal sobre el entorno del E2E (borrado): ficha con los datos en el recorrido; en la edición, ningún control por debajo de 44 px y sin scroll de costado; el animal ya elegido llega seleccionado.
+**Tests:** app 821 (6 nuevos en `wizard.test.ts`, 9 en `recorrido-ui.test.tsx`, 2 en `torneo-ui.test.tsx`). `BlancoDescrito` (`@bal/shared`) acepta `undefined` explícito en los opcionales, como los tipa la respuesta del API. WAFA 143,59 / 145 KB (+1,34): **queda 1,4 KB de margen**.
+
+---
+
 ## 2026-11-30 · `FE-70` — Landing y WAFL muestran cara, distancia y animal
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-70-blancos`. Sin cambios de backend ni de `DB_VERSION`.

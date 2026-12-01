@@ -146,6 +146,40 @@ describe('TournamentPage', () => {
     expect(screen.getByTestId('avance-2')).toHaveTextContent('Todos firmaron.');
   });
 
+  /** `FE-69`: el recorrido de la ficha dice la cara, la distancia o el animal de cada blanco. */
+  it('cada blanco del recorrido muestra su cara, su distancia o su animal', async () => {
+    servidor({
+      'GET /api/admin/tournaments/t1': () => ({
+        json: {
+          tournament: {
+            ...TORNEO,
+            targets: [
+              {
+                index: 1,
+                modality: '3d',
+                arrows: 2,
+                description: null,
+                animal: { id: 'a1', nombre: 'Ciervo' },
+              },
+              {
+                index: 2,
+                modality: 'campo',
+                arrows: 3,
+                description: null,
+                cara: '80',
+                tipoDeDistancia: null,
+              },
+            ],
+          },
+        },
+      }),
+    });
+    renderPantalla(TournamentPage);
+
+    expect(await screen.findByTestId('blanco-1')).toHaveTextContent('Ciervo');
+    expect(screen.getByTestId('blanco-2')).toHaveTextContent('80 cm');
+  });
+
   // Un blanco gris sin explicación parece un error de la app.
   it('un blanco con puntajes aparece bloqueado, con el motivo', async () => {
     renderPantalla(TournamentPage);
@@ -749,6 +783,53 @@ describe('edición completa sin iniciar', () => {
     await waitFor(() => expect(llamadas.some((l) => l.method === 'PATCH')).toBe(true));
     const { targets } = ultimoPatch() as { targets: { index: number }[] };
     expect(targets.map((t) => t.index)).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  /**
+   * `FE-69`: el recorrido se abre con la cara, la distancia y el animal que ya tenía, y al guardar
+   * del animal va sólo el id (el nombre lo copia el servidor). Uno archivado se conserva.
+   */
+  it('al editar conserva cara, distancia y animal, y del animal manda sólo el id', async () => {
+    servidor({
+      'GET /api/admin/animals': () => ({
+        json: { animals: [{ id: 'a1', nombre: 'Ciervo', activo: true }] },
+      }),
+    });
+    conEstado('sin_iniciar', {
+      targets: [
+        {
+          index: 1,
+          modality: '3d',
+          arrows: 2,
+          description: null,
+          animal: { id: 'a3', nombre: 'Oso' },
+        },
+        {
+          index: 2,
+          modality: 'campo',
+          arrows: 3,
+          description: null,
+          cara: 'triple',
+          tipoDeDistancia: 'desconocida',
+          animal: null,
+        },
+      ],
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar recorrido' }));
+    expect(await screen.findByLabelText('Animal del blanco 1')).toHaveValue('a3');
+    expect(screen.getByLabelText('Cara del blanco 2')).toHaveValue('triple');
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar recorrido' }));
+
+    await waitFor(() => expect(llamadas.some((l) => l.method === 'PATCH')).toBe(true));
+    const { targets } = ultimoPatch() as { targets: Record<string, unknown>[] };
+    expect(targets[0]).toMatchObject({ animalId: 'a3' });
+    expect(targets[0]).not.toHaveProperty('animal');
+    expect(targets[1]).toMatchObject({
+      cara: 'triple',
+      tipoDeDistancia: 'desconocida',
+      animalId: null,
+    });
   });
 
   it('en proceso no ofrece rehacer el recorrido', async () => {

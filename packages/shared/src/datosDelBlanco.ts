@@ -19,9 +19,10 @@ import type { Modality } from './domain.js';
 
 export interface BlancoDescrito {
   readonly modality: Modality;
-  readonly cara?: CaraDeCampo | null;
-  readonly tipoDeDistancia?: TipoDeDistancia | null;
-  readonly animal?: { readonly nombre: string } | null;
+  // `| undefined` explícito: las respuestas tipadas desde el API traen estos campos opcionales así.
+  readonly cara?: CaraDeCampo | null | undefined;
+  readonly tipoDeDistancia?: TipoDeDistancia | null | undefined;
+  readonly animal?: { readonly nombre: string } | null | undefined;
 }
 
 /** Cada dato en su renglón, en el orden en que se lee al llegar al puesto. Vacío si no hay ninguno. */

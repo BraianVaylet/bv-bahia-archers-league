@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   type ArqueroElegible,
   agregarBlanco,
+  aplicarATodos,
   avisoDeComposicion,
   type BorradorTorneo,
   blancoNuevo,
+  blancosParaEnviar,
   borradorVacio,
   conModalidad,
   conteoPorCategoria,
@@ -66,6 +68,73 @@ describe('conModalidad', () => {
   it('no toca la descripción', () => {
     const conDesc = { ...blancoNuevo(1, 'sala'), description: 'Jabalí' };
     expect(conModalidad(conDesc, '3d').description).toBe('Jabalí');
+  });
+});
+
+/**
+ * Cara, distancia y animal del blanco (`FE-69`, Fase 13). Cada uno es de su modalidad: cambiar la
+ * modalidad borra los de la otra (decisión 7). El borrador guarda el animal con su nombre, para
+ * mostrarlo; al servidor va sólo el id (decisión 5).
+ */
+describe('cara, distancia y animal (FE-69)', () => {
+  const ciervo = { id: 'a1', nombre: 'Ciervo' };
+
+  it('un blanco nuevo los tiene sin indicar', () => {
+    expect(blancoNuevo(1, 'campo')).toMatchObject({
+      cara: null,
+      tipoDeDistancia: null,
+      animal: null,
+    });
+  });
+
+  it('pasar de campo a otra modalidad borra la cara y la distancia', () => {
+    const campo = {
+      ...blancoNuevo(1, 'campo'),
+      cara: 'triple' as const,
+      tipoDeDistancia: 'desconocida' as const,
+    };
+    expect(conModalidad(campo, '3d')).toMatchObject({ cara: null, tipoDeDistancia: null });
+    expect(conModalidad(campo, 'campo')).toMatchObject({
+      cara: 'triple',
+      tipoDeDistancia: 'desconocida',
+    });
+  });
+
+  it('pasar de 3D a otra modalidad borra el animal', () => {
+    const tresD = { ...blancoNuevo(1, '3d'), animal: ciervo };
+    expect(conModalidad(tresD, 'sala').animal).toBeNull();
+    expect(conModalidad(tresD, '3d').animal).toEqual(ciervo);
+  });
+
+  it('aplicar a todos los de campo toca sólo los de campo', () => {
+    const blancos = [blancoNuevo(1, 'campo'), blancoNuevo(2, '3d'), blancoNuevo(3, 'campo')];
+    const r = aplicarATodos(blancos, 'campo', { cara: '40', tipoDeDistancia: 'conocida' });
+
+    expect(r.map((b) => b.cara)).toEqual(['40', null, '40']);
+    expect(r.map((b) => b.tipoDeDistancia)).toEqual(['conocida', null, 'conocida']);
+  });
+
+  it('aplicar a todos los 3D les pone el mismo animal, y sólo a ellos', () => {
+    const blancos = [blancoNuevo(1, '3d'), blancoNuevo(2, 'campo'), blancoNuevo(3, '3d')];
+    expect(aplicarATodos(blancos, '3d', { animal: ciervo }).map((b) => b.animal)).toEqual([
+      ciervo,
+      null,
+      ciervo,
+    ]);
+  });
+
+  it('al servidor va el id del animal, nunca su nombre', () => {
+    const [enviado] = blancosParaEnviar([{ ...blancoNuevo(1, '3d'), animal: ciervo }]);
+    expect(enviado).toEqual({
+      index: 1,
+      modality: '3d',
+      arrows: 2,
+      description: null,
+      cara: null,
+      tipoDeDistancia: null,
+      animalId: 'a1',
+    });
+    expect(JSON.stringify(enviado)).not.toContain('Ciervo');
   });
 });
 
@@ -302,8 +371,24 @@ describe('cuerpoDeCreacion', () => {
       registrationUrl: null,
       payment: { required: false, amount: 0 },
       targets: [
-        { index: 1, modality: 'sala', arrows: 3, description: null },
-        { index: 2, modality: '3d', arrows: 2, description: 'Jabalí' },
+        {
+          index: 1,
+          modality: 'sala',
+          arrows: 3,
+          description: null,
+          cara: null,
+          tipoDeDistancia: null,
+          animalId: null,
+        },
+        {
+          index: 2,
+          modality: '3d',
+          arrows: 2,
+          description: 'Jabalí',
+          cara: null,
+          tipoDeDistancia: null,
+          animalId: null,
+        },
       ],
       archerIds: b.elegidos.map((a) => a.id),
     });
