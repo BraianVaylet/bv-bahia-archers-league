@@ -1,7 +1,7 @@
 import type { Db } from 'mongodb';
 import { ObjectId } from 'mongodb';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { auditLog, participants, users } from '../src/db/client.js';
+import { auditLog, participants, tournaments, users } from '../src/db/client.js';
 import { seed } from '../src/db/seed.js';
 import type { AuditAction, AuditLogDoc } from '../src/db/types.js';
 import { resetEnvCache } from '../src/env.js';
@@ -325,6 +325,11 @@ describe('pagos', () => {
     const participante = await participants().findOne({ tournamentId: new ObjectId(tournamentId) });
     if (!participante) throw new Error('el torneo no tiene participantes');
     const id = participante._id.toHexString();
+    // Que cobre: en uno gratuito no se marcan pagos (`FE-71`).
+    await tournaments().updateOne(
+      { _id: new ObjectId(tournamentId) },
+      { $set: { payment: { required: true, amount: 15_000 } } },
+    );
 
     await admin.post(`/api/admin/participants/${id}/payment`, { paid: true });
     await admin.post(`/api/admin/participants/${id}/payment`, { paid: false });

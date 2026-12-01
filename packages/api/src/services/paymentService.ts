@@ -12,8 +12,9 @@
 
 import type { BowCategory } from '@bal/shared';
 import type { ObjectId } from 'mongodb';
-import { notFound } from '../lib/errors.js';
+import { AppError, notFound } from '../lib/errors.js';
 import * as auditRepo from '../repositories/auditRepo.js';
+import * as scoreRepo from '../repositories/scoreRepo.js';
 import * as tournamentRepo from '../repositories/tournamentRepo.js';
 
 export interface PaymentSummary {
@@ -32,6 +33,15 @@ export interface PaymentSummary {
 }
 
 /** Estado de los pagos de un torneo, con la recaudación derivada. */
+/**
+ * Lo que recaudó un torneo: pagos × monto, **si cobra**. Un torneo que dejó de cobrar recauda cero
+ * aunque tenga pagos marcados y el monto guardado (`FE-71`, decisión 8 de la Fase 13): los pagos
+ * quedan para cuando se reactive el cobro, pero no son plata que entró.
+ */
+function recaudado(payment: { required: boolean; amount: number }, pagados: number): number {
+  return payment.required ? pagados * payment.amount : 0;
+}
+
 export async function summary(tournamentId: ObjectId): Promise<PaymentSummary> {
   const torneo = await tournamentRepo.findById(tournamentId);
   if (!torneo) throw notFound();
@@ -47,9 +57,7 @@ export async function summary(tournamentId: ObjectId): Promise<PaymentSummary> {
   return {
     payment: torneo.payment,
     paidCount: pagados.length,
-    // Un torneo gratuito recauda cero aunque alguien figure como pagado: el
-    // monto manda, no la marca.
-    collected: pagados.length * torneo.payment.amount,
+    collected: recaudado(torneo.payment, pagados.length),
     participants: miembros.map((m) => ({
       id: m._id.toHexString(),
       firstName: m.firstName,
@@ -68,6 +76,7 @@ export async function summary(tournamentId: ObjectId): Promise<PaymentSummary> {
  * corregir, y bloquear la vuelta atrás obligaría a tocar la base a mano.
  *
  * @throws {AppError} `NOT_FOUND` si el participante no existe.
+ * @throws {AppError} `PAYMENT_NOT_REQUIRED` si su torneo no cobra inscripción (`FE-71`).
  */
 export async function setPaid(
   participantId: ObjectId,
@@ -75,6 +84,14 @@ export async function setPaid(
   actorId: ObjectId,
   ip: string | null,
 ): Promise<{ paid: boolean }> {
+  // `FE-71`: en un torneo que no cobra no hay pagos que marcar. La pantalla ya no lo ofrece; esto
+  // lo cierra también por fuera de ella.
+  const participante = await scoreRepo.findParticipant(participantId);
+  if (!participante) throw notFound();
+  const torneo = await tournamentRepo.findById(participante.tournamentId);
+  if (!torneo) throw notFound();
+  if (!torneo.payment.required) throw new AppError('PAYMENT_NOT_REQUIRED');
+
   const doc = await tournamentRepo.setParticipantPaid(participantId, paid);
   if (!doc) throw notFound();
 
@@ -132,9 +149,7 @@ export async function seasonCollection(seasonId: ObjectId): Promise<SeasonCollec
         amount: t.payment.amount,
         paidCount: pagados,
         participantCount: t.participantCount,
-        // Un torneo gratuito recauda cero aunque alguien figure como pagado:
-        // el monto manda, no la marca.
-        collected: pagados * t.payment.amount,
+        collected: recaudado(t.payment, pagados),
       };
     }),
   );

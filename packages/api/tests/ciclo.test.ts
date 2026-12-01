@@ -1640,19 +1640,67 @@ describe('pago de inscripción', () => {
     expect(res.participants.filter((p) => p.paid)).toHaveLength(1);
   });
 
-  it('un torneo gratuito recauda cero aunque se marquen pagos', async () => {
+  /**
+   * `FE-71`: en un torneo que no cobra no se marca ningún pago. La pantalla ya no ofrece
+   * «Arqueros y pagos»; el servidor tampoco lo acepta por fuera de ella. Antes lo guardaba y la
+   * recaudación daba 0 sólo porque el monto era 0.
+   */
+  it('en un torneo gratuito no se puede marcar un pago', async () => {
     const c = await admin();
     const { tournamentId } = await torneoNuevo(c);
     await c.post(`/api/admin/tournaments/${tournamentId}/start`);
 
     const miembro = await participants().findOne({ tournamentId: new ObjectId(tournamentId) });
-    await c.post(`/api/admin/participants/${miembro?._id.toHexString()}/payment`, { paid: true });
+    const res = await c.post(`/api/admin/participants/${miembro?._id.toHexString()}/payment`, {
+      paid: true,
+    });
 
-    const res = (await (await c.get(`/api/admin/tournaments/${tournamentId}/payments`)).json()) as {
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+      'PAYMENT_NOT_REQUIRED',
+    );
+    expect((await participants().findOne({ _id: miembro?._id }))?.paid).toBe(false);
+  });
+
+  /**
+   * `FE-71`, decisión 8: si el admin desactiva el cobro con pagos marcados, los pagos quedan
+   * guardados (vuelven a verse si lo reactiva), pero el torneo deja de recaudar aunque el monto
+   * siga guardado.
+   */
+  it('desactivar el cobro deja los pagos guardados y la recaudación en cero', async () => {
+    const c = await admin();
+    const { id, miembros, seasonId } = await torneoConPago(c);
+    await c.post(`/api/admin/participants/${miembros[0]?._id.toHexString()}/payment`, {
+      paid: true,
+    });
+
+    await tournaments().updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { 'payment.required': false } },
+    );
+
+    const resumen = (await (await c.get(`/api/admin/tournaments/${id}/payments`)).json()) as {
+      collected: number;
+      participants: { paid: boolean }[];
+    };
+    expect(resumen.collected).toBe(0);
+    expect(resumen.participants.filter((p) => p.paid)).toHaveLength(1);
+
+    const temporada = (await (await c.get(`/api/admin/seasons/${seasonId}/collection`)).json()) as {
+      collected: number;
+      tournaments: { id: string; collected: number }[];
+    };
+    expect(temporada.tournaments.find((t) => t.id === id)?.collected).toBe(0);
+
+    // Reactivado, la recaudación vuelve con el pago que ya estaba.
+    await tournaments().updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { 'payment.required': true } },
+    );
+    const otraVez = (await (await c.get(`/api/admin/tournaments/${id}/payments`)).json()) as {
       collected: number;
     };
-
-    expect(res.collected).toBe(0);
+    expect(otraVez.collected).toBe(15_000);
   });
 
   it('los pagos NO son públicos', async () => {

@@ -24,6 +24,18 @@ Formato: entradas nuevas **arriba**.
 **Desvíos:** ver el `[x]` de `SH-20` en el plan.
 **Deuda:** hasta `BE-41`, el servidor acepta los tres datos (pasan la validación) pero no los guarda: los servicios del torneo copian el blanco campo por campo. Ninguna pantalla los manda todavía.
 **Tests:** shared 540 (12 nuevos, vistos fallar: campo acepta cara y distancia; sin indicarlos quedan en `null`; valores fuera de lista; 3D acepta `animalId` y rechaza el nombre y operadores de Mongo; cuatro combinaciones de modalidad equivocada; `AnimalInputSchema`; rótulos). El resto de los paquetes, verdes sin cambios.
+## 2026-11-30 · `FE-71` — «Arqueros y pagos» sólo en torneos que cobran
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `wafa/fe-71-pagos`. Sin migración.
+
+La ficha del torneo en WAFA ofrece «Arqueros y pagos» sólo si el torneo tiene `payment.required`. Por URL, la pantalla ya decía «Este torneo no cobra inscripción» (tenía test).
+
+**Encontrado en el camino** (los dos con test de API, vistos fallar):
+- **El servidor marcaba pagos en un torneo gratuito.** `setPaid` no miraba el torneo. Ahora responde `409 PAYMENT_NOT_REQUIRED` y no toca nada (cuesta una lectura más; es una acción del admin, no del recorrido).
+- **Un torneo que dejaba de cobrar seguía recaudando** si el monto quedaba guardado: la recaudación hacía pagos × monto sin mirar `required`, confiando en que un torneo gratuito tiene monto 0. El esquema lo permite (sólo exige monto > 0 si cobra), así que no era seguro. `recaudado()` mira `required`, en el torneo y en la temporada. Los pagos marcados quedan guardados y vuelven a contar al reactivar el cobro (decisión 8).
+
+**Desvíos:** dos tests marcaban pagos en torneos gratuitos (el de «recauda cero» en `ciclo.test.ts` y el de auditoría): el primero pasó a probar el rechazo; al segundo se le puso cobro al torneo.
+**Tests:** app 793 (4 nuevos del acceso), api 685. E2E de objetivos táctiles (que visita `/pagos`) verde. WAFA 141,3 / 145 KB.
 
 ---
 
@@ -70,6 +82,9 @@ La app pasa a la paleta del Círculo Bahiense de Arquería, medida en su logo (v
 - ~~**La foto del hero (`portada.webp`) sigue con blanco lima**, que ya no combina con la paleta.~~ Resuelto en `FE-73`.
 - _(Resuelto en `FE-73`.)_ **`scripts/imagenes.mjs` pisaría `portada.webp`** al correrlo (pesa 2239 KB, el tope es 150 KB) porque hoy no coincide con su origen. Los PNG de íconos se regeneraron con el mismo código, salteando el paso de las fotos.
 - **`wafl/rendimiento.test.tsx` es inestable** en Windows con Node 25: el tope de 150 ms se pasa también en `main` sin este cambio (3 de 4 corridas).
+
+---
+
 ## 2026-11-30 · `FE-67` — «Puntajes»: columnas alineadas entre categorías
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-67-columnas`. Sin cambios de backend.
