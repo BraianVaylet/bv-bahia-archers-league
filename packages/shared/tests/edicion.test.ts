@@ -6,9 +6,11 @@ import {
   camposEditables,
   DomainError,
   exigirEditables,
+  exigirRecorridoDescriptivo,
   puedeArchivar,
   puedeDesarchivar,
   puedeEliminar,
+  RecorridoBloqueadoError,
   resultadosVisibles,
 } from '../src/index';
 
@@ -53,16 +55,22 @@ describe('camposEditables', () => {
   });
 
   /**
-   * Decisiones 2 y 3: esperando publicación se corrige contra la planilla de papel, que es la
-   * fuente de verdad. Además del nombre y la fecha, nada más: el recorrido ya se tiró entero.
+   * Decisiones 2 y 3 de la Fase 9: esperando publicación se corrige contra la planilla de papel.
+   * `SH-24` (decisión 4 de la Fase 14) suma lo descriptivo: la descripción y los blancos, de los que
+   * sólo cambian descripción, cara, distancia y animal (`exigirRecorridoDescriptivo`).
    */
-  it('esperando publicación: nombre, fecha y la corrección de puntajes', () => {
-    expect(editables('completado')).toEqual(['date', 'name', 'scores']);
+  it('esperando publicación: nombre, fecha, descripción, blancos y la corrección de puntajes', () => {
+    expect(editables('completado')).toEqual(
+      ['date', 'description', 'name', 'scores', 'targets'].sort(),
+    );
   });
 
-  /** Para corregir un publicado se despublica primero: el ranking se recalcula entero al volver. */
-  it('publicado no se edita', () => {
-    expect(editables('publicado')).toEqual([]);
+  /**
+   * `SH-24`: un publicado edita sólo lo que no cambia ningún número. La fecha no: ubica al torneo
+   * en su temporada y en el orden del ranking. Para corregir puntajes se sigue despublicando.
+   */
+  it('publicado: nombre, descripción y lo descriptivo de los blancos', () => {
+    expect(editables('publicado')).toEqual(['description', 'name', 'targets'].sort());
   });
 
   /**
@@ -81,8 +89,8 @@ describe('camposEditables', () => {
   /** La tabla es de todos: quien recibe el set no puede cambiarle la regla al siguiente. */
   it('modificar el set devuelto no cambia la tabla', () => {
     const recibido = camposEditables('publicado') as Set<CampoDeTorneo>;
-    recibido.add('name');
-    expect(camposEditables('publicado').has('name')).toBe(false);
+    recibido.add('date');
+    expect(camposEditables('publicado').has('date')).toBe(false);
   });
 });
 
@@ -96,17 +104,18 @@ describe('exigirEditables', () => {
    * y descartar el resto en silencio dejaría al admin creyendo que guardó algo que no guardó.
    */
   it('rechaza con FIELD_NOT_EDITABLE y dice qué campos no se pueden tocar', () => {
-    const error = capturar(() => exigirEditables('completado', ['name', 'targets', 'archerIds']));
+    const error = capturar(() => exigirEditables('completado', ['name', 'payment', 'archerIds']));
 
     expect(error).toBeInstanceOf(DomainError);
     expect(error).toBeInstanceOf(CampoNoEditableError);
     expect((error as CampoNoEditableError).code).toBe('FIELD_NOT_EDITABLE');
-    expect((error as CampoNoEditableError).campos).toEqual(['targets', 'archerIds']);
+    expect((error as CampoNoEditableError).campos).toEqual(['payment', 'archerIds']);
   });
 
-  it('un torneo publicado rechaza hasta el nombre', () => {
-    const error = capturar(() => exigirEditables('publicado', ['name']));
-    expect((error as CampoNoEditableError).campos).toEqual(['name']);
+  it('un torneo publicado acepta el nombre y rechaza la fecha y el pago', () => {
+    expect(() => exigirEditables('publicado', ['name', 'description'])).not.toThrow();
+    const error = capturar(() => exigirEditables('publicado', ['name', 'date', 'payment']));
+    expect((error as CampoNoEditableError).campos).toEqual(['date', 'payment']);
   });
 });
 
@@ -185,3 +194,46 @@ function capturar(fn: () => void): unknown {
   }
   throw new Error('se esperaba un error');
 }
+
+/**
+ * `SH-24`, decisiones 4 y 5 de la Fase 14: con el torneo completado o publicado, del recorrido sólo
+ * cambia lo descriptivo (descripción, cara, distancia y animal). La estructura —qué blancos hay,
+ * su modalidad y sus flechas— define el máximo y los puntajes ya tirados.
+ */
+describe('exigirRecorridoDescriptivo', () => {
+  const blanco = (index: number, modality: 'campo' | '3d' | 'sala', arrows = 3) => ({
+    index,
+    modality,
+    arrows,
+  });
+  const antes = [blanco(1, 'campo'), blanco(2, '3d', 2), blanco(3, 'sala')];
+
+  it('rechaza un cambio de flechas o de modalidad y nombra cada blanco', () => {
+    const despues = [blanco(1, 'campo'), blanco(2, '3d', 3), blanco(3, 'campo')];
+    const error = capturar(() => exigirRecorridoDescriptivo(antes, despues));
+
+    expect(error).toBeInstanceOf(RecorridoBloqueadoError);
+    expect((error as RecorridoBloqueadoError).code).toBe('TARGET_STRUCTURE_LOCKED');
+    expect((error as RecorridoBloqueadoError).cambios).toEqual([
+      { index: 2, cambio: 'flechas' },
+      { index: 3, cambio: 'modalidad' },
+    ]);
+  });
+
+  it('rechaza agregar o quitar blancos', () => {
+    const agregado = capturar(() =>
+      exigirRecorridoDescriptivo(antes, [...antes, blanco(4, 'sala')]),
+    );
+    expect((agregado as RecorridoBloqueadoError).cambios).toEqual([
+      { index: 4, cambio: 'agregado' },
+    ]);
+
+    const quitado = capturar(() => exigirRecorridoDescriptivo(antes, antes.slice(0, 2)));
+    expect((quitado as RecorridoBloqueadoError).cambios).toEqual([{ index: 3, cambio: 'quitado' }]);
+  });
+
+  it('acepta el mismo recorrido con otros datos descriptivos', () => {
+    const despues = antes.map((b) => ({ ...b, description: 'Bajo el sauce', cara: null }));
+    expect(() => exigirRecorridoDescriptivo(antes, despues)).not.toThrow();
+  });
+});

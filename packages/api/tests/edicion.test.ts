@@ -624,19 +624,20 @@ describe('editar un torneo según su estado', () => {
     expect(doc?.date.toISOString().slice(0, 10)).toBe('2026-08-09');
   });
 
-  it('esperando publicación rechaza los blancos, nombrando el campo', async () => {
+  /** `SH-24`: el recorrido de un torneo ya jugado cambia sólo en lo descriptivo. */
+  it('esperando publicación rechaza cambiar las flechas de un blanco, nombrándolo', async () => {
     const { c, tournamentId } = await torneoArmado();
     await forzarEstado('completado');
     const antes = await tournaments().findOne({});
 
     const res = await c.patch(`/api/admin/tournaments/${tournamentId}`, {
-      targets: recorridoDeReferencia(),
+      targets: recorridoDeReferencia().map((b) => (b.index === 14 ? { ...b, arrows: 6 } : b)),
     });
 
     expect(res.status).toBe(409);
     const body = (await res.json()) as RespuestaDeError;
-    expect(body.error.code).toBe('FIELD_NOT_EDITABLE');
-    expect(body.error.details?.campos).toEqual(['targets']);
+    expect(body.error.code).toBe('TARGET_STRUCTURE_LOCKED');
+    expect(body.error.details?.cambios).toEqual([{ index: 14, cambio: 'flechas' }]);
     expect((await tournaments().findOne({}))?.targets).toEqual(antes?.targets);
   });
 
@@ -650,11 +651,11 @@ describe('editar un torneo según su estado', () => {
 
     const res = await c.patch(`/api/admin/tournaments/${tournamentId}`, {
       name: 'No debería quedar',
-      description: 'tampoco',
+      payment: { required: true, amount: 1000 },
     });
 
     expect(res.status).toBe(409);
-    expect(((await res.json()) as RespuestaDeError).error.details?.campos).toEqual(['description']);
+    expect(((await res.json()) as RespuestaDeError).error.details?.campos).toEqual(['payment']);
     expect((await tournaments().findOne({}))?.name).toBe('3ª fecha');
   });
 
@@ -685,14 +686,24 @@ describe('editar un torneo según su estado', () => {
     expect(((await res.json()) as RespuestaDeError).error.code).toBe('FIELD_NOT_EDITABLE');
   });
 
-  it('publicado no acepta ni el nombre', async () => {
+  /** `SH-24`, decisión 4 de la Fase 14: nombre sí; fecha y pago, no. */
+  it('publicado acepta el nombre y rechaza la fecha y el pago', async () => {
     const { c, tournamentId } = await torneoArmado();
     await forzarEstado('publicado');
 
-    const res = await c.patch(`/api/admin/tournaments/${tournamentId}`, { name: 'Otro nombre' });
+    const ok = await c.patch(`/api/admin/tournaments/${tournamentId}`, { name: 'Otro nombre' });
+    expect(ok.status).toBe(200);
+    expect((await tournaments().findOne({}))?.name).toBe('Otro nombre');
 
+    const res = await c.patch(`/api/admin/tournaments/${tournamentId}`, {
+      date: '2026-08-09',
+      payment: { required: true, amount: 1000 },
+    });
     expect(res.status).toBe(409);
-    expect(((await res.json()) as RespuestaDeError).error.details?.campos).toEqual(['name']);
+    expect(((await res.json()) as RespuestaDeError).error.details?.campos).toEqual([
+      'date',
+      'payment',
+    ]);
   });
 
   /** Qué cambió, sí; con qué valores, no: el pago es plata y no tiene por qué estar en el log. */

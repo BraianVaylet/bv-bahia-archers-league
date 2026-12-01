@@ -3,8 +3,9 @@
  *
  * **Qué se puede editar lo decide `camposEditables`** de `@bal/shared` (`SH-11`, `FE-33`), la
  * misma tabla con la que el servidor acepta o rechaza el pedido: sin iniciar, todo; en proceso,
- * nombre, fecha y link (decisión 1); esperando publicación, nombre y fecha; publicado, nada. Si
- * cada lado tuviera su regla, el formulario podría ofrecer un campo que el servidor rechaza.
+ * nombre, fecha, descripción, link y pago; esperando publicación, nombre, fecha y descripción;
+ * publicado, nombre y descripción (`FE-80`). Si cada lado tuviera su regla, el formulario podría
+ * ofrecer un campo que el servidor rechaza.
  *
  * Eliminar sigue siendo sólo de un torneo que no arrancó (`puedeEliminar`).
  */
@@ -41,8 +42,9 @@ export function EdicionDelTorneo({
   const [confirmandoBorrado, setConfirmandoBorrado] = useState(false);
 
   const editables = camposEditables(torneo.status);
-  // El formulario de acá edita nombre y fecha; sin al menos eso, no hay nada que ofrecer.
-  const sePuedeEditar = editables.has('name') && editables.has('date');
+  // El formulario de acá edita el nombre y lo que el estado deje; sin el nombre, nada que ofrecer.
+  const sePuedeEditar = editables.has('name');
+  const editaFecha = editables.has('date');
   const editaLink = editables.has('registrationUrl');
   const editaDescripcion = editables.has('description');
   const editaPago = editables.has('payment');
@@ -135,13 +137,15 @@ export function EdicionDelTorneo({
             onChange={(e) => setEditando({ ...editando, name: e.target.value })}
             required
           />
-          <Field
-            label="Fecha"
-            type="date"
-            value={editando.date.slice(0, 10)}
-            onChange={(e) => setEditando({ ...editando, date: e.target.value })}
-            required
-          />
+          {editaFecha && (
+            <Field
+              label="Fecha"
+              type="date"
+              value={editando.date.slice(0, 10)}
+              onChange={(e) => setEditando({ ...editando, date: e.target.value })}
+              required
+            />
+          )}
           {/* `FE-32`: lo que el servidor ya aceptaba y la ficha no ofrecía. */}
           {editaDescripcion && (
             <Field

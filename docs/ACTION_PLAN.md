@@ -1637,7 +1637,8 @@ _(Hecho. La pantalla de pagos ya decía «no cobra inscripción» por URL. **Enc
 
 ### Hilo D — Editar la información de un torneo iniciado
 
-### `[ ] SH-24` · Dominio: qué es descriptivo en cada estado · **TDD**
+### `[x] SH-24` · Dominio: qué es descriptivo en cada estado · **TDD**
+_(Hecho. **Desvío:** no hizo falta `camposDescriptivosDeBlanco`: el formulario decide con `camposEditables` y el estado. El error lleva `cambios: [{ index, cambio }]` con `modalidad`, `flechas`, `agregado` o `quitado`. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/shared/src/edicion.ts`, sus tests, `docs/FUNCTIONAL.md` §6.7 y §8
 **Referencia:** decisiones 4 y 5
 - `EDITABLES`: completado suma `description` y `targets`; publicado pasa a `name`, `description` y `targets`. En proceso no cambia.
@@ -1645,7 +1646,8 @@ _(Hecho. La pantalla de pagos ya decía «no cobra inscripción» por URL. **Enc
 - `camposDescriptivosDeBlanco` exportado: lo usan el servicio y el formulario de WAFA.
 **DoD:** tests vistos fallar primero: publicado acepta nombre y descripción y rechaza fecha y pago; completado sigue aceptando puntajes; cambiar la cara de un blanco de un publicado se acepta y cambiar sus flechas, su modalidad o agregar un blanco se rechaza con todos los blancos en el error; `FUNCTIONAL.md` actualizado.
 
-### `[ ] BE-43` · El servicio acepta la edición descriptiva · P1
+### `[x] BE-43` · El servicio acepta la edición descriptiva · P1
+_(Hecho. La estructura se verifica antes de validar los animales contra el catálogo. Ninguna lectura pública guarda una copia del nombre del torneo: la ficha y el ranking lo leen al vuelo. `/security-review` queda para antes del merge. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/api/src/services/tournamentEditService.ts`, tests
 **Depende de:** `SH-24`.
 - Con el torneo completado o publicado, `targets` pasa por `exigirRecorridoDescriptivo` y por `armarBlancos` (el animal sigue validándose contra el catálogo y el nombre lo escribe el servidor, `BE-41`).
@@ -1654,7 +1656,8 @@ _(Hecho. La pantalla de pagos ya decía «no cobra inscripción» por URL. **Enc
 - Cada edición queda en la auditoría, como el resto.
 **DoD:** tests de servicio: renombrar un publicado y verlo en el detalle público y la ficha; cambiar el animal de un blanco de un publicado; cambiar sus flechas → `TARGET_STRUCTURE_LOCKED` y la base sin cambios; la descripción de un blanco con puntajes en proceso se edita; el ranking de la temporada idéntico antes y después; `/security-review`.
 
-### `[ ] FE-80` · WAFA: editar lo descriptivo en cualquier estado · P1
+### `[x] FE-80` · WAFA: editar lo descriptivo en cualquier estado · P1
+_(Hecho. **Desvíos:** el editor de «datos de los blancos» también se ofrece **en proceso** (el servidor ya lo permitía desde la Fase 13 y no había pantalla); ahí la forma del recorrido queda fija aunque el servidor deje tocar blancos sin puntajes. Los campos deshabilitados de WAFA ahora se ven apagados (`Field` y el selector de modalidad). Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/app/src/wafa/detalle/EdicionDelTorneo.tsx`, `EdicionDelRecorrido.tsx`, `RecorridoDelTorneo.tsx`, tests
 **Depende de:** `BE-43`, `FE-69`.
 - El formulario sigue leyendo `camposEditables`: en completado y publicado aparecen nombre y descripción, y en el recorrido sólo los campos descriptivos de cada blanco; modalidad y flechas a la vista pero deshabilitadas con el motivo («El torneo ya se jugó»). Reusa los selectores de `FE-69` (incluido «aplicar a todos»).
