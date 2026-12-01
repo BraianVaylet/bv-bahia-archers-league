@@ -129,8 +129,8 @@ export function Hero({
           </h1>
 
           <p className="max-w-[480px] text-base leading-[1.55] text-[var(--monte-muted)] min-[760px]:text-lg min-[760px]:leading-[1.55]">
-            Torneos todo el año, recorridos dinámicos en el predio del Círculo Bahiense de Arquería.
-            Seguí los resultados, los podios y el ranking de cada categoría.
+            Torneos todo el año en el predio del Círculo Bahiense de Arquería. Acá están los
+            resultados de cada fecha y el ranking de cada categoría.
           </p>
 
           <div className="mt-8 flex flex-col gap-3 min-[760px]:flex-row">
