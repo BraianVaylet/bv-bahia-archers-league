@@ -27,6 +27,39 @@ Un torneo completado o publicado edita nombre, descripción y, de cada blanco, d
 
 ---
 
+## 2026-12-01 · Ajuste — Etiquetas cortas en la tarjeta del celular
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/etiquetas-celular`. Pedido del autor, mirando producción en el celular.
+
+En las tablas que en el celular se vuelven tarjetas (resultados del torneo, «Por modalidad» de la tarjeta y de la ficha), las etiquetas pasan de «Flechas al máximo» y «Flechas al valor siguiente» a **«Máx» y «2°»**, y la del porcentaje, de «%» a **«Éxito»**. Con el nombre largo, cada tarjeta ocupaba cuatro renglones para cinco números. En escritorio los encabezados no cambian (`Máx`, `2°` con el largo en el `title`, y `%`).
+
+**Decisiones:** cambia lo que `FE-63` había decidido para el celular (el nombre largo); `DOMAIN_WA.md` §1 actualizado. «Éxito» vive en `ETIQUETA_DEL_PORCENTAJE` (`landing/src/components/ui.tsx`).
+**Tests:** landing 203 (el de las columnas exige las etiquetas cortas y «Éxito» y que no queden las viejas). Verificado a 360 px: «Máx 4 · 2° 3 · X 0 · M 0» en un renglón y «Éxito 95.95%» en el siguiente, sin scroll de costado.
+
+---
+
+## 2026-12-01 · `TEST-8` — E2E de la Fase 13
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `test/test-8-fase-13`. **Cierra la Fase 13.**
+
+`e2e/fase-13.spec.ts`, tres casos independientes contra el stack real: la landing sobre un torneo publicado (esqueleto con la API demorada, «Más info» con el teclado, el arquero en 0 fuera del promedio y de las estadísticas pero en «Puntajes», «Máx» y «2°» con la leyenda, el recorrido descrito); WAFA y WAFL (alta de un animal desde la UI, ficha del torneo y recorrido del líder con los datos); y pagos (sin «Arqueros y pagos» en un torneo gratuito). Verdes en chromium a la primera.
+
+**Desvíos:** el torneo del caso 2 se arma por API con el animal dado de alta en la UI; el wizard con cara, distancia y animal ya lo cubren los tests de UI de `FE-69`. Detalle en `docs/TESTING.md` §6.
+**Tests:** 3 casos E2E nuevos, 30 s en local.
+
+---
+
+## 2026-12-01 · `FE-64` — Cómo se leen los números: `%`, promedios y blancos
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/fe-64-explicaciones`; **textos aprobados por el autor el 2026-12-01** (decisión 9 de la Fase 13).
+
+Al lado de cada número que el arquero puede no entender, una explicación plegada (`MasInfo`): qué es el porcentaje (con el ejemplo «de cada 100 puntos…»), cómo se promedia una modalidad o categoría, cómo se lee un blanco fácil o difícil y qué es el promedio de la categoría («▲ 8 puntos arriba» son puntos de porcentaje). «Estadísticas» suma arriba la nota «Los arqueros sin puntaje no entran en las estadísticas» (`SH-19`). Van en las cuatro secciones de «Estadísticas», el resumen de la tarjeta y «Por modalidad» de la ficha. `FUNCTIONAL.md` §5.5 es el glosario con los mismos textos.
+
+**Desvíos:** ver el `[x]` de `FE-64` en el plan.
+**Tests:** landing 203 (3 nuevos: cada sección de «Estadísticas» con su explicación plegada, el ejemplo del `%` y la nota de los sin puntaje; la tarjeta con el `%` y el promedio; la ficha con el `%`). Verificado a 360 px en «Estadísticas»: sin scroll de costado, disparadores de 44 px, sin errores de consola.
+
+---
+
 ## 2026-12-01 · `FE-66` — Textos de la landing y «Más info»
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/fe-66-textos`; **textos aprobados por el autor el 2026-12-01** (decisión 9 de la Fase 13).

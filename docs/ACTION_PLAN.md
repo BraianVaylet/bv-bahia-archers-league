@@ -1405,7 +1405,8 @@ _(Hecho. WAFA ya no tenía rótulos de anillos (los sacó `FE-54`). Los `Dato` d
 - La leyenda pasa a «¿Qué cuentan Máx y 2°?» y conserva la tabla por modalidad, que sigue saliendo de `tokensDeAnillo`.
 **DoD:** `grep` sin «1er anillo» ni «2do anillo» fuera de comentarios y de `docs/BITACORA.md`; tests de landing, WAFL y WAFA verdes con los rótulos nuevos; captura a 360 px sin columnas cortadas; `DOMAIN_WA.md` §1 registra el nombre y por qué.
 
-### `[ ] FE-64` · Cómo se leen los números: anillos, `%` y promedios · P1
+### `[x] FE-64` · Cómo se leen los números: anillos, `%` y promedios · P1
+_(Hecho; **textos aprobados por el autor el 2026-12-01** (decisión 9). **Desvío:** las explicaciones van en `components/Explicaciones.tsx` (son JSX con `MasInfo`), no en `lib/explicaciones.ts`. Máx y 2° no suman otra explicación: la tarjeta y los resultados ya tienen la leyenda. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `packages/landing/src/components/MasInfo.tsx` (de `FE-66`), `pages/torneo/Estadisticas.tsx`, `Scorecard.tsx`, `Archer.tsx`, `landing/src/lib/explicaciones.ts` (nuevo)
 **Depende de:** `FE-63`, `FE-66` (el componente), `SH-19` (el texto del 0).
 - Cada número que el arquero puede no entender lleva al lado un «¿Qué es?» plegado (`MasInfo`). Textos en un solo módulo, en lenguaje de club, con un ejemplo concreto:
@@ -1517,7 +1518,8 @@ _(Hecho. La pantalla de pagos ya decía «no cobra inscripción» por URL. **Enc
 
 ### Hilo F — Cierre
 
-### `[ ] TEST-8` · E2E de la fase
+### `[x] TEST-8` · E2E de la fase
+_(Hecho: `e2e/fase-13.spec.ts`, tres casos (landing, WAFA y WAFL, pagos), verdes en chromium. El paso 5 da de alta el animal desde la UI y arma el torneo por API: el wizard con los tres datos ya lo cubren los tests de UI de `FE-69`. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `e2e/fase-13.spec.ts`
 1. Landing con la API demorada (`page.route`): se ve el esqueleto con su texto y después los datos.
 2. «Más info» en la portada se abre y se cierra con teclado.

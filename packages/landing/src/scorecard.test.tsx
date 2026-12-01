@@ -336,6 +336,20 @@ describe('ScorecardPage · promedio de la categoría', () => {
     expect(dato).toHaveTextContent('—');
   });
 
+  /**
+   * `FE-64`: qué es el promedio y qué quiere decir «▲ 8 puntos arriba» (puntos de porcentaje, no
+   * de flecha). Y el porcentaje de la tarjeta, con el ejemplo.
+   */
+  it('explica el porcentaje y el promedio de la categoría, plegados', async () => {
+    conCategoria({ promedio: 60.79, diferencia: 37.29, sentido: 'arriba', arqueros: 3 });
+
+    const explicacion = await screen.findByTestId('explicacion-del-resumen');
+    expect(explicacion.querySelectorAll('details:not([open])').length).toBeGreaterThanOrEqual(2);
+    expect(explicacion).toHaveTextContent(/de cada 100 puntos/i);
+    expect(explicacion).toHaveTextContent(/puntos de porcentaje/);
+    expect(explicacion).toHaveTextContent(/no entran/);
+  });
+
   it('una respuesta vieja sin el dato no lo muestra', async () => {
     respuestas[RUTA] = { json: tarjeta() };
     renderTarjeta();

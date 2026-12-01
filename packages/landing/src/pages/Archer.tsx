@@ -32,6 +32,7 @@ import {
 } from '@bal/ui';
 import { useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { QueEsElPorcentaje } from '../components/Explicaciones.js';
 import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
 import { NoAplica } from '../components/NoAplica.js';
 import {
@@ -41,6 +42,7 @@ import {
   Cuerpo,
   clasesDeTarjeta,
   Dato,
+  ETIQUETA_DEL_PORCENTAJE,
   Fallo,
   Fila,
   Screen,
@@ -119,6 +121,8 @@ function PorModalidad({ ficha }: { readonly ficha: FichaHistorica }) {
   return (
     <section className="flex flex-col gap-2" data-testid="carrera-por-modalidad">
       <h2 className="font-display text-h2">Por modalidad</h2>
+      {/* `FE-64`: qué es el porcentaje, plegado. */}
+      <QueEsElPorcentaje />
       <Tabla>
         <Cabecera>
           <th className="py-1 pr-2 font-medium">Modalidad</th>
@@ -144,21 +148,25 @@ function PorModalidad({ ficha }: { readonly ficha: FichaHistorica }) {
                 {m.targets}
               </Celda>
               {/* De todos sus blancos de la modalidad, en todos los torneos. */}
-              <Celda etiqueta="%" enLinea className="text-right font-mono font-semibold">
+              <Celda
+                etiqueta={ETIQUETA_DEL_PORCENTAJE}
+                enLinea
+                className="text-right font-mono font-semibold"
+              >
                 {m.pct}%
               </Celda>
               <Celda etiqueta="Mejor %" enLinea className="text-right font-mono">
                 {m.mejorPct}%
               </Celda>
               <Celda
-                etiqueta={ROTULO_DE_ANILLO.primero.largo}
+                etiqueta={ROTULO_DE_ANILLO.primero.corto}
                 enLinea
                 className="text-right font-mono"
               >
                 {m.firstRingCount}
               </Celda>
               <Celda
-                etiqueta={ROTULO_DE_ANILLO.segundo.largo}
+                etiqueta={ROTULO_DE_ANILLO.segundo.corto}
                 enLinea
                 className="text-right font-mono"
               >

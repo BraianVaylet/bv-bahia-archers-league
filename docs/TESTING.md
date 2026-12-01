@@ -523,3 +523,30 @@ Paso 3 — «Arqueros» (FE-52, FE-53, BE-34, BE-35):
  3. La ficha muestra el oro, la tabla por modalidad y el torneo
  4. Ni el listado ni la ficha traen DNI, sexo, pago, firma ni patrulla
 ```
+
+### Fase 13 — landing más clara, ceros, anillos, blancos descritos y pagos (`TEST-8`)
+
+```
+e2e/fase-13.spec.ts — tres casos independientes
+
+Caso 1 — la landing, sobre un torneo publicado (por API, como lo mandaría WAFL):
+ Recorrido 3D (2, con un animal) + 18 m (3) + campo (3, «Triple spot · desconocida»);
+ tres arqueros de raso: dos suman, uno anota todo M.
+ 1. Con la API de torneos demorada 1,5 s: el esqueleto con «Cargando los torneos…» y después
+    los datos (FE-65)
+ 2. «Más info» de «Cómo se juega» se abre y se cierra con Enter (FE-66)
+ 3. El arquero en 0 sigue en «Puntajes»; encabezados «Máx» y «2°»; la leyenda abre con la
+    tabla de campo y 3D (FE-63)
+ 4. El promedio de la categoría en la tarjeta es el de los dos que sumaron; las estadísticas
+    cuentan 2 arqueros por modalidad; la nota de los sin puntaje y las explicaciones plegadas
+    (SH-19, BE-39, FE-64)
+ 5. «Información»: el recorrido dice el animal, «Triple spot» y «Distancia desconocida» (FE-70)
+
+Caso 2 — WAFA y WAFL (FE-68, BE-41, FE-69, FE-70):
+ 1. Alta de un animal desde «Animales»
+ 2. Un torneo con ese animal y un campo descrito: la ficha de WAFA los muestra
+ 3. El líder de patrulla los ve en su recorrido («2 flechas · Jabalí …»)
+
+Caso 3 — pagos (FE-71):
+ 1. Un torneo gratuito no ofrece «Arqueros y pagos»; uno que cobra, sí
+```

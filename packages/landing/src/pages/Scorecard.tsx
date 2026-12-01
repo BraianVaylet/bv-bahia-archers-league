@@ -34,6 +34,7 @@ import {
   useTituloDePagina,
 } from '@bal/ui';
 import { Link, useParams } from 'react-router-dom';
+import { QueEsElPorcentaje, QueEsElPromedioDeLaCategoria } from '../components/Explicaciones.js';
 import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
 import { NoAplica } from '../components/NoAplica.js';
 import {
@@ -44,6 +45,7 @@ import {
   clasesDeTarjeta,
   cn,
   Dato,
+  ETIQUETA_DEL_PORCENTAJE,
   Fallo,
   Fila,
   Screen,
@@ -230,18 +232,18 @@ function PorModalidad({ resumen }: { readonly resumen: ResumenDeTarjeta }) {
                   <span className="text-[var(--ink-muted)] font-normal"> / {r.maxPossible}</span>
                 </span>
               </Celda>
-              <Celda etiqueta="%" enLinea className="text-right font-mono">
+              <Celda etiqueta={ETIQUETA_DEL_PORCENTAJE} enLinea className="text-right font-mono">
                 {r.pct}%
               </Celda>
               <Celda
-                etiqueta={ROTULO_DE_ANILLO.primero.largo}
+                etiqueta={ROTULO_DE_ANILLO.primero.corto}
                 enLinea
                 className="text-right font-mono"
               >
                 {r.firstRingCount}
               </Celda>
               <Celda
-                etiqueta={ROTULO_DE_ANILLO.segundo.largo}
+                etiqueta={ROTULO_DE_ANILLO.segundo.corto}
                 enLinea
                 className="text-right font-mono"
               >
@@ -390,6 +392,13 @@ export function ScorecardPage() {
         <Dato etiqueta="M" valor={t.mCount} />
         {t.categoria && <DatoDeCategoria category={t.archer.category} comparacion={t.categoria} />}
       </dl>
+
+      {/* `FE-64`: cómo se leen el porcentaje y el promedio, plegado. Máx y 2° los explica la
+          leyenda del pie. */}
+      <div className="flex flex-col" data-testid="explicacion-del-resumen">
+        <QueEsElPorcentaje />
+        {t.categoria && <QueEsElPromedioDeLaCategoria />}
+      </div>
 
       {modalidades.length > 1 && <PorModalidad resumen={resumen} />}
 
