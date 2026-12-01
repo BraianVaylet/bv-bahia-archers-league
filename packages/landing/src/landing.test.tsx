@@ -1636,7 +1636,7 @@ describe('TournamentPage · pestañas', () => {
 
     const puntajes = await screen.findByRole('tab', { name: 'Puntajes' });
     expect(puntajes).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('tab', { name: 'Información' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Info' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Estadísticas' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: '3ª fecha' })).toBeInTheDocument();
     expect(screen.getByTestId('datos-del-recorrido')).toBeInTheDocument();
@@ -1650,7 +1650,7 @@ describe('TournamentPage · pestañas', () => {
     con();
     abrir();
 
-    fireEvent.click(await screen.findByRole('tab', { name: 'Información' }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Info' }));
 
     expect(screen.getByTestId('patrulla-1')).toBeInTheDocument();
     expect(screen.getByTestId('diagrama-recorrido')).toBeInTheDocument();
@@ -1703,7 +1703,7 @@ describe('TournamentPage · pestañas', () => {
     });
     abrir('/torneos/t1?vista=puntajes');
 
-    expect(await screen.findByRole('tab', { name: 'Información' })).toHaveAttribute(
+    expect(await screen.findByRole('tab', { name: 'Info' })).toHaveAttribute(
       'aria-selected',
       'true',
     );

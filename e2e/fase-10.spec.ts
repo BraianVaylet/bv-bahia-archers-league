@@ -249,10 +249,7 @@ test('landing: la página de una próxima fecha muestra inscriptos y patrullas, 
   await expect(page.getByTestId('patrulla-1')).toContainText('Arranca en el blanco');
   // `FE-57`: sin resultados no hay pestaña «Puntajes», y abre en «Información».
   await expect(page.getByRole('tab', { name: 'Puntajes' })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Información' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(page.getByRole('tab', { name: 'Info' })).toHaveAttribute('aria-selected', 'true');
 
   // Nada de lo que no tiene que salir: ni el usuario de la patrulla, ni su PIN.
   const respuesta = await request.get(`/api/public/tournaments/${tournamentId}`);
