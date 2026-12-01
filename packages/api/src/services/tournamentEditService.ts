@@ -15,12 +15,14 @@ import {
   type CampoDeTorneo,
   CampoNoEditableError,
   exigirEditables,
+  exigirRecorridoDescriptivo,
   incorporarArqueros,
   maxPossibleScore,
   type PlannedPatrol,
   POSITIONS,
   type Position,
   puedeEliminar,
+  RecorridoBloqueadoError,
   STAKES,
   type Stake,
   type StakeMap,
@@ -64,13 +66,36 @@ export async function blancosBloqueados(torneo: TournamentDoc): Promise<number[]
   return bloqueados;
 }
 
+/**
+ * Si un blanco ya tirado sigue siendo el mismo: modalidad y flechas. Descripción, cara, distancia y
+ * animal son descriptivos y se editan aunque tenga puntajes (decisión 3 de la Fase 13; la
+ * descripción, decisión 5 de la Fase 14).
+ */
 function mismoBlanco(a: TargetDoc, b: TargetDoc | undefined): boolean {
-  return (
-    b !== undefined &&
-    a.modality === b.modality &&
-    a.arrows === b.arrows &&
-    a.description === b.description
-  );
+  return b !== undefined && a.modality === b.modality && a.arrows === b.arrows;
+}
+
+/**
+ * Con el torneo completado o publicado, del recorrido sólo cambia lo descriptivo (`SH-24`). El error
+ * de dominio se traduce a `TARGET_STRUCTURE_LOCKED` (409) con **todos** los blancos que cambian.
+ *
+ * @throws {AppError} `TARGET_STRUCTURE_LOCKED`.
+ */
+function exigirEstructuraIntacta(
+  torneo: TournamentDoc,
+  targets: NonNullable<UpdateTournamentInput['targets']>,
+): void {
+  try {
+    exigirRecorridoDescriptivo(torneo.targets, targets);
+  } catch (err) {
+    if (err instanceof RecorridoBloqueadoError) {
+      throw new AppError('TARGET_STRUCTURE_LOCKED', {
+        details: { cambios: err.cambios.map((c) => ({ ...c })) },
+        message: err.message,
+      });
+    }
+    throw err;
+  }
 }
 
 /**
@@ -186,13 +211,17 @@ async function conLosPagos(
  * siendo idéntico.
  *
  * @throws {AppError} `TARGET_LOCKED`.
+ * @throws {AppError} `TARGET_STRUCTURE_LOCKED`.
  */
 async function blancosEditados(
   torneo: TournamentDoc,
   targets: NonNullable<UpdateTournamentInput['targets']>,
 ): Promise<TargetDoc[]> {
-  // Cara, distancia y animal no entran en `mismoBlanco`: son descriptivos y se editan aunque el
-  // blanco ya tenga puntajes (decisión 3 de la Fase 13).
+  // Ya jugado: antes de validar animales contra el catálogo, que la estructura no cambie.
+  if (torneo.status === 'completado' || torneo.status === 'publicado') {
+    exigirEstructuraIntacta(torneo, targets);
+  }
+
   const nuevos = await armarBlancos(targets, torneo.targets);
 
   if (torneo.status !== 'en_proceso') return nuevos;
@@ -222,6 +251,7 @@ async function blancosEditados(
  *
  * @throws {AppError} `FIELD_NOT_EDITABLE` si el estado no permite alguno de los campos.
  * @throws {AppError} `TARGET_LOCKED` si se intenta tocar un blanco ya tirado.
+ * @throws {AppError} `TARGET_STRUCTURE_LOCKED` si un torneo ya jugado cambia la estructura del recorrido.
  * @throws {AppError} `VALIDATION_ERROR` si el mapa de estacas deja sin estaca a un inscripto.
  */
 export async function updateTournament(

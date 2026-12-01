@@ -49,16 +49,27 @@ describe('cuerpoDeEdicion', () => {
     });
   });
 
-  /** Esperando publicación sólo se editan nombre y fecha: lo demás no viaja aunque cambie. */
+  /** Esperando publicación no se editan el pago ni el link: no viajan aunque cambien. */
   it('no manda lo que el estado no permite', () => {
     const completado = { ...TORNEO, status: 'completado' as const };
     const cuerpo = cuerpoDeEdicion(completado, {
       ...completado,
-      description: 'otra',
       payment: { required: false, amount: 0 },
       registrationUrl: 'https://forms.gle/x',
     });
     expect(Object.keys(cuerpo).sort()).toEqual(['date', 'name']);
+  });
+
+  /** `FE-80`: publicado edita nombre y descripción; la fecha no viaja ni sin cambios. */
+  it('publicado no manda la fecha', () => {
+    const publicado = { ...TORNEO, status: 'publicado' as const };
+    const cuerpo = cuerpoDeEdicion(publicado, {
+      ...publicado,
+      date: '2026-09-01',
+      description: 'otra',
+      payment: { required: false, amount: 0 },
+    });
+    expect(Object.keys(cuerpo).sort()).toEqual(['description', 'name']);
   });
 });
 

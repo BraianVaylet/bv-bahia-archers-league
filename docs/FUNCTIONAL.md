@@ -244,16 +244,17 @@ Vista de todas las patrullas: composición, turnos («Turno AB» / «Turno CD»)
 **En proceso:**
 - Seguimiento en vivo: blancos completados por patrulla, puntajes cargados, patrullas pendientes de firma. La pantalla **se refresca sola cada 30 s** mientras la pestaña está visible (en pausa con la pestaña oculta; al volver refresca de inmediato). Un refresco que falla no muestra nada: lo que ya se ve sigue siendo lo mejor que hay.
 - Se pueden editar nombre, fecha, descripción, link de pre-inscripción y pago (`2026-11-10`, decisión 1 de la Fase 9).
-- Solo se pueden editar los blancos **en los que ninguna patrulla cargó puntajes**. Un blanco con al menos un puntaje queda bloqueado.
+- Solo se pueden editar los blancos **en los que ninguna patrulla cargó puntajes**. Un blanco con al menos un puntaje queda bloqueado en modalidad y flechas; su descripción, cara, distancia y animal se siguen editando (`FE-69`, `BE-43`). Los cambios llegan a las patrullas que entran de nuevo: las que ya están en el monte siguen con lo que bajaron.
 - Acción de **desbloquear firma** si un arquero se fue sin firmar (queda en el audit log con motivo).
 
 **Completado** (todas las patrullas cerraron su circuito):
 - Vista de resultados completa: podios por categoría.
-- Se pueden editar nombre y fecha, y **corregir las flechas** de un arquero cuando la app no coincide con la planilla de papel, que es la fuente de verdad (`2026-11-10`, decisiones 2 y 3 de la Fase 9; ver `BE-25`).
+- Se pueden editar nombre, fecha, descripción y lo descriptivo de cada blanco (descripción, cara, distancia y animal; `SH-24`, 2026-12-01), y **corregir las flechas** de un arquero cuando la app no coincide con la planilla de papel, que es la fuente de verdad (`2026-11-10`, decisiones 2 y 3 de la Fase 9; ver `BE-25`).
 - Botón **Publicar**.
 
 **Publicado:**
-- Solo lectura. Los resultados están visibles en la landing y aplicados a la liga.
+- Los resultados están visibles en la landing y aplicados a la liga.
+- Se editan nombre, descripción y lo descriptivo de cada blanco (`SH-24`, decisión 4 de la Fase 14, 2026-12-01). Nada de eso cambia un número: ni puntajes, ni podios, ni el ranking. La fecha no se edita (ubica al torneo en su temporada y en el orden del ranking). Para corregir puntajes se despublica.
 - Existe **Despublicar** como escape de emergencia ante un error grave; revierte el impacto en la liga y queda en el audit log.
 
 ---
@@ -319,12 +320,12 @@ Con **todas** las firmas presentes, se habilita **Finalizar**. Al confirmarse:
 |---|---|---|
 | `sin_iniciar` | Admin (todo, **incluidos los participantes**) | Si su fecha es de hoy en adelante: en «Próximas fechas» y con ficha propia —convocatoria, inscriptos (nombre, apellido, categoría) y patrullas—, sin datos privados (§5.3, `BE-29`) |
 | `en_proceso` | Líderes (puntajes) · Admin (nombre, fecha, descripción, link de pre-inscripción, pago y blancos vírgenes) | Solo patrullas y avance, sin puntajes |
-| `completado` | Admin (nombre, fecha y **corrección de puntajes** contra la planilla de papel) | Solo patrullas y avance |
-| `publicado` | Nadie (para corregir: despublicar, corregir, publicar) | Todo: resultados, podios, rankings |
+| `completado` | Admin (nombre, fecha, descripción, lo descriptivo de los blancos y **corrección de puntajes** contra la planilla de papel) | Solo patrullas y avance |
+| `publicado` | Admin, sólo nombre, descripción y lo descriptivo de los blancos (para corregir puntajes: despublicar, corregir, publicar) | Todo: resultados, podios, rankings |
 
 Transiciones inválidas rechazadas por el servidor con `409 INVALID_STATE_TRANSITION`.
 
-**Qué campo se edita en qué estado** vive en un solo lugar, `camposEditables` de `@bal/shared` (`SH-11`, `2026-11-10`): lo leen el servicio que guarda y la pantalla que muestra el formulario, así no pueden decir cosas distintas. Un campo fuera de la tabla se rechaza con `FIELD_NOT_EDITABLE`. La regla de «un blanco con puntajes no se toca» es aparte, en el servicio: necesita mirar la base.
+**Qué campo se edita en qué estado** vive en un solo lugar, `camposEditables` de `@bal/shared` (`SH-11`, `2026-11-10`): lo leen el servicio que guarda y la pantalla que muestra el formulario, así no pueden decir cosas distintas. Un campo fuera de la tabla se rechaza con `FIELD_NOT_EDITABLE`. La regla de «un blanco con puntajes no se toca» es aparte, en el servicio: necesita mirar la base. Con el torneo completado o publicado, `exigirRecorridoDescriptivo` rechaza con `TARGET_STRUCTURE_LOCKED` cualquier cambio de estructura del recorrido (blancos agregados o quitados, modalidad o flechas), nombrando cada blanco.
 
 ### 8.3 Archivar un torneo publicado (`BE-26`, `2026-11-10`)
 

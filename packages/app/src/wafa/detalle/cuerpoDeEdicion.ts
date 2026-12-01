@@ -14,8 +14,8 @@ import type { Torneo } from './useTorneo.js';
 const SIN_PAGO = { required: false, amount: 0 } as const;
 
 export interface CuerpoDeEdicion {
-  name: string;
-  date: string;
+  name?: string;
+  date?: string;
   registrationUrl?: string | null;
   description?: string;
   payment?: { required: boolean; amount: number };
@@ -24,10 +24,10 @@ export interface CuerpoDeEdicion {
 /** El cuerpo del `PATCH`: `torneo` es lo que hay guardado, `editando` lo que tiene el formulario. */
 export function cuerpoDeEdicion(torneo: Torneo, editando: Torneo): CuerpoDeEdicion {
   const editables = camposEditables(torneo.status);
-  const cuerpo: CuerpoDeEdicion = {
-    name: editando.name.trim(),
-    date: editando.date.slice(0, 10),
-  };
+  const cuerpo: CuerpoDeEdicion = {};
+  if (editables.has('name')) cuerpo.name = editando.name.trim();
+  // Publicado no edita la fecha (`SH-24`): ubica al torneo en su temporada y en el ranking.
+  if (editables.has('date')) cuerpo.date = editando.date.slice(0, 10);
 
   const link = linkParaEnviar(editando.registrationUrl ?? '');
   if (editables.has('registrationUrl') && link !== (torneo.registrationUrl ?? null)) {

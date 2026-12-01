@@ -28,10 +28,18 @@ import { AplicarATodos, DatosDelBlanco, useAnimales } from './DatosDelBlanco.js'
 export function PasoRecorrido({
   blancos,
   onCambio,
+  estructuraFija,
 }: {
   readonly blancos: readonly BlancoBorrador[];
   readonly onCambio: (blancos: BlancoBorrador[]) => void;
+  /**
+   * Por qué no se puede cambiar la forma del recorrido (`FE-80`): con el torneo ya iniciado sólo
+   * se completan descripción, cara, distancia y animal. Modalidad y flechas se ven, apagadas, y no
+   * se agregan, quitan ni mueven blancos.
+   */
+  readonly estructuraFija?: string;
 }) {
+  const fija = estructuraFija !== undefined;
   const set = (nuevos: BlancoBorrador[]) => onCambio(nuevos);
   const cambiar = (index: number, cambios: Partial<BlancoBorrador>) =>
     set(blancos.map((x) => (x.index === index ? { ...x, ...cambios } : x)));
@@ -53,6 +61,12 @@ export function PasoRecorrido({
           {maximoDelRecorrido(blancos)}
         </span>
       </div>
+
+      {fija && (
+        <p className="text-sm text-[var(--ink-muted)]" role="note">
+          {estructuraFija}
+        </p>
+      )}
 
       {/* `FE-69`: los mismos datos en todos los de una modalidad, de una vez. */}
       <AplicarATodos
@@ -78,35 +92,37 @@ export function PasoRecorrido({
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold">Blanco {b.index}</span>
 
-              <div className="flex gap-1">
-                <button
-                  type="button"
-                  aria-label={`Subir el blanco ${b.index}`}
-                  disabled={i === 0}
-                  onClick={() => set(moverBlanco(blancos, b.index, -1))}
-                  className={clasesDeBotonIcono()}
-                >
-                  <IconoSubir />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Bajar el blanco ${b.index}`}
-                  disabled={i === blancos.length - 1}
-                  onClick={() => set(moverBlanco(blancos, b.index, 1))}
-                  className={clasesDeBotonIcono()}
-                >
-                  <IconoBajar />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Eliminar el blanco ${b.index}`}
-                  disabled={blancos.length === 1}
-                  onClick={() => set(eliminarBlanco(blancos, b.index))}
-                  className={clasesDeBotonIcono()}
-                >
-                  <IconoQuitar />
-                </button>
-              </div>
+              {!fija && (
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    aria-label={`Subir el blanco ${b.index}`}
+                    disabled={i === 0}
+                    onClick={() => set(moverBlanco(blancos, b.index, -1))}
+                    className={clasesDeBotonIcono()}
+                  >
+                    <IconoSubir />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Bajar el blanco ${b.index}`}
+                    disabled={i === blancos.length - 1}
+                    onClick={() => set(moverBlanco(blancos, b.index, 1))}
+                    className={clasesDeBotonIcono()}
+                  >
+                    <IconoBajar />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Eliminar el blanco ${b.index}`}
+                    disabled={blancos.length === 1}
+                    onClick={() => set(eliminarBlanco(blancos, b.index))}
+                    className={clasesDeBotonIcono()}
+                  >
+                    <IconoQuitar />
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="flex gap-2">
@@ -117,6 +133,7 @@ export function PasoRecorrido({
                 <select
                   id={`modalidad-${b.index}`}
                   value={b.modality}
+                  disabled={fija}
                   onChange={(e) =>
                     set(
                       blancos.map((x) =>
@@ -124,7 +141,7 @@ export function PasoRecorrido({
                       ),
                     )
                   }
-                  className="min-h-[52px] px-3 text-base rounded-[var(--radius-md)] bg-[var(--surface)] border"
+                  className="min-h-[52px] px-3 text-base rounded-[var(--radius-md)] bg-[var(--surface)] border disabled:cursor-not-allowed disabled:bg-[var(--surface-2)] disabled:text-[var(--ink-muted)]"
                 >
                   {MODALITIES.map((m) => (
                     <option key={m} value={m}>
@@ -142,6 +159,7 @@ export function PasoRecorrido({
                   min={MIN_ARROWS_PER_TARGET}
                   max={MAX_ARROWS_PER_TARGET}
                   value={b.arrows}
+                  disabled={fija}
                   onChange={(e) =>
                     set(
                       blancos.map((x) =>
@@ -176,9 +194,11 @@ export function PasoRecorrido({
         ))}
       </ul>
 
-      <Button variante="secundario" ancho onClick={() => set(agregarBlanco(blancos))}>
-        Agregar blanco
-      </Button>
+      {!fija && (
+        <Button variante="secundario" ancho onClick={() => set(agregarBlanco(blancos))}>
+          Agregar blanco
+        </Button>
+      )}
     </div>
   );
 }

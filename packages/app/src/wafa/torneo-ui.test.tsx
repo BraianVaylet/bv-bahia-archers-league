@@ -575,16 +575,27 @@ describe('editar y eliminar el torneo', () => {
     expect(Object.keys(patch?.body as object).sort()).toEqual(['date', 'name']);
   });
 
-  it('publicado no ofrece editar', async () => {
+  /** `FE-80`, decisión 4 de la Fase 14: nombre y descripción, nunca la fecha. */
+  it('publicado edita nombre y descripción, sin la fecha', async () => {
     servidor({
       'GET /api/admin/tournaments/t1': () => ({
         json: { tournament: { ...TORNEO, status: 'publicado' } },
       }),
+      'PATCH /api/admin/tournaments/t1': () => ({ json: { tournament: TORNEO } }),
     });
     renderPantalla(TournamentPage);
-    await screen.findByTestId('estado');
 
-    expect(screen.queryByRole('button', { name: 'Editar' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    expect(screen.queryByLabelText('Fecha')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: '3ª fecha (bis)' } });
+    fireEvent.change(screen.getByLabelText('Descripción'), { target: { value: 'Con lluvia' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    await waitFor(() => expect(llamadas.some((l) => l.method === 'PATCH')).toBe(true));
+    const patch = llamadas.find((l) => l.method === 'PATCH');
+    expect(patch?.body).toEqual({ name: '3ª fecha (bis)', description: 'Con lluvia' });
   });
 
   it('editar abre el formulario con lo que ya tiene cargado', async () => {
@@ -759,11 +770,11 @@ describe('edición completa sin iniciar', () => {
     expect(ultimoPatch()).toMatchObject({ payment: { required: false, amount: 0 } });
   });
 
-  it('esperando publicación no ofrece descripción ni pago', async () => {
+  it('esperando publicación ofrece la descripción, pero no el pago', async () => {
     conEstado('completado');
     fireEvent.click(await screen.findByRole('button', { name: 'Editar' }));
 
-    expect(screen.queryByLabelText('Descripción')).toBeNull();
+    expect(screen.getByLabelText('Descripción')).toHaveValue('Se larga 9:30');
     expect(screen.queryByLabelText('Este torneo cobra inscripción')).toBeNull();
   });
 
@@ -837,6 +848,44 @@ describe('edición completa sin iniciar', () => {
     await screen.findByTestId('estado');
 
     expect(screen.queryByRole('button', { name: 'Editar recorrido' })).toBeNull();
+  });
+
+  /**
+   * `FE-80`, decisiones 4 y 5 de la Fase 14: con el torneo ya iniciado se completan los datos de
+   * cada blanco —descripción, cara, distancia y animal—; modalidad y flechas se ven, apagadas.
+   */
+  describe('los datos de los blancos de un torneo iniciado', () => {
+    it('publicado: edita la descripción de un blanco y manda el recorrido con la misma forma', async () => {
+      conEstado('publicado');
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Editar datos de los blancos' }));
+
+      expect(screen.getByLabelText('Modalidad', { selector: '#modalidad-1' })).toBeDisabled();
+      expect(screen.getByLabelText('Flechas', { selector: '#flechas-1' })).toBeDisabled();
+      expect(screen.queryByRole('button', { name: 'Agregar blanco' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Eliminar el blanco 1' })).toBeNull();
+      expect(screen.getByText(/El torneo ya se jugó/)).toBeDefined();
+
+      fireEvent.change(screen.getByLabelText('Descripción', { selector: '#descripcion-1' }), {
+        target: { value: 'Bajada larga' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Guardar recorrido' }));
+
+      await waitFor(() => expect(llamadas.some((l) => l.method === 'PATCH')).toBe(true));
+      const { targets } = ultimoPatch() as { targets: Record<string, unknown>[] };
+      expect(targets.map((t) => t.index)).toEqual(TORNEO.targets.map((t) => t.index));
+      expect(targets[0]).toMatchObject({ description: 'Bajada larga' });
+    });
+
+    it('en proceso avisa que las patrullas en el monte siguen con lo que bajaron', async () => {
+      conEstado('en_proceso');
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Editar datos de los blancos' }));
+
+      expect(
+        screen.getByText(/las que ya están en el monte siguen con lo que bajaron/),
+      ).toBeDefined();
+    });
   });
 });
 
