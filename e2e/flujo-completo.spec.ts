@@ -64,7 +64,7 @@ async function cargarRecorrido(page: Page) {
      * un estado del dominio y no del DOM.
      */
     const completos = page.getByText('Puntaje completo');
-    const tarjetasDeArquero = page.getByRole('button', { name: /Unidad [AB]/ });
+    const tarjetasDeArquero = page.getByRole('button', { name: /Turno (AB|CD)/ });
 
     // Se espera a que haya arqueros ANTES de contarlos: `count()` no reintenta y
     // devolvería 0 si la lista todavía no renderizó. Con 0 el bucle no correría

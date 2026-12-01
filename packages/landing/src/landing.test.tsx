@@ -1220,6 +1220,46 @@ describe('TournamentPage', () => {
 
   // Es una regla del backend —el endpoint no los manda— pero la pantalla lo
   // explica para que nadie crea que está rota.
+  /** `FE-79`, Fase 14: la letra es el lugar del arquero (turno y lado). */
+  it('cada arquero de la patrulla muestra su letra', async () => {
+    const miembro = (lastName: string, unit: string, position: string) => ({
+      firstName: 'X',
+      lastName,
+      category: 'raso',
+      stake: 'azul',
+      unit,
+      position,
+    });
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: detalle({
+            status: 'en_proceso',
+            results: undefined,
+            patrols: [
+              {
+                number: 1,
+                startTargetIndex: 1,
+                status: 'en_curso',
+                targetsCompleted: 0,
+                members: [
+                  miembro('Uno', 'A', 'izquierda'),
+                  miembro('Dos', 'B', 'izquierda'),
+                  miembro('Tres', 'B', 'derecha'),
+                ],
+              },
+            ],
+          }),
+        },
+      }),
+    });
+    renderDetalle();
+
+    const patrulla = await screen.findByTestId('patrulla-1');
+    const letras = [...patrulla.querySelectorAll('[data-letra]')].map((l) => l.textContent);
+    expect(letras).toEqual(['A', 'C', 'D']);
+  });
+
   it('un torneo EN CURSO muestra patrullas y avance, y NINGÚN puntaje', async () => {
     servidor({
       '/api/public/tournaments/t1': () => ({

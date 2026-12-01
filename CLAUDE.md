@@ -109,7 +109,8 @@ Usar estas palabras, en el código y en la interfaz. **No** traducirlas ni inven
 | **Recorrido** / circuito | La secuencia completa de blancos |
 | **Modalidad** | Sala, aire libre, campo o 3D. **Es por blanco, no por torneo** |
 | **Patrulla** (`patrol`) | Grupo de 2 a 4 arqueros que recorre junto |
-| **Unidad de tiro** (`unit`) | 1 o 2 arqueros que tiran a la vez. `A` y `B`. `A` tira primero |
+| **Unidad de tiro** (`unit`) | 1 o 2 arqueros que tiran a la vez. `A` y `B`. `A` tira primero. **En pantalla: «Turno AB» y «Turno CD»** |
+| **Letra** | El lugar del arquero en la patrulla: `A`/`B` primer turno, `C`/`D` segundo; `A`/`C` izquierda, `B`/`D` derecha. Se deriva con `letraDelArquero` |
 | **Estaca** (`stake`) | Marca de distancia: roja, azul o amarilla. Se asigna por categoría |
 | **Blanco de inicio** | Desde dónde arranca cada patrulla |
 | **Cerrar el circuito** | Acción final de la patrulla, con todas las firmas |

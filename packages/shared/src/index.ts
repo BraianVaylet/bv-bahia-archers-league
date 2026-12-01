@@ -20,6 +20,7 @@ export * from './estados.js';
 export * from './fechas.js';
 export * from './fichaHistorica.js';
 export * from './league.js';
+export * from './letras.js';
 export * from './numeros.js';
 export * from './patrolling.js';
 export * from './podio.js';

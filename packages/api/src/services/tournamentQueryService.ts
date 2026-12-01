@@ -175,6 +175,8 @@ export async function detallePublico(id: ObjectId, ahora: Date = new Date()) {
           category: m.category,
           stake: m.stake,
           unit: m.unit,
+          // `FE-79`: con la unidad da la letra del arquero en la patrulla.
+          position: m.position,
         })),
     })),
   };

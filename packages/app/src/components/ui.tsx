@@ -354,3 +354,20 @@ export function Encabezado({
     </header>
   );
 }
+
+/**
+ * La letra del arquero en la patrulla (`FE-77`, `FE-78`): un cuadro fijo delante del nombre, para
+ * llamarlo de lejos. Tinta neutra, nunca un color de estaca (regla 8). Decorativa: quien la usa
+ * pone el texto para el lector («Arquero A») junto al nombre.
+ */
+export function LetraDelArquero({ letra }: { readonly letra: string }) {
+  return (
+    <span
+      data-letra
+      aria-hidden="true"
+      className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-md)] border-2 border-[var(--line-strong)] bg-[var(--surface-2)] font-display text-xl font-extrabold leading-none"
+    >
+      {letra}
+    </span>
+  );
+}

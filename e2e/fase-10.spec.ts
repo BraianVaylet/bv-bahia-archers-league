@@ -130,7 +130,7 @@ test('WAFL: anotar a toques rápidos, firmar y finalizar con un solo toque', asy
   // Una sola patrulla, que arranca en el 1: los blancos aparecen en el orden del recorrido.
   for (const [posicion, blanco] of RECORRIDO_CORTO.entries()) {
     await page.getByTestId('numero-blanco').nth(posicion).click();
-    await expect(page.getByRole('button', { name: /Unidad [AB]/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /Turno (AB|CD)/ }).first()).toBeVisible();
 
     // Todas las flechas de los dos arqueros, una atrás de otra, sin esperar entre toques.
     const fichas = FLECHAS[blanco.modality] ?? [];

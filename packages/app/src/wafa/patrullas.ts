@@ -9,6 +9,7 @@
 
 import {
   type BowCategory,
+  cuantosEnElPrimerTurno,
   MAX_PATROL_SIZE,
   MIN_PATROL_SIZE,
   type PatrolViolation,
@@ -61,6 +62,18 @@ export interface Borrador {
   readonly startTargetIndex: number;
   /** En orden. La unidad y la posición se derivan de acá. */
   readonly miembros: readonly MiembroVista[];
+  /**
+   * Cuántos tiran en el primer turno **según el servidor** (`FE-81`). El armado automático puede
+   * dejarlo con uno solo, y partir de a dos cambiaba los turnos sin que nadie lo pidiera. Se olvida
+   * en cuanto se reacomoda la patrulla: desde ahí manda `cuantosEnElPrimerTurno`.
+   */
+  readonly enTurnoAB?: number;
+}
+
+/** La patrulla con otros miembros: los turnos guardados ya no valen. */
+function conMiembros(p: Borrador, miembros: readonly MiembroVista[]): Borrador {
+  const { enTurnoAB: _olvidado, ...resto } = p;
+  return { ...resto, miembros };
 }
 
 export function borradorDe(patrullas: readonly PatrullaVista[]): Borrador[] {
@@ -78,11 +91,13 @@ export function borradorDe(patrullas: readonly PatrullaVista[]): Borrador[] {
         UNITS.indexOf(a.unit) - UNITS.indexOf(b.unit) ||
         POSITIONS.indexOf(a.position) - POSITIONS.indexOf(b.position),
     ),
+    enTurnoAB: p.members.filter((m) => m.unit === 'A').length,
   }));
 }
 
 /**
- * Reparte a los miembros en unidades de a dos.
+ * Reparte a los miembros en turnos: `enTurnoAB` en el primero (lo que guardó el servidor) o, si la
+ * patrulla se reacomodó, lo que diga `cuantosEnElPrimerTurno`; el resto en el segundo.
  *
  * **La `B` se queda con todo lo que sobre, aunque pase de dos.** Recortar en
  * `MAX_PATROL_SIZE` hacía que mover un 5º arquero a una patrulla llena lo
@@ -90,10 +105,11 @@ export function borradorDe(patrullas: readonly PatrullaVista[]): Borrador[] {
  * sin decir nada. Un estado inválido se muestra y `problemaDelBorrador` frena
  * el guardado; lo que no se hace es descartar arqueros en silencio.
  */
-export function unidadesDe(miembros: readonly MiembroVista[]) {
-  const b = miembros.slice(2);
+export function unidadesDe(miembros: readonly MiembroVista[], enTurnoAB?: number) {
+  const corte = enTurnoAB || cuantosEnElPrimerTurno(miembros.map((m) => m.category));
+  const b = miembros.slice(corte);
   return [
-    { label: 'A' as Unit, members: miembros.slice(0, 2) },
+    { label: 'A' as Unit, members: miembros.slice(0, corte) },
     ...(b.length > 0 ? [{ label: 'B' as Unit, members: b }] : []),
   ];
 }
@@ -108,12 +124,14 @@ export function moverArquero(
   if (!arquero) return [...borrador];
 
   return borrador.map((p) => {
-    if (p.numero === aNumero) {
-      return p.miembros.some((m) => m.id === participantId)
-        ? p
-        : { ...p, miembros: [...p.miembros, arquero] };
-    }
-    return { ...p, miembros: p.miembros.filter((m) => m.id !== participantId) };
+    const loTiene = p.miembros.some((m) => m.id === participantId);
+    if (p.numero === aNumero) return loTiene ? p : conMiembros(p, [...p.miembros, arquero]);
+    return loTiene
+      ? conMiembros(
+          p,
+          p.miembros.filter((m) => m.id !== participantId),
+        )
+      : p;
   });
 }
 
@@ -121,9 +139,9 @@ export function moverArquero(
  * Mueve un arquero dentro de su patrulla.
  *
  * **El orden no es cosmético.** `unidadesDe` reparte por posición en la lista:
- * los dos primeros son la unidad `A` y el resto la `B`, y **la `A` tira
- * primero**. Subir a un arquero lo puede pasar de la segunda tanda a la
- * primera, que es exactamente lo que el admin quiere poder decidir.
+ * los primeros son el turno AB y el resto el CD, y **el AB tira primero**.
+ * Subir a un arquero lo puede pasar de la segunda tanda a la primera, que es
+ * exactamente lo que el admin quiere poder decidir.
  *
  * En los extremos no hace nada. La pantalla además deshabilita el botón: un
  * botón que parece activo y no hace nada es peor que uno apagado.
@@ -156,7 +174,7 @@ export function moverEnPatrulla(
 
     miembros[i] = b;
     miembros[j] = a;
-    return { ...p, miembros };
+    return conMiembros(p, miembros);
   });
 }
 
@@ -226,7 +244,7 @@ export function violacionesDe(borrador: readonly Borrador[]): PatrolViolation[] 
       .map((p) => ({
         number: p.numero,
         startTargetIndex: p.startTargetIndex,
-        units: unidadesDe(p.miembros).map((u) => ({
+        units: unidadesDe(p.miembros, p.enTurnoAB).map((u) => ({
           label: u.label,
           // biome-ignore lint/style/noNonNullAssertion: unidadesDe nunca devuelve una unidad vacía
           category: u.members[0]!.category,
@@ -339,7 +357,7 @@ export function cuerpoDeDistribucion(borrador: readonly Borrador[]) {
         ...(p.id === undefined ? {} : { id: p.id }),
         number: p.numero,
         startTargetIndex: p.startTargetIndex,
-        units: unidadesDe(p.miembros).map((u) => ({
+        units: unidadesDe(p.miembros, p.enTurnoAB).map((u) => ({
           label: u.label,
           members: u.members.map((m) => m.id),
         })),
