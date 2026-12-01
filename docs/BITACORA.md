@@ -38,6 +38,14 @@ Arena compara a dos arqueros de la misma categoría en un torneo publicado. La r
 - Correr el E2E en iPhone SE y Pixel 5.
 - `web-design-guidelines` sobre la pantalla.
 - `/security-review` antes del merge (entrada nueva por la URL, aunque sea de solo lectura).
+## 2026-12-01 · Ajuste — Medallas del podio en los puntajes del torneo
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/medallas-del-podio`. Pedido del autor.
+
+En «Puntajes» de un torneo publicado, los tres primeros de cada categoría llevan 🏅, 🥈 o 🥉 al lado del nombre, para ver el podio de un vistazo.
+
+**Decisiones:** la medalla sale del puesto que ya calcula `rankByCategory` (el mismo del servidor): un empate comparte el puesto y la medalla, y el siguiente salta (dos segundos y un cuarto, sin bronce). Va fuera del enlace y del recorte del nombre largo, así se ve siempre entera. Es decorativa (`aria-hidden`): el puesto ya lo dice la columna `#`. Los emojis son los que pidió el autor (🏅 para el primero, no 🥇).
+**Tests:** landing +2 (medallas por categoría con empate; oro, plata y bronce en orden). Capturas a 360 y 1280 px con un nombre largo; sin scroll de costado.
 
 ---
 
