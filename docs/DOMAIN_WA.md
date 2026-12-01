@@ -423,6 +423,21 @@ Un torneo con **0 puntos** (`SH-19`) cuenta como disputado, con su temporada y s
 
 Salvo las del torneo, que leen los `total` de `scores`, se calculan desde los **rollups denormalizados** de `participants`, sin recorrer las flechas. Ver [`TECHNICAL.md`](TECHNICAL.md).
 
+### Dos arqueros cara a cara (Arena) — `arena.ts`, `SH-25` y `SH-26`, 2026-12-01
+**Quién se puede comparar** (`puedenEnfrentarse`): dos arqueros distintos del mismo torneo y de la **misma categoría**, porque tiran desde la misma estaca. Si no, el error lleva un `code`: `MISMO_ARQUERO` o `CATEGORIAS_DISTINTAS`.
+
+**La comparación** (`compararEnArena`) sale de la tarjeta pública de cada uno, así que no deriva ningún valor de flecha (regla 1). Las secciones van en este orden y la que no aplica no aparece:
+- **Resumen:** puntaje, `%`, Máx, 2°, `X` y `M`. La `X` solo aparece si el recorrido tiene blancos de 18 m o de aire libre.
+- **Frente a su categoría:** la diferencia con el promedio (`compararConLaCategoria`). Un arquero con 0 puntos no tiene diferencia.
+- **El más fácil y el más difícil:** los de cada arquero, con `extremosDelRecorrido` sobre sus propios blancos.
+- **Por modalidad:** sólo si los dos tiraron al menos dos modalidades en común, en el orden de `MODALITIES`.
+
+**Quién quedó arriba** lo decide una tabla cerrada (`MAS_ES_MEJOR`): en todo, más es mejor, salvo en `M`. En el más difícil se compara su `%`: queda arriba el que tiene el `%` más alto, o sea al que menos se le complicó. Igual valor es un empate. Si a alguno le falta el dato, la fila no tiene ganador y no cuenta en el **marcador** (`{ a, b, empates }`).
+
+**Blanco a blanco** (`blancoABlanco`): se empareja **por número de blanco**, no por orden de tiro. Cada blanco lleva el `%` de cada uno, la diferencia en puntos de `%` (de A sobre B) y el ganador. Un blanco que alguno no tiró no cuenta en `ganados`.
+
+El lado (`LadoDeArena = 'a' | 'b'`) es izquierda o derecha en la pantalla. **No es la letra de la patrulla** (`SH-23`).
+
 ---
 
 ## 11. Trazabilidad al brief
