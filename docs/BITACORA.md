@@ -14,6 +14,23 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `TEST-9` — E2E de la Fase 14
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `test/test-9-fase-14`. Con esto, la Fase 14 queda cerrada.
+
+`e2e/fase-14.spec.ts`, contra el stack real, tiene tres escenarios:
+- **Landing.** Al cambiar de categoría en «Cada blanco, por categoría» cambian el más fácil y el más difícil: recurvo fácil en el 3D y difícil en el campo, compuesto al revés. «Ver los datos» se abre con el teclado en «Estadísticas» y en la tarjeta. La tarjeta dibuja la línea del promedio de Recurvo y su tabla tiene la columna «Diferencia».
+- **Letras.** Una patrulla de cuatro dice `A`, `B`, `C`, `D` y «Turno AB / CD» en un blanco de WAFL, en las patrullas de la landing y en la distribución de WAFA, que es lo que se imprime.
+- **Edición de un publicado.** WAFA renombra el torneo y le cambia el animal al 3D. La fecha no se ofrece y las flechas están deshabilitadas. La landing muestra los dos cambios y el ranking de la temporada es idéntico antes y después.
+
+**Decisiones:**
+- Un helper local (`torneoConCategorias`) crea arqueros de dos categorías, porque `torneoIniciado` los hace todos de raso.
+- La landing posterior a la edición se abre en un navegador nuevo: las lecturas públicas llevan `max-age=60` y el navegador del test podía mostrar la copia vieja.
+
+**Pendiente:** correrlo en los perfiles de celular (no está entre `ESPECS_MOVILES`).
+
+---
+
 ## 2026-12-01 · `FE-87` — Flechas lado a lado en Arena
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `arena/fe-86-carrera` (#178). Con esto se cierran todas las tareas de la Fase 15.
