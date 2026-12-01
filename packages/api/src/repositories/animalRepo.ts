@@ -30,6 +30,19 @@ export function findById(id: ObjectId): Promise<AnimalDoc | null> {
   return animals().findOne({ _id: id });
 }
 
+/** Los animales de un recorrido, en una sola ida (`BE-41`). Sólo lo que el blanco copia. */
+export function findManyByIds(
+  ids: readonly ObjectId[],
+): Promise<Pick<AnimalDoc, '_id' | 'nombre' | 'activo'>[]> {
+  if (ids.length === 0) return Promise.resolve([]);
+  return animals()
+    .find<Pick<AnimalDoc, '_id' | 'nombre' | 'activo'>>(
+      { _id: { $in: [...ids] } },
+      { projection: { _id: 1, nombre: 1, activo: 1 } },
+    )
+    .toArray();
+}
+
 export async function create(nombre: string): Promise<AnimalDoc> {
   const ahora = new Date();
   const doc = {

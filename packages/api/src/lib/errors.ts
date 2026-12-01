@@ -23,6 +23,7 @@ export type ErrorCode =
   | 'ARCHER_IN_USE'
   | 'ARCHER_DNI_DUPLICATE'
   | 'ANIMAL_DUPLICATE'
+  | 'ANIMAL_NOT_AVAILABLE'
   | 'SIGNATURES_MISSING'
   | 'SIGNATURE_MISMATCH'
   | 'SIGNATURE_LOCKED'
@@ -47,6 +48,7 @@ const STATUS: Record<ErrorCode, ContentfulStatusCode> = {
   ARCHER_IN_USE: 409,
   ARCHER_DNI_DUPLICATE: 409,
   ANIMAL_DUPLICATE: 409,
+  ANIMAL_NOT_AVAILABLE: 409,
   SIGNATURES_MISSING: 409,
   SIGNATURE_MISMATCH: 409,
   SIGNATURE_LOCKED: 409,
@@ -73,6 +75,7 @@ const MENSAJES: Record<ErrorCode, string> = {
   ARCHER_IN_USE: 'El arquero participó de un torneo. Archivalo en vez de eliminarlo.',
   ARCHER_DNI_DUPLICATE: 'Ya existe un arquero con ese DNI en esa categoría.',
   ANIMAL_DUPLICATE: 'Ya hay un animal con ese nombre.',
+  ANIMAL_NOT_AVAILABLE: 'El animal elegido no existe o está archivado.',
   SIGNATURES_MISSING: 'Faltan firmas para cerrar el circuito.',
   SIGNATURE_MISMATCH: 'El puntaje cambió después de firmarse.',
   SIGNATURE_LOCKED: 'Ese arquero ya firmó y su puntaje no se puede cambiar.',

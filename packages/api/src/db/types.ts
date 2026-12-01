@@ -7,11 +7,13 @@
 
 import type {
   BowCategory,
+  CaraDeCampo,
   Modality,
   PatrolStatus,
   Position,
   Sex,
   Stake,
+  TipoDeDistancia,
   TournamentStatus,
   Unit,
 } from '@bal/shared';
@@ -120,6 +122,15 @@ export interface TargetDoc {
   modality: Modality;
   arrows: number;
   description: string | null;
+  /**
+   * Datos descriptivos (`BE-41`, Fase 13): no entran en el puntaje ni en el máximo. Opcionales en
+   * el tipo porque los torneos de antes no los tienen; los nuevos los guardan siempre, en `null`
+   * si no se indicaron. `cara` y `tipoDeDistancia` son de campo; `animal`, de 3D.
+   */
+  cara?: CaraDeCampo | null;
+  tipoDeDistancia?: TipoDeDistancia | null;
+  /** Copia del catálogo al guardar (decisión 5): renombrar el animal no reescribe el torneo. */
+  animal?: { id: ObjectId; nombre: string } | null;
 }
 
 export type StakeMapDoc = Record<Stake, BowCategory[]>;

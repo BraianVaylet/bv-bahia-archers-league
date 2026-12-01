@@ -1467,7 +1467,8 @@ _(Hecho. **Desvíos:** archivar y reactivar son `POST /animals/:id/archive` y `/
 - `GET /api/admin/animals`, `POST` (alta), `PATCH /:id` (renombrar, archivar o reactivar). Sin `DELETE` (decisión 6). Zod `.strict()`, sesión de admin y CSRF como el resto de `/admin`; cada cambio queda en la auditoría.
 **DoD:** tests de servicio y ruta: nombre repetido (con otra mayúscula o tilde) → error con `code`; archivar y reactivar; sin sesión → 401; cuerpo con campos de más → 400; `/security-review`.
 
-### `[ ] BE-41` · El torneo guarda y expone cara, distancia y animal · P1
+### `[x] BE-41` · El torneo guarda y expone cara, distancia y animal · P1
+_(Hecho. Un animal que se archivó **después** de ponerlo en un blanco se conserva al reenviar el recorrido (sólo se exige activo al elegirlo). `blancosBloqueados` no cambió: `mismoBlanco` ya comparaba sólo modalidad, flechas y descripción. El detalle público y el bundle de WAFL pasan los blancos enteros: no hubo lista blanca que tocar. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/api/src/services/tournamentService.ts`, `tournamentEditService.ts`, `db/types.ts` (`TargetDoc`), tests
 **Depende de:** `SH-20`, `BE-40`.
 - Al crear o editar el torneo, un `animal.id` tiene que existir y estar activo; el servidor escribe el `nombre` desde la base, nunca el del request (como el monto de un pago).
