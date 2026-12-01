@@ -207,6 +207,9 @@ Las dos acciones quedan en el audit log.
 ### 6.5 Temporadas
 Alta de temporadas con nombre, fecha de inicio y fin. Una temporada activa por vez (puede haber varias, pero la landing destaca la activa).
 
+### 6.5 bis Animales — `2026-11-30`
+El catálogo de animales que se eligen en los blancos 3D (`FE-68`, sobre `BE-40`). Acceso desde el inicio de WAFA. Alta con un nombre, renombrar en el lugar, archivar y reactivar. **Un animal no se borra**: archivarlo lo saca del selector, y los torneos que ya lo usan conservan su copia del nombre (decisiones 5 y 6 de la Fase 13). El nombre no se puede repetir, sin importar mayúsculas ni tildes («Jabalí» y «jabali» son el mismo); el aviso es el del servidor y lo escrito queda para corregirlo. Archivar no pide confirmación: es reversible y no cambia ningún torneo.
+
 ### 6.6 Patrullas (de un torneo)
 Vista de todas las patrullas: composición, unidades `A`/`B`, posición izquierda/derecha, estaca, blanco de inicio y credenciales.
 
