@@ -16,7 +16,7 @@ Formato: entradas nuevas **arriba**.
 
 ## 2026-12-01 · `FE-66` — Textos de la landing y «Más info»
 
-**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/fe-66-textos`; **los textos esperan la aprobación del autor** (decisión 9 de la Fase 13).
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/fe-66-textos`; **textos aprobados por el autor el 2026-12-01** (decisión 9 de la Fase 13).
 
 `MasInfo` (un `<details>` plegado, con el contenido en el DOM y el disparador de 44 px) y textos nuevos en la portada (hero, «Lo que viene», «Cómo se juega», «Torneos», «Quién va adelante», «Modalidades») y en `/torneos`, `/ranking` y `/arqueros`: cada sección dice qué es y para qué sirve en dos renglones a 360 px, y el detalle va plegado. La explicación del ranking vive en `components/Explicaciones.tsx`.
 
