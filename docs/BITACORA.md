@@ -14,6 +14,21 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · Ajuste — Arena: revisión de seguridad y de interfaz
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `arena/pulido`. Es el cierre de lo que quedó pendiente de #175, que ya está en `main`.
+
+**`/security-review`:** sin hallazgos. No hay cambios de backend. Los parámetros `?a=&b=` solo se usan si coinciden con ids que devolvió el detalle público de un torneo publicado. Los ids van con `encodeURIComponent`, no hay sinks de HTML y el botón de compartir solo manda la URL de la página.
+
+**`web-design-guidelines`:** tres correcciones.
+- **Foco tapado:** la cabecera fija del duelo podía tapar el foco al navegar con Tab (WCAG 2.4.11). El `scroll-padding-top` global solo cubre el encabezado del sitio, así que ahora los controles del duelo reservan 12 rem (`scroll-mt-48`). El E2E lo verifica contra el alto real de la cabecera: con 10 rem no alcanzaba, porque a 360 px los nombres ocupan dos renglones y la cabecera mide 173 px.
+- **Nombres en las frases:** «Ana Pérez» y no «Pérez, Ana». Con la coma, «Pérez, Ana ganó 1 blanco; Gómez, Ana, 1» no se leía. Las listas y los selectores siguen ordenados por apellido.
+- **Empates:** el conteo dice «sin empates» en lugar de «empataron 0».
+
+**Se deja como está:** «Comparar» sigue deshabilitado hasta tener a los dos arqueros. No hay ningún pedido en vuelo ni error que mostrar: solo falta elegir.
+
+---
+
 ## 2026-12-01 · `SH-25`, `SH-26`, `FE-82`..`FE-85`, `TEST-10` — Arena
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `arena/fase-15`. `FE-86` («La carrera») y `FE-87` (flechas lado a lado), las dos P2, quedan pendientes.
@@ -36,8 +51,7 @@ Arena compara a dos arqueros de la misma categoría en un torneo publicado. La r
 **Pendiente:**
 - `FE-86` y `FE-87`.
 - Correr el E2E en iPhone SE y Pixel 5.
-- `web-design-guidelines` sobre la pantalla.
-- `/security-review` antes del merge (entrada nueva por la URL, aunque sea de solo lectura).
+- ~~`web-design-guidelines`~~ y ~~`/security-review`~~: hechos (ver el ajuste de arriba).
 
 ---
 

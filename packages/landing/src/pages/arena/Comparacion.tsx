@@ -32,7 +32,7 @@ import type { TarjetaPublica } from '../../lib/tarjetaPublica.js';
 export interface LadoEnPantalla {
   readonly arquero: ArqueroEnArena;
   readonly tarjeta: TarjetaPublica;
-  /** «Pérez, Ana»: para las frases y el lector de pantalla. */
+  /** «Ana Pérez»: para las frases y el lector de pantalla. */
   readonly nombre: string;
 }
 

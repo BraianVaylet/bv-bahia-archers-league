@@ -115,6 +115,16 @@ test('Arena: del torneo a la comparación, en un celular de 360 px', async ({
     .poll(async () => (await page.getByTestId('cabecera-del-duelo').boundingBox())?.y ?? -1)
     .toBeLessThanOrEqual(70);
   await page.screenshot({ path: `${CAPTURAS}/arena-360-scroll.png` });
+  // Con Tab, lo enfocado no queda debajo de la cabecera fija (WCAG 2.4.11): los controles del
+  // duelo reservan su alto al hacer scroll.
+  const margen = await page
+    .getByTestId('duelo')
+    .locator('summary')
+    .first()
+    .evaluate((el) => Number.parseFloat(getComputedStyle(el).scrollMarginTop));
+  expect(margen).toBeGreaterThanOrEqual(
+    (await page.getByTestId('cabecera-del-duelo').boundingBox())?.height ?? 0,
+  );
 
   // 2. Recargar esa URL abre la misma comparación.
   // El tema elegido se guarda: se fuerza el oscuro como lo dejaría el botón de tema.

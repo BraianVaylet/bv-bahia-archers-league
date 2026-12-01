@@ -235,7 +235,7 @@ describe('Arena: la URL', () => {
     respuestas[TARJETA('p2')] = { status: 500, json: { error: { message: 'Error' } } };
     renderArena('/torneos/t1/arena?a=p1&b=p2');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('La tarjeta de Gómez, Ana');
+    expect(await screen.findByRole('alert')).toHaveTextContent('La tarjeta de Ana Gómez');
     expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
     expect(screen.queryByTestId('duelo')).not.toBeInTheDocument();
   });
@@ -280,7 +280,7 @@ describe('Arena: la comparación', () => {
 
     const puntaje = duelo.querySelector('[data-clave="puntaje"]') as HTMLElement;
     expect(puntaje).toHaveAttribute('data-mejor', 'b');
-    expect(within(puntaje).getByText(/Mejor: Gómez, Ana/)).toBeInTheDocument();
+    expect(within(puntaje).getByText(/Mejor: Ana Gómez/)).toBeInTheDocument();
     // `M`: menos es mejor.
     expect(duelo.querySelector('[data-clave="m"]')).toHaveAttribute('data-mejor', 'b');
     // 2°: Pérez tiene 1, Gómez 0.
@@ -298,15 +298,15 @@ describe('Arena: la comparación', () => {
 
     const marcador = screen.getByTestId('marcador-texto');
     // Pérez: 2°. Gómez: puntaje, %, Máx, M, el más fácil y el más difícil. Sin X ni modalidades.
-    expect(marcador).toHaveTextContent(/Pérez, Ana quedó arriba en 1 de 7 comparaciones/);
-    expect(marcador).toHaveTextContent(/Gómez, Ana, en 6/);
+    expect(marcador).toHaveTextContent(/Ana Pérez quedó arriba en 1 de 7 comparaciones/);
+    expect(marcador).toHaveTextContent(/Ana Gómez, en 6/);
   });
 
   it('blanco a blanco: una fila por blanco y el conteo', async () => {
     await comparar();
 
     const seccion = screen.getByTestId('blanco-a-blanco');
-    expect(seccion).toHaveTextContent('Pérez, Ana ganó 0 blancos; Gómez, Ana, 2; empataron 0.');
+    expect(seccion).toHaveTextContent('Ana Pérez ganó 0 blancos; Ana Gómez, 2; sin empates.');
     expect(within(screen.getByTestId('tabla-blanco-a-blanco')).getAllByRole('row')).toHaveLength(3);
   });
 
