@@ -125,8 +125,11 @@ Un arquero creado por el admin nace `registrationStatus: "aprobado"`. El autoreg
   payment: { required: true, amount: 15000 },   // monto ÚNICO para todos
 
   targets: [                            // EMBEBIDO — 14 a 28 elementos
-    { index: 1,  modality: "3d",         arrows: 2, description: "Jabalí" },
-    { index: 7,  modality: "campo",      arrows: 3, description: null },
+    { index: 1,  modality: "3d",         arrows: 2, description: null,
+      cara: null, tipoDeDistancia: null,
+      animal: { id: ObjectId, nombre: "Jabalí" } },     // BE-41: copia del catálogo `animals`
+    { index: 7,  modality: "campo",      arrows: 3, description: null,
+      cara: "triple", tipoDeDistancia: "desconocida", animal: null },
     { index: 13, modality: "aire_libre", arrows: 6, description: null },
     { index: 14, modality: "sala",       arrows: 3, description: null }
   ],

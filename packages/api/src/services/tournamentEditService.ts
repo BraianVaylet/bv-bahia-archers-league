@@ -44,6 +44,7 @@ import * as scoreRepo from '../repositories/scoreRepo.js';
 import * as tournamentRepo from '../repositories/tournamentRepo.js';
 import {
   aParticipantInput,
+  armarBlancos,
   conTransaccion,
   materializar,
   participanteNuevo,
@@ -190,12 +191,9 @@ async function blancosEditados(
   torneo: TournamentDoc,
   targets: NonNullable<UpdateTournamentInput['targets']>,
 ): Promise<TargetDoc[]> {
-  const nuevos: TargetDoc[] = targets.map((t) => ({
-    index: t.index,
-    modality: t.modality,
-    arrows: t.arrows,
-    description: t.description,
-  }));
+  // Cara, distancia y animal no entran en `mismoBlanco`: son descriptivos y se editan aunque el
+  // blanco ya tenga puntajes (decisión 3 de la Fase 13).
+  const nuevos = await armarBlancos(targets, torneo.targets);
 
   if (torneo.status !== 'en_proceso') return nuevos;
 

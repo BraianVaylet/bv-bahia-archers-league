@@ -14,6 +14,22 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `BE-41` — El torneo guarda y expone cara, distancia y animal
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `api/be-41-blancos`. Sin migración: los torneos de antes leen los tres datos como ausentes.
+
+Crear y editar un torneo guardan `cara`, `tipoDeDistancia` y `animal: { id, nombre }` en cada blanco (`armarBlancos`, en `tournamentService`). El nombre del animal se copia del catálogo en una sola consulta para todo el recorrido; un animal inexistente o archivado responde `409 ANIMAL_NOT_AVAILABLE` con el número de blanco. El detalle público y el bundle de WAFL ya pasaban los blancos enteros, así que los reciben sin cambios.
+
+**Decisiones:**
+- **Un animal que se archivó después de elegirlo se conserva** si el recorrido se reenvía con el mismo animal en ese blanco (por ejemplo, al corregir la cara de otro): exigirlo activo obligaría a cambiar un animal que ya está en el predio. Se conserva la copia que tenía, no se vuelve a leer el catálogo.
+- El bloqueo de blancos con puntajes no cambió: `mismoBlanco` compara modalidad, flechas y descripción, así que los tres datos se editan aunque el blanco esté tirado (decisión 3). La descripción sigue bloqueada, como antes.
+
+**Deuda:** los tres datos sólo se editan donde ya se editan los blancos (`sin_iniciar` y `en_proceso`, `camposEditables`). Corregir un animal en un torneo terminado o publicado no se puede; no lo pidió nadie.
+**Seguridad:** el id del animal pasa por `ObjectIdSchema` y `toObjectId`; el nombre nunca viene del cliente (el esquema lo rechaza). El nombre de un animal es público en el detalle del torneo, como el resto del recorrido. Revisado el diff: sin hallazgos.
+**Tests:** api 704 (9 nuevos en `blancos-descriptivos.test.ts`, vistos fallar salvo la guarda del bloqueo de flechas: guarda los tres datos con el nombre del catálogo; renombrar no reescribe el torneo; animal archivado o inexistente → 409 con el blanco; un archivado después se conserva al reenviar; en proceso con puntajes, cambiar el animal se puede y las flechas no; detalle público y bundle de WAFL).
+
+---
+
 ## 2026-11-30 · `BE-40` — Catálogo de animales de 3D
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `api/be-40-animales` (sale de `shared/sh-20-blancos`: necesita `AnimalInputSchema`). Colección e índice nuevos, sin migración de datos.

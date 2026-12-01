@@ -16,6 +16,7 @@ import {
   type PatrolWarning,
   type PlannedMember,
   type StakeMap,
+  type TargetConfigInput,
   type Unit,
 } from '@bal/shared';
 import { type ClientSession, ObjectId } from 'mongodb';
@@ -25,6 +26,7 @@ import { env } from '../env.js';
 import { encryptPin, generatePin, hashSecret } from '../lib/crypto.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { toObjectId } from '../lib/ids.js';
+import * as animalRepo from '../repositories/animalRepo.js';
 import * as archerRepo from '../repositories/archerRepo.js';
 import * as auditRepo from '../repositories/auditRepo.js';
 import * as seasonRepo from '../repositories/seasonRepo.js';
@@ -41,6 +43,59 @@ export interface CreatedTournament {
   readonly requiresManualReview: boolean;
   /** Arqueros que el armado no pudo ubicar sin violar una restricción dura. */
   readonly unassigned: readonly { id: string; firstName: string; lastName: string }[];
+}
+
+/**
+ * Los blancos tal como se guardan, a partir de lo que mandó el admin (`BE-41`).
+ *
+ * Del animal llega sólo el id: el nombre se copia del catálogo (decisión 5 de la Fase 13), en una
+ * sola consulta para todo el recorrido. Tiene que existir y estar activo, **salvo** que el blanco
+ * ya lo tuviera (`previos`): un animal que se archivó después no obliga a cambiarlo cada vez que
+ * se reenvía el recorrido, y se conserva su copia.
+ *
+ * @throws {AppError} `ANIMAL_NOT_AVAILABLE` si un blanco elige un animal inexistente o archivado.
+ */
+export async function armarBlancos(
+  targets: readonly TargetConfigInput[],
+  previos: readonly TargetDoc[] = [],
+): Promise<TargetDoc[]> {
+  const previoDe = new Map(previos.map((p) => [p.index, p]));
+  const yaElegido = (t: TargetConfigInput) => {
+    const previo = previoDe.get(t.index)?.animal;
+    return previo && t.animalId !== null && previo.id.toHexString() === t.animalId ? previo : null;
+  };
+
+  const aBuscar = [
+    ...new Set(targets.filter((t) => t.animalId !== null && !yaElegido(t)).map((t) => t.animalId)),
+  ].map((id) => toObjectId(id));
+  const catalogo = new Map(
+    (await animalRepo.findManyByIds(aBuscar)).map((a) => [a._id.toHexString(), a]),
+  );
+
+  return targets.map((t) => {
+    let animal: TargetDoc['animal'] = null;
+    if (t.animalId !== null) {
+      const conservado = yaElegido(t);
+      const delCatalogo = catalogo.get(t.animalId);
+      if (conservado) {
+        animal = conservado;
+      } else if (delCatalogo?.activo) {
+        animal = { id: delCatalogo._id, nombre: delCatalogo.nombre };
+      } else {
+        throw new AppError('ANIMAL_NOT_AVAILABLE', { details: { targetIndex: t.index } });
+      }
+    }
+
+    return {
+      index: t.index,
+      modality: t.modality,
+      arrows: t.arrows,
+      description: t.description,
+      cara: t.cara,
+      tipoDeDistancia: t.tipoDeDistancia,
+      animal,
+    };
+  });
 }
 
 /**
@@ -72,12 +127,7 @@ export async function createTournament(
     });
   }
 
-  const targets: TargetDoc[] = input.targets.map((t) => ({
-    index: t.index,
-    modality: t.modality,
-    arrows: t.arrows,
-    description: t.description,
-  }));
+  const targets = await armarBlancos(input.targets);
 
   const stakeMap: StakeMap = input.stakeMap ?? DEFAULT_STAKE_MAP;
   const maximo = maxPossibleScore(targets);
