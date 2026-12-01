@@ -13,7 +13,6 @@
  */
 
 import {
-  type BlancoDescrito,
   type BowCategory,
   CATEGORY_INFO,
   type ComparacionConLaCategoria,
@@ -29,6 +28,7 @@ import {
 } from '@bal/shared';
 import {
   AbreviaturaDeAnillo,
+  botonClases,
   ChipCategoria,
   ChipModalidad,
   GraficoDelRecorrido,
@@ -56,34 +56,10 @@ import {
   Tabla,
 } from '../components/ui.js';
 import { VerLosDatos } from '../components/VerLosDatos.js';
+import type { TarjetaPublica } from '../lib/tarjetaPublica.js';
 import { useRecurso } from '../lib/useRecurso.js';
 
-interface Tarjeta extends TarjetaDePuntajes {
-  readonly tournament: { readonly id: string; readonly name: string; readonly date: string };
-  readonly archer: {
-    readonly firstName: string;
-    readonly lastName: string;
-    readonly category: BowCategory;
-    readonly stake: string;
-  };
-  readonly normalizedPct: number;
-  readonly xCount: number;
-  readonly mCount: number;
-  /** 1er y 2do anillo del recorrido (`BE-32`/`BE-33`). */
-  readonly firstRingCount: number;
-  readonly secondRingCount: number;
-  /** Blanco donde arrancó su patrulla: ordena el gráfico como se tiró (decisión 7). */
-  readonly startTargetIndex: number;
-  /** Contra su categoría (`BE-38`). Opcional: una respuesta vieja en caché no lo trae. */
-  readonly categoria?: ComparacionConLaCategoria;
-  /** El % de su categoría en cada blanco (`BE-42`): la línea del gráfico. Opcional, como el anterior. */
-  readonly categoriaPorBlanco?: readonly { readonly index: number; readonly pct: number | null }[];
-  /** Qué se tiró en cada blanco (animal, cara, descripción). Opcional: una respuesta vieja no lo trae. */
-  readonly targets?: readonly (BlancoDescrito & {
-    readonly index: number;
-    readonly description?: string | null;
-  })[];
-}
+type Tarjeta = TarjetaPublica;
 
 /** «▲ 6.67 arriba», «▼ 3 abajo», «igual»: la diferencia en puntos de porcentaje, con palabras. */
 function diferenciaConLaCategoria(pct: number, referencia: number | null): string {
@@ -444,6 +420,15 @@ export function ScorecardPage() {
           <ChipCategoria category={t.archer.category} />
           <StakeChip stake={t.archer.stake} />
         </div>
+
+        {/* `FE-85`: abre Arena con este arquero como A; B se elige allá. */}
+        <Link
+          to={`/torneos/${encodeURIComponent(id)}/arena?a=${encodeURIComponent(participantId)}`}
+          className={cn(botonClases({ variante: 'secundario' }), 'mt-3')}
+          data-testid="comparar-con"
+        >
+          Comparar con…
+        </Link>
 
         <p className="pt-2 text-[var(--ink-muted)]">{formatearFecha(t.tournament.date)}</p>
       </div>

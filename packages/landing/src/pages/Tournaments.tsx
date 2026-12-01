@@ -30,6 +30,7 @@ import {
   AbreviaturaDeAnillo,
   AnilloDeRecorrido,
   BadgeEstado,
+  botonClases,
   ChipCategoria,
   ChipModalidad,
   COLOR_DE_CATEGORIA,
@@ -457,6 +458,18 @@ export function TournamentPage() {
         )}
         {t.description && <p className="pt-2">{t.description}</p>}
         <BotonPreinscripcion href={t.registrationUrl} className="pt-3" />
+        {/* `FE-85`: Arena es otra página, no una pestaña. Sólo con resultados publicados (decisión 2). */}
+        {t.status === 'publicado' && t.results && t.results.length > 1 && (
+          <div className="pt-3">
+            <Link
+              to={`/torneos/${encodeURIComponent(t.id)}/arena`}
+              className={botonClases({ variante: 'secundario' })}
+              data-testid="acceso-arena"
+            >
+              Arena · comparar dos arqueros
+            </Link>
+          </div>
+        )}
       </div>
 
       <Pestañas

@@ -301,6 +301,15 @@ Agregados o rediseñados en `ref-7` (especificación completa en [`post/ref-7/DI
 
 Los componentes que tienen enlaces reciben `enlace?: ComponenteDeEnlace` (`@bal/ui` no depende del router): cada app les pasa su `EnlaceInterno`.
 
+### 6.10 Comparación en dos columnas (Arena) — `FE-83`, 2026-12-01
+
+El patrón para poner a dos arqueros cara a cara (`landing/src/pages/arena/`). Si otra pantalla compara a dos, reusa esto en lugar de inventar otra cosa:
+- **El lado es la identidad.** A siempre a la izquierda y B a la derecha. Ningún color identifica a un arquero: los de estaca están reservados (regla 8) y los de modalidad ya significan modalidad.
+- **Un eje al medio** (`CLASES_DEL_EJE`): una línea `--line-strong` que recorre la lista. Cada rótulo se apoya sobre el eje, centrado y con el fondo de la página, y debajo los dos valores lo flanquean en `grid-cols-[1fr_1.75rem_1fr]`. Como el rótulo va arriba y a todo el ancho, a 360 px cada valor tiene unos 150 px.
+- **Quién quedó arriba:** sobre el eje, un círculo `--nock` con un chevron que apunta al que ganó, y su valor en negrita sobre una pastilla `--nock-soft`. Un empate muestra «=» en un círculo con borde, y una fila sin dato, el círculo vacío. Además, una frase para el lector de pantalla («Mejor: Pérez»), con la parte visual en `aria-hidden`.
+- **Cabecera fija:** los dos nombres (el apellido en display, y partidos en renglones, nunca cortados con «…») y el marcador. Va `sticky` debajo del encabezado del sitio (`top-16`).
+- **Gráfico enfrentado:** las barras salen del eje hacia cada lado, en la misma escala 0-100 % y con el color de su modalidad. El número de blanco va sobre el eje.
+
 ---
 
 ## 6.8 Copy
