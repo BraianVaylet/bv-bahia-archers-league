@@ -1499,7 +1499,8 @@ _(Hecho. Anchos en `rem` de Tailwind (`w-12`, `w-16`, `w-20`) en vez de `ch`: el
 
 ### Hilo E — WAFA: pagos
 
-### `[ ] FE-71` · «Arqueros y pagos» sólo en torneos que cobran · P2
+### `[x] FE-71` · «Arqueros y pagos» sólo en torneos que cobran · P2
+_(Hecho. La pantalla de pagos ya decía «no cobra inscripción» por URL. **Encontrado:** el servidor marcaba pagos en un torneo gratuito, y un torneo que dejaba de cobrar con el monto guardado seguía recaudando. Los dos quedaron cerrados con test de API. Ver `docs/BITACORA.md`, entrada del 2026-11-30.)_
 **Archivos:** `packages/app/src/wafa/pages/Tournament.tsx`, `Payments.tsx`, `pagos-ui.test.tsx`, `torneo-ui.test.tsx`
 **Referencia:** decisión 8
 - El enlace aparece sólo con `payment.required`. Entrando por URL a un torneo que no cobra: «Este torneo no cobra inscripción» y «Volver».

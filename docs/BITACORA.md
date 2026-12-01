@@ -14,6 +14,21 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-11-30 · `FE-71` — «Arqueros y pagos» sólo en torneos que cobran
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `wafa/fe-71-pagos`. Sin migración.
+
+La ficha del torneo en WAFA ofrece «Arqueros y pagos» sólo si el torneo tiene `payment.required`. Por URL, la pantalla ya decía «Este torneo no cobra inscripción» (tenía test).
+
+**Encontrado en el camino** (los dos con test de API, vistos fallar):
+- **El servidor marcaba pagos en un torneo gratuito.** `setPaid` no miraba el torneo. Ahora responde `409 PAYMENT_NOT_REQUIRED` y no toca nada (cuesta una lectura más; es una acción del admin, no del recorrido).
+- **Un torneo que dejaba de cobrar seguía recaudando** si el monto quedaba guardado: la recaudación hacía pagos × monto sin mirar `required`, confiando en que un torneo gratuito tiene monto 0. El esquema lo permite (sólo exige monto > 0 si cobra), así que no era seguro. `recaudado()` mira `required`, en el torneo y en la temporada. Los pagos marcados quedan guardados y vuelven a contar al reactivar el cobro (decisión 8).
+
+**Desvíos:** dos tests marcaban pagos en torneos gratuitos (el de «recauda cero» en `ciclo.test.ts` y el de auditoría): el primero pasó a probar el rechazo; al segundo se le puso cobro al torneo.
+**Tests:** app 793 (4 nuevos del acceso), api 685. E2E de objetivos táctiles (que visita `/pagos`) verde. WAFA 141,3 / 145 KB.
+
+---
+
 ## 2026-11-30 · `FE-73` — El rojo y el escudo del club
 
 **Autor:** Claude Opus 5.5 (diseño y revisión) y Claude Sonnet 5.5 (implementación) · **Estado:** implementado en la rama `design/paleta-club`. **Falta que el autor confirme la excepción a la regla 8**, y verlo en un celular real.
@@ -57,6 +72,9 @@ La app pasa a la paleta del Círculo Bahiense de Arquería, medida en su logo (v
 - ~~**La foto del hero (`portada.webp`) sigue con blanco lima**, que ya no combina con la paleta.~~ Resuelto en `FE-73`.
 - _(Resuelto en `FE-73`.)_ **`scripts/imagenes.mjs` pisaría `portada.webp`** al correrlo (pesa 2239 KB, el tope es 150 KB) porque hoy no coincide con su origen. Los PNG de íconos se regeneraron con el mismo código, salteando el paso de las fotos.
 - **`wafl/rendimiento.test.tsx` es inestable** en Windows con Node 25: el tope de 150 ms se pasa también en `main` sin este cambio (3 de 4 corridas).
+
+---
+
 ## 2026-11-30 · `FE-67` — «Puntajes»: columnas alineadas entre categorías
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/fe-67-columnas`. Sin cambios de backend.
