@@ -1528,6 +1528,151 @@ _(Hecho. La pantalla de pagos ya decía «no cobra inscripción» por URL. **Enc
 
 ---
 
+# Fase 14 — Estadísticas por categoría, letras de la patrulla y edición de un torneo iniciado · P1
+
+> Pedido del autor, 2026-12-01. Cinco puntos: el blanco más fácil y el más difícil de cada categoría, «Ver los datos» con cara de accionable, el promedio de la categoría como línea en el gráfico blanco a blanco de la tarjeta, las letras `A`, `B`, `C` y `D` de cada arquero de la patrulla, y editar la información descriptiva de un torneo que ya no está sin iniciar. **Las decisiones 1-3 las confirmó el autor el 2026-12-01; 4-8 son de diseño y se pueden revisar antes de la tarea que las usa.**
+
+### Qué ya existe (relevado el 2026-12-01)
+
+| Pedido | Estado hoy |
+|---|---|
+| Fácil y difícil por categoría | La sección «Cada blanco» muestra el más fácil y el más difícil del torneo (`Extremos`, `landing/src/pages/torneo/Estadisticas.tsx:299`). La de «Cada blanco, por categoría» (`PorCategoriaYBlanco`, `:369`) ya recibe los blancos de la categoría elegida (`porCategoriaYBlanco` de `estadisticasDelTorneo`), pero no los extremos. **El dato ya llega**: no hace falta backend. El cálculo del extremo vive en el componente (una regla de dominio fuera de `@bal/shared`, regla 2) y un empate lo gana el primero que aparece. |
+| «Ver los datos» | Dos `<details>` con un `summary` de texto plano, sin borde, ícono ni color: `Scorecard.tsx:278` y `torneo/Estadisticas.tsx:317`. No se distingue de un rótulo. `MasInfo` (`FE-66`) es otro `<details>`, con apariencia de enlace subrayado. |
+| Promedio de la categoría en el gráfico | `GraficoDelRecorrido` (`@bal/ui`) dibuja barras por modalidad y, si todos los puntos traen `pctAcumulado`, una línea punteada de tinta neutra. La tarjeta (`tarjetaService.ts`) trae el promedio de la categoría **del recorrido entero** (`compararConLaCategoria`), no blanco a blanco. La evolución va en **orden de tiro**, no por número de blanco. |
+| Letras de la patrulla | Cada participante guarda `unit` (`A`/`B`, `A` tira primero) y `position` (`izquierda`/`derecha`) (`db/types.ts:238`), derivadas por `patrolling.ts`. WAFL muestra la unidad en cada fila (`TargetPage.tsx:310`); la landing, la posición (`Tournaments.tsx:280`); WAFA, unidad y posición en la tarjeta de patrulla y la credencial. Ninguna pantalla dice `A`, `B`, `C`, `D`. |
+| Editar un torneo iniciado | `EDITABLES` (`shared/src/edicion.ts:32`): en proceso, nombre, fecha, descripción, link, pago y blancos (los que tienen puntajes, bloqueados salvo cara, distancia y animal); completado, nombre, fecha y puntajes; publicado, **nada**. `mismoBlanco` (`tournamentEditService.ts:67`) bloquea la descripción de un blanco con puntajes. **WAFL no se entera** de un cambio de blancos hecho después de que la patrulla bajó su sesión: la lee de IndexedDB. |
+
+### Decisiones
+
+| # | Pregunta | Decisión |
+|---|---|---|
+| 1 | ¿Cómo se llaman las letras y las unidades? | **El arquero es `A`, `B`, `C` o `D`; la unidad pasa a llamarse «turno AB» y «turno CD»** (confirmado 2026-12-01). Así «el arquero B» nunca convive con «la unidad A». Por dentro `unit` sigue siendo `A`/`B`: sin migración ni cambio de esquema. |
+| 2 | ¿Cómo se deriva la letra? | `unit A + izquierda = A`, `unit A + derecha = B`, `unit B + izquierda = C`, `unit B + derecha = D`. Una función pura de `@bal/shared`; nadie la escribe a mano. Una unidad de uno es izquierda (ya es así), así que una patrulla de tres es `A`, `B`, `C`. Cuando alguien se baja y las posiciones se re-derivan (`DOMAIN_WA.md` §5), las letras las siguen. |
+| 3 | ¿Dónde se ven las letras? | **WAFL en cada blanco, WAFA (patrullas, tarjeta de patrulla y credencial impresa) y la landing (patrullas del torneo)** (confirmado 2026-12-01). |
+| 4 | ¿Qué se edita con el torneo completado o publicado? | **Sólo lo descriptivo** (confirmado 2026-12-01): nombre, descripción y, de cada blanco, descripción, cara, distancia y animal. Nunca modalidad, flechas, cantidad o número de blancos, fecha, pago ni arqueros. La fecha queda afuera porque ubica al torneo en su temporada y en el orden del ranking. |
+| 5 | ¿La descripción de un blanco con puntajes se edita? | **Sí, en todos los estados.** Es texto libre, no cambia el puntaje ni el máximo: entra en la misma bolsa que cara, distancia y animal (amplía la decisión 3 de la Fase 13). `mismoBlanco` pasa a comparar sólo modalidad y flechas. |
+| 6 | ¿Quién gana un empate de fácil o difícil? | **El de número de blanco más bajo**, determinista. Con menos de dos blancos tirados, no se muestra (como hoy en la general). Una categoría con un solo arquero también tiene extremos: son los suyos. |
+| 7 | ¿Qué promedio dibuja la línea de la categoría? | **El mismo que «Cada blanco, por categoría»** de la pestaña «Estadísticas»: el `%` promedio de los arqueros de su categoría que cuentan para estadísticas (`cuentaParaEstadisticas`, `SH-19`), él incluido. Un blanco que nadie de la categoría tiró corta la línea. Dos pantallas, un número. |
+| 8 | ¿Cómo se distingue la línea del promedio de la del acumulado? | Acumulado: tinta neutra punteada (como hoy). Promedio de la categoría: línea continua de `--ink-muted` con un punto por blanco. Ninguna de las dos usa un color de modalidad ni de estaca (regla 8). Cada una en la leyenda con su nombre y una muestra del trazo, no sólo por color. |
+
+### Hilo A — Estadísticas por categoría
+
+### `[ ] SH-21` · Dominio: el blanco más fácil y el más difícil · **TDD**
+**Archivos:** `packages/shared/src/estadisticasDelTorneo.ts` (o `extremosDelRecorrido.ts` nuevo), sus tests
+**Referencia:** [`DOMAIN_WA.md`](DOMAIN_WA.md) §10 · decisión 6
+- `extremosDelRecorrido(blancos: readonly PctDeBlanco[])` → `{ facil, dificil } | null`. Ignora los `pct === null`; con menos de dos tirados, `null`; empate → número de blanco más bajo.
+- La landing deja de calcularlo (`Extremos` lo importa).
+**DoD:** tests vistos fallar primero: dos o más tirados; uno solo → `null`; blancos sin tirar ignorados; empate de fácil y empate de difícil resueltos por número; `DOMAIN_WA.md` §10 lo dice.
+
+### `[ ] FE-74` · «Cada blanco, por categoría»: fácil y difícil de la categoría · P1
+**Archivos:** `packages/landing/src/pages/torneo/Estadisticas.tsx`, `landing.test.tsx`
+**Depende de:** `SH-21`, `FE-64` mergeado (toca el mismo archivo).
+- Debajo del gráfico de la categoría elegida, el mismo par «El más fácil / El más difícil» que la general, recalculado al cambiar de categoría. Rótulo con la categoría: «El más fácil para Compuesto».
+- La general pasa a usar `extremosDelRecorrido`.
+- La explicación de `FE-64` («qué es un blanco fácil») ya está en la sección: no se duplica.
+**DoD:** test de página: con dos categorías, cada una muestra sus extremos y cambian al tocar el chip; una categoría con un solo blanco tirado no muestra el par; la general sigue igual (`blanco-mas-facil`).
+
+### `[ ] FE-75` · «Ver los datos» con cara de accionable · P1
+**Archivos:** `packages/landing/src/components/VerLosDatos.tsx` (nuevo), `pages/Scorecard.tsx`, `pages/torneo/Estadisticas.tsx`, tests
+**Referencia:** skill `frontend-design` · [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) · reglas 8 y 9
+- Un componente para los tres usos (tarjeta, «Cada blanco», «Cada blanco, por categoría»). Sigue siendo un `<details>` nativo (teclado y lector sin JavaScript), pero el `summary` se ve como **botón secundario**: borde, radio del sistema, ícono de tabla a la izquierda y chevron que gira al abrir; 44 px de alto (regla 9); foco visible; hover.
+- El texto cambia con el estado: «Ver los datos en tabla» / «Ocultar la tabla» (con CSS `group-open`, sin estado de React).
+- Se distingue de `MasInfo`: «Más info» es texto que se lee (enlace subrayado); «Ver los datos» es una acción (botón). Sin colores de estaca ni de modalidad.
+**DoD:** test del componente: plegado por defecto, abre con teclado, la tabla está en el DOM; los tres usos lo usan (`grep` sin `>Ver los datos</summary>`); captura a 360 px en claro y oscuro; `web-design-guidelines`; presupuesto de la landing (120 KB) verde.
+
+### Hilo B — Tarjeta: el promedio de la categoría blanco a blanco
+
+### `[ ] SH-22` · Dominio: el promedio de la categoría en cada blanco · **TDD**
+**Archivos:** `packages/shared/src/estadisticasDelTorneo.ts`, `resumenDeTarjeta.ts` (o donde se arma `evolucion`), sus tests
+**Referencia:** decisión 7 · [`DOMAIN_WA.md`](DOMAIN_WA.md) §10
+- Extraer de `estadisticasDelTorneo` el cálculo de «`%` de una categoría por blanco» a una función exportada, que usan las dos pantallas. Nada de una segunda fórmula.
+- La evolución de la tarjeta suma `pctCategoria: number | null` a cada punto, emparejado **por número de blanco** (la evolución va en orden de tiro).
+**DoD:** tests vistos fallar primero: el número es igual al de `porCategoriaYBlanco` para esa categoría; un arquero con 0 no entra (`SH-19`); un blanco que nadie de la categoría tiró → `null`; con un orden de tiro que arranca en el blanco 7, cada punto lleva el promedio de **su** blanco.
+
+### `[ ] BE-42` · La tarjeta trae el promedio de la categoría por blanco · P1
+**Archivos:** `packages/api/src/services/tarjetaService.ts`, `repositories/scoreRepo.ts`, tests
+**Depende de:** `SH-22`.
+- Los puntajes de la categoría salen de **una** consulta de los puntajes del torneo (proyección `participantId`, `targetIndex`, `total`) en el mismo `Promise.all` que ya trae a los de su categoría: se cruzan en memoria. Ninguna ida a Mongo en serie (cada una cuesta ~190 ms en producción).
+- Lista blanca de la respuesta: suma `pctCategoria` en cada punto de `evolucion`. Nada más.
+**DoD:** test de servicio con un fixture de dos categorías: los promedios por blanco son los de la categoría del arquero y no mezclan la otra; un arquero de la categoría con 0 no entra; la respuesta no trae puntajes de otros arqueros; `FUNCTIONAL.md` §5.3.
+
+### `[ ] FE-76` · Línea del promedio de la categoría en «Cómo le fue blanco a blanco» · P1
+**Archivos:** `packages/ui/src/GraficoDelRecorrido.tsx`, sus tests, `packages/landing/src/pages/Scorecard.tsx`, `landing.test.tsx`
+**Depende de:** `BE-42`, `FE-64` mergeado, `FE-75` (la tabla de datos).
+- `PuntoDelRecorrido` suma `pctReferencia?: number | null` y el gráfico un `rotuloDeReferencia` («Promedio de Compuesto»). Si algún punto lo trae, se dibuja la segunda línea sobre el mismo eje 0-100 % (nunca otra escala), cortada donde vale `null`. Trazo según la decisión 8.
+- Leyenda con las dos líneas. `title` de cada blanco: «Blanco 4 · 3D · 72 % · promedio de Compuesto 65 %».
+- Descripción accesible con la lectura que pide el autor: «Quedó por arriba del promedio de su categoría en 8 de 12 blancos».
+- «Ver los datos» de la tarjeta suma las columnas «Categoría» y «Diferencia» (▲ / ▼ en puntos de porcentaje, con texto, no sólo flecha).
+- Las estadísticas del torneo, que usan el mismo gráfico sin referencia, no cambian.
+**DoD:** tests del gráfico: sin `pctReferencia` es idéntico a hoy; con él hay dos trazos y la leyenda los nombra; un `null` corta la línea; la descripción cuenta bien arriba/abajo; test de página de la tarjeta con la columna «Diferencia»; captura a 360 px en claro y oscuro con 20 blancos; presupuesto de la landing verde.
+
+### Hilo C — Letras de la patrulla
+
+### `[ ] SH-23` · Dominio: la letra de cada arquero y el nombre del turno · **TDD**
+**Archivos:** `packages/shared/src/domain.ts` o `patrolling.ts`, sus tests, `docs/DOMAIN_WA.md` §5, `CLAUDE.md` (terminología)
+**Referencia:** decisiones 1 y 2
+- `letraDelArquero(unit, position)` → `'A' | 'B' | 'C' | 'D'` y `ROTULO_DE_TURNO` (`A → «turno AB»`, `B → «turno CD»`). Tipos cerrados, sin strings sueltos.
+- `DOMAIN_WA.md` §5 explica qué determina la letra (turno de tiro y lado) y la tabla de terminología de `CLAUDE.md` suma «Letra» y registra que en pantalla la unidad se llama «turno».
+**DoD:** tests vistos fallar primero: las cuatro combinaciones; una patrulla armada por `armarPatrullas` de 4, 3 y 2 arqueros da `A B C D`, `A B C` y `A B` sin repetir; tras una baja re-derivada las letras siguen siendo consecutivas.
+
+### `[ ] FE-77` · WAFL: letra en cada blanco · P1
+**Archivos:** `packages/app/src/wafl/TargetPage.tsx`, `ArrowRow` (o donde se dibuja la fila), `CircuitPage.tsx` si lista arqueros, tests
+**Depende de:** `SH-23`.
+- La fila de cada arquero muestra su letra en un distintivo fijo delante del nombre, y «turno AB / CD» reemplaza a «unidad A / B». **Se lee de IndexedDB** (regla 6): `unit` y `position` ya están en el bundle; sin subir `DB_VERSION`.
+- La letra no usa colores de estaca (regla 8); la estaca sigue con su chip. El teclado de scoring no se toca (56 px, regla 9).
+**DoD:** test de UI con una patrulla de 4 y una de 3; `grep` sin «Unidad A»/«unidad B» en textos de WAFL; captura a 360 px con nombres largos sin empujar el teclado.
+
+### `[ ] FE-78` · WAFA: letras en patrullas y credencial · P1
+**Archivos:** `packages/app/src/wafa/distribucion/TarjetaDePatrulla.tsx`, `Credencial.tsx`, `detalle/TarjetaDePatrulla.tsx`, `pages/Patrols.tsx`, `pages/Corregir.tsx` si muestra arqueros por patrulla, tests
+**Depende de:** `SH-23`.
+- Cada arquero con su letra; los arqueros ordenados `A`→`D`; «turno AB / CD» en lugar de «unidad A / B». La credencial impresa la lleva legible en blanco y negro.
+- Mover a un arquero de patrulla (`FE-48`) muestra la letra que va a tener en la nueva.
+**DoD:** tests de UI de la distribución y la credencial; captura de la credencial impresa (vista de impresión) y a 360 px; objetivos de 44 px; presupuesto de WAFA verde.
+
+### `[ ] FE-79` · Landing: letras en las patrullas del torneo · P2
+**Archivos:** `packages/landing/src/pages/Tournaments.tsx`, `landing.test.tsx`
+**Depende de:** `SH-23`.
+- La lista pública de patrullas muestra la letra de cada arquero en lugar de «izquierda/derecha». El detalle público ya pasa `unit` y `position` (`tournamentQueryService.ts:177`): sin cambio de backend; si faltara alguno, se suma a la lista blanca con su test.
+**DoD:** test de página con una patrulla de 4 y una de 3; celular sin scroll de costado.
+
+### Hilo D — Editar la información de un torneo iniciado
+
+### `[ ] SH-24` · Dominio: qué es descriptivo en cada estado · **TDD**
+**Archivos:** `packages/shared/src/edicion.ts`, sus tests, `docs/FUNCTIONAL.md` §6.7 y §8
+**Referencia:** decisiones 4 y 5
+- `EDITABLES`: completado suma `description` y `targets`; publicado pasa a `name`, `description` y `targets`. En proceso no cambia.
+- Nueva `exigirRecorridoDescriptivo(antes, despues)`: con el torneo completado o publicado, un pedido de `targets` sólo puede cambiar descripción, cara, distancia y animal. Misma cantidad, mismos números, misma modalidad y flechas; si no → error con `code` (`TARGET_STRUCTURE_LOCKED`) que lista los blancos y qué cambió.
+- `camposDescriptivosDeBlanco` exportado: lo usan el servicio y el formulario de WAFA.
+**DoD:** tests vistos fallar primero: publicado acepta nombre y descripción y rechaza fecha y pago; completado sigue aceptando puntajes; cambiar la cara de un blanco de un publicado se acepta y cambiar sus flechas, su modalidad o agregar un blanco se rechaza con todos los blancos en el error; `FUNCTIONAL.md` actualizado.
+
+### `[ ] BE-43` · El servicio acepta la edición descriptiva · P1
+**Archivos:** `packages/api/src/services/tournamentEditService.ts`, tests
+**Depende de:** `SH-24`.
+- Con el torneo completado o publicado, `targets` pasa por `exigirRecorridoDescriptivo` y por `armarBlancos` (el animal sigue validándose contra el catálogo y el nombre lo escribe el servidor, `BE-41`).
+- `mismoBlanco` deja de comparar la descripción (decisión 5): en proceso, un blanco con puntajes acepta descripción, cara, distancia y animal.
+- **Ningún cambio descriptivo recalcula nada**: ni puntajes, ni podios, ni el ranking publicado. Verificar que ninguna lectura pública guarda una copia del nombre del torneo (la ficha lo lee al vuelo, `arquerosPublicosService.ts:163`); si alguna lo hiciera, se actualiza en la misma transacción.
+- Cada edición queda en la auditoría, como el resto.
+**DoD:** tests de servicio: renombrar un publicado y verlo en el detalle público y la ficha; cambiar el animal de un blanco de un publicado; cambiar sus flechas → `TARGET_STRUCTURE_LOCKED` y la base sin cambios; la descripción de un blanco con puntajes en proceso se edita; el ranking de la temporada idéntico antes y después; `/security-review`.
+
+### `[ ] FE-80` · WAFA: editar lo descriptivo en cualquier estado · P1
+**Archivos:** `packages/app/src/wafa/detalle/EdicionDelTorneo.tsx`, `EdicionDelRecorrido.tsx`, `RecorridoDelTorneo.tsx`, tests
+**Depende de:** `BE-43`, `FE-69`.
+- El formulario sigue leyendo `camposEditables`: en completado y publicado aparecen nombre y descripción, y en el recorrido sólo los campos descriptivos de cada blanco; modalidad y flechas a la vista pero deshabilitadas con el motivo («El torneo ya se jugó»). Reusa los selectores de `FE-69` (incluido «aplicar a todos»).
+- Aviso en un torneo en proceso: «Los cambios del recorrido llegan a las patrullas que entren de nuevo; las que ya están en el monte siguen con lo que bajaron». Es la verdad (WAFL lee de IndexedDB) y no vale un refresco forzado a mitad de recorrido (regla 7).
+**DoD:** tests de UI: publicado muestra nombre y descripción editables y fecha no; cambiar el animal de un blanco de un publicado y guardar; el error `TARGET_STRUCTURE_LOCKED` del servidor se muestra con los blancos; objetivos de 44 px.
+
+### Hilo E — Cierre
+
+### `[ ] TEST-9` · E2E de la fase
+**Archivos:** `e2e/fase-14.spec.ts`
+1. «Estadísticas»: cambiar de categoría cambia el más fácil y el más difícil.
+2. «Ver los datos» se abre con teclado y muestra la tabla, en la tarjeta y en «Estadísticas».
+3. Tarjeta: el gráfico tiene la línea del promedio de su categoría y la tabla la columna «Diferencia».
+4. WAFL: una patrulla de 4 muestra `A`, `B`, `C`, `D` y «turno AB / CD» en un blanco; la landing y la credencial de WAFA dicen lo mismo.
+5. WAFA: renombrar un torneo publicado y cambiar el animal de un blanco; la landing lo muestra y el ranking no cambia. Cambiar las flechas no se ofrece.
+
+---
+
 ## Sueltas
 
 ### `[x] FE-55` · Actualizar la app: progreso a la vista y confirmación al volver · P1
@@ -1607,6 +1752,13 @@ INF-1 → INF-2 → SH-1 → SH-2 → SH-3 → BE-1 → BE-2 → BE-5 → BE-8 �
   - Blancos: `SH-20` → `BE-40` → `BE-41` → `FE-68` → `FE-69`; `FE-70` cuando esté `BE-41`. `BE-40` crea una colección y un índice: deploy fuera de un día de torneo.
   - `FE-71` en cualquier momento.
   - `TEST-8` al final.
+
+- Fase 14 (`SH-21`..`TEST-9`) — decisiones 1-4 confirmadas el 2026-12-01. **Antes de arrancar los hilos A y B, mergear `FE-64`**: toca `Estadisticas.tsx` y `Scorecard.tsx`. Sin migraciones: se puede deployar cualquier día que no sea de torneo.
+  - Estadísticas: `SH-21` → `FE-74`. `FE-75` suelta, antes que `FE-76`.
+  - Tarjeta: `SH-22` → `BE-42` → `FE-76`.
+  - Letras: `SH-23` → `FE-77`, `FE-78` y `FE-79` (independientes entre sí). `FE-77` primero: es lo que se usa en el monte.
+  - Edición: `SH-24` → `BE-43` → `FE-80`. `BE-43` cambia qué acepta el servidor en un publicado: `/security-review` antes del merge.
+  - `TEST-9` al final.
 
 **Cuatro tareas mandan sobre el resto:** `SH-3` (patrullas), `BE-10` (sync), `FE-2` (offline) y `FE-6` (teclado). Son las que definen si la app funciona el día del torneo. Se les da el tiempo que pidan y se cubren con tests antes de construir nada encima.
 
