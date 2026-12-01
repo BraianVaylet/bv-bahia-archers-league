@@ -109,6 +109,13 @@ test('Arena: del torneo a la comparación, en un celular de 360 px', async ({
   // FE-86: después del 3D el primero iba adelante; al cerrar, también (41 contra 40).
   await expect(page.getByTestId('la-carrera')).toContainText('fue adelante en 2 de 2 blancos');
   await page.getByTestId('la-carrera').screenshot({ path: `${CAPTURAS}/arena-carrera-360.png` });
+  // FE-87: las flechas de los dos, plegadas; abiertas no empujan la página de costado.
+  await page.getByText('Ver las flechas de los dos').click();
+  await expect(page.getByTestId('flechas-blanco-2')).toHaveAttribute('data-mejor', 'b');
+  await sinScrollDeCostado(page);
+  await page
+    .getByTestId('flechas-lado-a-lado')
+    .screenshot({ path: `${CAPTURAS}/arena-flechas-360.png` });
 
   // 5. Sin scroll de costado, y la cabecera de los dos queda arriba al bajar.
   await sinScrollDeCostado(page);

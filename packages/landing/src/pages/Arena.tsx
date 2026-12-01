@@ -25,6 +25,7 @@ import { type Recurso, useRecurso } from '../lib/useRecurso.js';
 import { BlancoABlanco } from './arena/BlancoABlanco.js';
 import { CabeceraDelDuelo, Comparacion, type LadoEnPantalla } from './arena/Comparacion.js';
 import { enArena, useDuelo } from './arena/datos.js';
+import { FlechasLadoALado } from './arena/FlechasLadoALado.js';
 import { LaCarrera } from './arena/LaCarrera.js';
 import type { Resultado, TorneoDetalle } from './torneo/tipos.js';
 
@@ -239,6 +240,7 @@ function Duelo({
     nombre: nombreEnFrase(b),
   };
   const comparacion = compararEnArena(ladoA.arquero, ladoB.arquero);
+  const blanco = blancoABlanco(ladoA.arquero, ladoB.arquero);
   return (
     <div
       // La cabecera del duelo es fija y mide ~11rem a 360 px: sin esto, el foco con Tab puede quedar debajo de
@@ -249,8 +251,9 @@ function Duelo({
       <CabeceraDelDuelo a={ladoA} b={ladoB} comparacion={comparacion} />
       <Compartir titulo={titulo} />
       <Comparacion a={ladoA} b={ladoB} comparacion={comparacion} />
-      <BlancoABlanco datos={blancoABlanco(ladoA.arquero, ladoB.arquero)} a={ladoA} b={ladoB} />
+      <BlancoABlanco datos={blanco} a={ladoA} b={ladoB} />
       <LaCarrera datos={laCarrera(ladoA.arquero, ladoB.arquero)} a={ladoA} b={ladoB} />
+      <FlechasLadoALado blancos={blanco.blancos} a={ladoA} b={ladoB} />
     </div>
   );
 }
