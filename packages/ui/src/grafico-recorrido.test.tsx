@@ -96,4 +96,68 @@ describe('GraficoDelRecorrido', () => {
       expect(linea).toHaveAttribute('stroke-dasharray');
     });
   });
+
+  /**
+   * `FE-76`, decisiones 7 y 8 de la Fase 14: el promedio de su categoría, blanco a blanco, sobre el
+   * mismo eje. Línea continua de tinta apagada, para no confundirse con el acumulado (punteado).
+   */
+  describe('la línea de referencia (promedio de la categoría)', () => {
+    const conReferencia: PuntoDelRecorrido[] = [
+      { index: 5, modality: 'campo', pct: 83.33, pctAcumulado: 83.33, pctReferencia: 70 },
+      { index: 6, modality: '3d', pct: 50, pctAcumulado: 66.67, pctReferencia: null },
+      { index: 1, modality: 'sala', pct: 100, pctAcumulado: 77.78, pctReferencia: 90 },
+      { index: 2, modality: 'sala', pct: 40, pctAcumulado: 68.33, pctReferencia: 60 },
+    ];
+
+    it('sin referencia, el gráfico es el de siempre: una sola línea', () => {
+      const { container } = render(<GraficoDelRecorrido puntos={puntos} />);
+
+      expect(container.querySelectorAll('polyline')).toHaveLength(1);
+      expect(screen.queryByTestId('linea-de-referencia')).toBeNull();
+    });
+
+    it('con referencia hay una segunda línea, continua y en tinta apagada, nombrada en la leyenda', () => {
+      render(
+        <GraficoDelRecorrido puntos={conReferencia} rotuloDeReferencia="Promedio de Recurvo" />,
+      );
+
+      const tramos = screen.getAllByTestId('linea-de-referencia');
+      for (const t of tramos) {
+        expect(t).toHaveAttribute('stroke', 'var(--ink-muted)');
+        expect(t).not.toHaveAttribute('stroke-dasharray');
+      }
+      expect(
+        within(screen.getByTestId('grafico-recorrido')).getByText('Promedio de Recurvo'),
+      ).toBeInTheDocument();
+    });
+
+    it('un blanco sin promedio corta la línea en dos tramos', () => {
+      render(<GraficoDelRecorrido puntos={conReferencia} rotuloDeReferencia="Promedio" />);
+
+      // [5] | [1, 2]: el 6 no tiene promedio. Un tramo de un solo punto es sólo su marca.
+      expect(screen.getAllByTestId('linea-de-referencia')).toHaveLength(1);
+      expect(screen.getAllByTestId('marca-de-referencia')).toHaveLength(3);
+    });
+
+    it('cada blanco dice su promedio al pasar el mouse', () => {
+      render(
+        <GraficoDelRecorrido puntos={conReferencia} rotuloDeReferencia="Promedio de Recurvo" />,
+      );
+
+      expect(
+        screen.getByText('Blanco 1 · 18 m: 100% · acumulado 77.78% · Promedio de Recurvo 90%'),
+      ).toBeInTheDocument();
+    });
+
+    it('la descripción cuenta en cuántos blancos quedó arriba del promedio', () => {
+      render(
+        <GraficoDelRecorrido puntos={conReferencia} rotuloDeReferencia="Promedio de Recurvo" />,
+      );
+
+      // Arriba en el 5 y el 1; abajo en el 2; el 6 no tiene con qué compararse.
+      expect(screen.getByRole('img').getAttribute('aria-label')).toContain(
+        'Comparado con Promedio de Recurvo: quedó por arriba en 2 de 3 blancos.',
+      );
+    });
+  });
 });

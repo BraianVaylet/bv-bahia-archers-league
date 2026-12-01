@@ -138,3 +138,14 @@ export function IconoEnlaceExterno(p: IconoProps) {
     </Svg>
   );
 }
+
+/** Ver los datos de un gráfico en una tabla (`FE-75`): marco con una fila de encabezado y una columna. */
+export function IconoTabla(p: IconoProps) {
+  return (
+    <Svg {...p}>
+      <rect x="4" y="5" width="16" height="14" rx="2" />
+      <path d="M4 10h16" />
+      <path d="M10 10v9" />
+    </Svg>
+  );
+}

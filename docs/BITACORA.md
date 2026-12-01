@@ -14,6 +14,18 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `SH-21`, `FE-74`, `FE-75`, `SH-22`, `BE-42`, `FE-76` — Estadísticas por categoría y el promedio blanco a blanco
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `estadisticas/fase-14-categorias`.
+
+«Cada blanco, por categoría» muestra el más fácil y el más difícil de la categoría elegida, como la general. «Ver los datos» se ve como un botón (borde, ícono de tabla, chevron que gira, «Ocultar la tabla» al abrir). En la tarjeta, «Cómo le fue blanco a blanco» suma una línea con el promedio de su categoría en cada blanco, y la tabla, la diferencia.
+
+**Decisiones:** el extremo pasó a `@bal/shared` (`extremosDelRecorrido`; estaba en el componente, contra la regla 2); un empate lo gana el número de blanco más bajo. El promedio por blanco **es** `estadisticasDelTorneo` filtrado a la categoría: la tarjeta y «Estadísticas» no pueden dar números distintos. La línea del promedio es continua, en `--ink-muted` y con marcas huecas; la del acumulado sigue punteada y con marcas llenas.
+**Desvíos:** ver los `[x]` de `SH-22`, `BE-42` y `FE-76` en el plan.
+**Tests:** shared +8 (`extremos.test.ts`, `promedio-categoria-blanco.test.ts`); ui +5 (la línea de referencia: trazo, cortes, `title`, lectura para el lector); landing +7 (extremos por categoría que cambian con el chip, `VerLosDatos`, la línea y las columnas de la tarjeta, una respuesta vieja sin el dato); API +1 (`categoriaPorBlanco` igual a «Estadísticas», sin datos de otros). Capturas a 360 px de la tarjeta y de «Cada blanco, por categoría» con la API simulada (`page.route`).
+
+---
+
 ## 2026-12-01 · `SH-23`, `FE-77`, `FE-78`, `FE-79`, `FE-81` — Letras de la patrulla
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `patrullas/sh-23-letras` (incluye el commit del plan de la Fase 14).

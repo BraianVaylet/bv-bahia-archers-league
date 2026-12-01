@@ -246,3 +246,68 @@ export function compararConLaCategoria(
     pcts.length <= 1 ? 'unico' : puntos === 0 ? 'igual' : diferencia > 0 ? 'arriba' : 'abajo';
   return { promedio: prom, diferencia, sentido, arqueros: pcts.length };
 }
+
+/** Un blanco que alguien tiró: tiene `%`. */
+export type BlancoTirado = PctDeBlanco & { readonly pct: number };
+
+export interface ExtremosDelRecorrido {
+  readonly facil: BlancoTirado;
+  readonly dificil: BlancoTirado;
+}
+
+/**
+ * El blanco más fácil (el de `%` promedio más alto) y el más difícil (`SH-21`, decisión 6 de la
+ * Fase 14). Sin `%` (nadie lo tiró) no cuenta; con menos de dos tirados, `null`; un empate lo gana el
+ * de número más bajo.
+ */
+export function extremosDelRecorrido(blancos: readonly PctDeBlanco[]): ExtremosDelRecorrido | null {
+  // Por número de blanco: así un empate lo gana el más bajo, sea cual sea el orden recibido.
+  const tirados = blancos
+    .filter((x): x is BlancoTirado => x.pct !== null)
+    .sort((x, y) => x.index - y.index);
+  // Con uno solo, el más fácil y el más difícil serían el mismo: no compara nada.
+  if (tirados.length < 2) return null;
+  return {
+    facil: tirados.reduce((a, x) => (x.pct > a.pct ? x : a)),
+    dificil: tirados.reduce((a, x) => (x.pct < a.pct ? x : a)),
+  };
+}
+
+// ── El promedio de la categoría blanco a blanco (`SH-22`) ────────────────────
+
+/**
+ * El `%` promedio de una categoría en cada blanco, para la línea del gráfico de la tarjeta
+ * (`SH-22`, decisión 7 de la Fase 14). Es **la misma cuenta** que «Cada blanco, por categoría»
+ * (`porCategoriaYBlanco`): quienes cuentan para estadísticas (`SH-19`), el propio arquero incluido.
+ * Una categoría sin nadie que tiró da todos los blancos sin `%`.
+ */
+export function promedioDeCategoriaPorBlanco(
+  blancos: readonly BlancoParaEstadisticas[],
+  participantes: readonly ParticipanteParaEstadisticas[],
+  puntajes: readonly PuntajeParaEstadisticas[],
+  category: BowCategory,
+): readonly PctDeBlanco[] {
+  const deLaCategoria = participantes.filter((p) => p.category === category);
+  const grupo = estadisticasDelTorneo(blancos, deLaCategoria, puntajes).porCategoriaYBlanco.find(
+    (g) => g.category === category,
+  );
+  return (
+    grupo?.blancos ??
+    [...blancos]
+      .sort((a, b) => a.index - b.index)
+      .map((b) => ({ index: b.index, modality: b.modality, pct: null, tiraron: 0 }))
+  );
+}
+
+/**
+ * Le pone a cada punto de la evolución el promedio de su categoría **en ese blanco** (`SH-22`).
+ * Se empareja por número de blanco: la evolución va en orden de tiro, que en la tarjeta arranca en
+ * el blanco de inicio de la patrulla. Un blanco que nadie de la categoría tiró queda en `null`.
+ */
+export function conPromedioDeCategoria<T extends { readonly index: number }>(
+  evolucion: readonly T[],
+  porBlanco: readonly { readonly index: number; readonly pct: number | null }[],
+): (T & { readonly pctCategoria: number | null })[] {
+  const pctDe = new Map(porBlanco.map((b) => [b.index, b.pct]));
+  return evolucion.map((p) => ({ ...p, pctCategoria: pctDe.get(p.index) ?? null }));
+}

@@ -410,6 +410,8 @@ Los blancos van **por número** (no hay un orden de tiro común a todas las patr
 
 Sale de los `total` de cada puntaje (`scores`), que el servidor ya derivó de las flechas. Reemplazó a `tournamentStats`, que promediaba puntajes brutos —que no se comparan entre modalidades— y nadie usaba.
 
+**El blanco más fácil y el más difícil** (`extremosDelRecorrido`, `SH-21`, 2026-12-01): el de `%` promedio más alto y el más bajo, sobre la lista de un recorrido (el del torneo o el de una categoría). Un blanco sin `%` no cuenta; con menos de dos tirados no hay extremos (uno solo no compara nada); un empate lo gana el de número más bajo.
+
 Cantidad de blancos completados por patrulla: `patrolProgress`.
 
 ### Por arquero (ficha pública) — `fichaHistorica`, `SH-16`, 2026-11-29

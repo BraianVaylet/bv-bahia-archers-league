@@ -16,6 +16,7 @@ import {
   type BowCategory,
   CATEGORY_INFO,
   type ComparacionConLaCategoria,
+  conPromedioDeCategoria,
   formatearFecha,
   type Modality,
   type ResumenDeAnillos,
@@ -52,6 +53,7 @@ import {
   StakeChip,
   Tabla,
 } from '../components/ui.js';
+import { VerLosDatos } from '../components/VerLosDatos.js';
 import { useRecurso } from '../lib/useRecurso.js';
 
 interface Tarjeta extends TarjetaDePuntajes {
@@ -72,6 +74,17 @@ interface Tarjeta extends TarjetaDePuntajes {
   readonly startTargetIndex: number;
   /** Contra su categoría (`BE-38`). Opcional: una respuesta vieja en caché no lo trae. */
   readonly categoria?: ComparacionConLaCategoria;
+  /** El % de su categoría en cada blanco (`BE-42`): la línea del gráfico. Opcional, como el anterior. */
+  readonly categoriaPorBlanco?: readonly { readonly index: number; readonly pct: number | null }[];
+}
+
+/** «▲ 6.67 arriba», «▼ 3 abajo», «igual»: la diferencia en puntos de porcentaje, con palabras. */
+function diferenciaConLaCategoria(pct: number, referencia: number | null): string {
+  if (referencia === null) return '—';
+  const diferencia = Math.round((pct - referencia) * 100) / 100;
+  if (diferencia > 0) return `▲ ${diferencia} arriba`;
+  if (diferencia < 0) return `▼ ${-diferencia} abajo`;
+  return 'igual';
 }
 
 const COLUMNAS_DEL_RESUMEN = ['lg:grid-cols-5', 'lg:grid-cols-6', 'lg:grid-cols-7'] as const;
@@ -267,48 +280,88 @@ function PorModalidad({ resumen }: { readonly resumen: ResumenDeTarjeta }) {
  * El gráfico del recorrido (decisión 7) y sus datos en una tabla plegada, para
  * quien no lee gráficos y porque el aqua del tema claro no llega a 3:1.
  */
-function Recorrido({ resumen }: { readonly resumen: ResumenDeTarjeta }) {
+function Recorrido({
+  resumen,
+  categoria,
+  porBlanco,
+}: {
+  readonly resumen: ResumenDeTarjeta;
+  /** El nombre de su categoría: rotula la línea y la columna (`FE-76`). */
+  readonly categoria: string;
+  readonly porBlanco: Tarjeta['categoriaPorBlanco'];
+}) {
   if (resumen.evolucion.length === 0) return null;
+  // `FE-76`: el promedio de su categoría en cada blanco, emparejado por número (`SH-22`).
+  // Sin el dato (una respuesta vieja en caché), sin línea ni columnas.
+  const puntos = conPromedioDeCategoria(resumen.evolucion, porBlanco ?? []).map((p) => ({
+    ...p,
+    ...(porBlanco ? { pctReferencia: p.pctCategoria } : {}),
+  }));
+  const rotulo = `Promedio de ${categoria}`;
 
   return (
     <section className="flex flex-col gap-2">
       <h2 className="font-semibold">Cómo le fue blanco a blanco</h2>
       <p className="text-sm text-[var(--ink-muted)]">En el orden en que los tiró.</p>
       {/* `FE-59`: cada barra en el color de su modalidad. */}
-      <GraficoDelRecorrido puntos={resumen.evolucion} />
-      <details className="text-sm">
-        <summary className="flex min-h-[44px] cursor-pointer items-center">Ver los datos</summary>
-        <table className="w-full max-w-sm border-collapse" data-testid="tabla-del-recorrido">
-          <thead>
-            <tr className="border-b text-left font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
-              <th scope="col" className="py-1 pr-2 font-medium">
-                Blanco
-              </th>
-              <th scope="col" className="py-1 pr-2 font-medium">
-                Modalidad
-              </th>
-              <th scope="col" className="py-1 pr-2 font-medium text-right">
-                %
-              </th>
-              <th scope="col" className="py-1 font-medium text-right">
-                Acumulado
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {resumen.evolucion.map((p) => (
-              <tr key={p.index} className="border-b last:border-b-0">
-                <th scope="row" className="py-1 pr-2 text-left font-normal tabular-nums">
-                  {p.index}
+      <GraficoDelRecorrido puntos={puntos} rotuloDeReferencia={rotulo} />
+      <VerLosDatos>
+        {/* Con las columnas de la categoría no entra a 360 px: scrollea la tabla, no la página. */}
+        <div className="overflow-x-auto">
+          <table className="w-full max-w-md border-collapse" data-testid="tabla-del-recorrido">
+            <thead>
+              <tr className="border-b text-left font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+                <th scope="col" className="py-1 pr-2 font-medium">
+                  Blanco
                 </th>
-                <td className="py-1 pr-2">{SCORING[p.modality].label}</td>
-                <td className="py-1 pr-2 text-right font-mono">{p.pct}%</td>
-                <td className="py-1 text-right font-mono">{p.pctAcumulado}%</td>
+                <th scope="col" className="py-1 pr-2 font-medium">
+                  Modalidad
+                </th>
+                <th scope="col" className="py-1 pr-2 font-medium text-right">
+                  %
+                </th>
+                <th scope="col" className="py-1 pr-2 font-medium text-right">
+                  Acumulado
+                </th>
+                {porBlanco && (
+                  <>
+                    <th scope="col" className="py-1 pr-2 font-medium text-right">
+                      <abbr title={rotulo} className="no-underline">
+                        {categoria}
+                      </abbr>
+                    </th>
+                    <th scope="col" className="py-1 font-medium text-right">
+                      Diferencia
+                    </th>
+                  </>
+                )}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+            </thead>
+            <tbody>
+              {puntos.map((p) => (
+                <tr key={p.index} className="border-b last:border-b-0">
+                  <th scope="row" className="py-1 pr-2 text-left font-normal tabular-nums">
+                    {p.index}
+                  </th>
+                  <td className="py-1 pr-2">{SCORING[p.modality].label}</td>
+                  <td className="py-1 pr-2 text-right font-mono">{p.pct}%</td>
+                  <td className="py-1 pr-2 text-right font-mono">{p.pctAcumulado}%</td>
+                  {porBlanco && (
+                    <>
+                      <td className="py-1 pr-2 text-right font-mono">
+                        {p.pctCategoria === null ? '—' : `${p.pctCategoria}%`}
+                      </td>
+                      <td className="py-1 text-right font-mono whitespace-nowrap">
+                        {diferenciaConLaCategoria(p.pct, p.pctCategoria)}
+                      </td>
+                    </>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </VerLosDatos>
     </section>
   );
 }
@@ -402,7 +455,11 @@ export function ScorecardPage() {
 
       {modalidades.length > 1 && <PorModalidad resumen={resumen} />}
 
-      <Recorrido resumen={resumen} />
+      <Recorrido
+        resumen={resumen}
+        categoria={CATEGORY_INFO[t.archer.category].label}
+        porBlanco={t.categoriaPorBlanco}
+      />
 
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Flechas por blanco</h2>

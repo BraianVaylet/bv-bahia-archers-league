@@ -213,3 +213,31 @@ describe('tarjeta: promedio de la categoría (BE-38)', () => {
     });
   });
 });
+
+describe('tarjeta: promedio de la categoría en cada blanco (BE-42)', () => {
+  it('trae el % de su categoría blanco a blanco, el mismo de «Estadísticas», y nada más', async () => {
+    const { tournamentId, ids } = await sembrar();
+
+    const res = await cliente().get(
+      `/api/public/tournaments/${tournamentId}/participants/${ids[0] as string}`,
+    );
+    const { scorecard } = (await res.json()) as {
+      scorecard: { categoriaPorBlanco: Record<string, unknown>[] };
+    };
+
+    // Recurvos que cuentan: 33/33, 0/33 y 33/33 en el 3D (66,67 %); 18/18, 9/18 y 0/18 en el campo
+    // (50 %). El de 0 puntos no entra (`SH-19`) y el compuesto ausente tampoco.
+    expect(scorecard.categoriaPorBlanco).toEqual([
+      { index: 1, pct: 66.67 },
+      { index: 2, pct: 50 },
+    ]);
+
+    const general = (await (await estadisticas(tournamentId)).json()) as {
+      estadisticas: { porCategoriaYBlanco: { category: string; blancos: { pct: number }[] }[] };
+    };
+    const recurvo = general.estadisticas.porCategoriaYBlanco.find((g) => g.category === 'recurvo');
+    expect(scorecard.categoriaPorBlanco.map((b) => b.pct)).toEqual(
+      recurvo?.blancos.map((b) => b.pct),
+    );
+  });
+});
