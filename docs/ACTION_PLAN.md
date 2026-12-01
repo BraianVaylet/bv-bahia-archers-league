@@ -1518,7 +1518,8 @@ _(Hecho. La pantalla de pagos ya decía «no cobra inscripción» por URL. **Enc
 
 ### Hilo F — Cierre
 
-### `[ ] TEST-8` · E2E de la fase
+### `[x] TEST-8` · E2E de la fase
+_(Hecho: `e2e/fase-13.spec.ts`, tres casos (landing, WAFA y WAFL, pagos), verdes en chromium. El paso 5 da de alta el animal desde la UI y arma el torneo por API: el wizard con los tres datos ya lo cubren los tests de UI de `FE-69`. Ver `docs/BITACORA.md`, entrada del 2026-12-01.)_
 **Archivos:** `e2e/fase-13.spec.ts`
 1. Landing con la API demorada (`page.route`): se ve el esqueleto con su texto y después los datos.
 2. «Más info» en la portada se abre y se cierra con teclado.

@@ -14,6 +14,17 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · `TEST-8` — E2E de la Fase 13
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `test/test-8-fase-13`. **Cierra la Fase 13.**
+
+`e2e/fase-13.spec.ts`, tres casos independientes contra el stack real: la landing sobre un torneo publicado (esqueleto con la API demorada, «Más info» con el teclado, el arquero en 0 fuera del promedio y de las estadísticas pero en «Puntajes», «Máx» y «2°» con la leyenda, el recorrido descrito); WAFA y WAFL (alta de un animal desde la UI, ficha del torneo y recorrido del líder con los datos); y pagos (sin «Arqueros y pagos» en un torneo gratuito). Verdes en chromium a la primera.
+
+**Desvíos:** el torneo del caso 2 se arma por API con el animal dado de alta en la UI; el wizard con cara, distancia y animal ya lo cubren los tests de UI de `FE-69`. Detalle en `docs/TESTING.md` §6.
+**Tests:** 3 casos E2E nuevos, 30 s en local.
+
+---
+
 ## 2026-12-01 · `FE-64` — Cómo se leen los números: `%`, promedios y blancos
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/fe-64-explicaciones`; **textos aprobados por el autor el 2026-12-01** (decisión 9 de la Fase 13).
