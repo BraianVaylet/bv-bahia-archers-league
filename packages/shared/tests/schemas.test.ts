@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   AdminLoginSchema,
+  AnimalInputSchema,
   ArcherInputSchema,
   ArcherSelfRegisterSchema,
+  CARA_DE_CAMPO_INFO,
+  CARAS_DE_CAMPO,
   ChangePasswordSchema,
   CreateTournamentSchema,
   MAX_SIGNATURE_BYTES,
@@ -15,6 +18,8 @@ import {
   SyncBatchSchema,
   SyncOpSchema,
   TargetConfigSchema,
+  TIPO_DE_DISTANCIA_INFO,
+  TIPOS_DE_DISTANCIA,
   UpdateTournamentSchema,
 } from '../src/index.js';
 
@@ -232,6 +237,96 @@ describe('TargetConfigSchema', () => {
       TargetConfigSchema.safeParse({ index: 1, modality: 'sala', arrows: 2.5, description: null })
         .success,
     ).toBe(false);
+  });
+
+  /**
+   * `SH-20`, Fase 13: datos descriptivos del blanco. Opcionales —«sin indicar» es `null`— y cada
+   * uno de su modalidad: la cara y la distancia son de campo, el animal es de 3D. No cambian el
+   * puntaje ni el máximo (decisiones 3, 5 y 7).
+   */
+  describe('cara, distancia y animal (`SH-20`)', () => {
+    const campo = { index: 1, modality: 'campo', arrows: 3, description: null };
+    const tresD = { index: 2, modality: '3d', arrows: 2, description: null };
+
+    it('un blanco de campo acepta cara y tipo de distancia', () => {
+      const r = TargetConfigSchema.safeParse({
+        ...campo,
+        cara: 'triple',
+        tipoDeDistancia: 'desconocida',
+      });
+      expect(r.success && r.data).toMatchObject({ cara: 'triple', tipoDeDistancia: 'desconocida' });
+    });
+
+    it('sin indicarlos quedan en null: los torneos de antes siguen siendo válidos', () => {
+      const r = TargetConfigSchema.safeParse(tresD);
+      expect(r.success && r.data).toMatchObject({
+        cara: null,
+        tipoDeDistancia: null,
+        animalId: null,
+      });
+    });
+
+    it('rechaza una cara o una distancia fuera de la lista', () => {
+      expect(TargetConfigSchema.safeParse({ ...campo, cara: '20' }).success).toBe(false);
+      expect(TargetConfigSchema.safeParse({ ...campo, tipoDeDistancia: 'a ojo' }).success).toBe(
+        false,
+      );
+    });
+
+    it('un blanco 3D acepta el id de un animal, nunca su nombre', () => {
+      const r = TargetConfigSchema.safeParse({ ...tresD, animalId: OID });
+      expect(r.success && r.data.animalId).toBe(OID);
+      // El nombre lo escribe el servidor desde el catálogo (decisión 5): mandarlo es rechazado.
+      expect(
+        TargetConfigSchema.safeParse({ ...tresD, animal: { id: OID, nombre: 'Ciervo' } }).success,
+      ).toBe(false);
+      expect(TargetConfigSchema.safeParse({ ...tresD, animalId: { $ne: null } }).success).toBe(
+        false,
+      );
+    });
+
+    it.each([
+      ['una cara en un 3D', { ...tresD, cara: '40' }, 'cara'],
+      ['una distancia en un 3D', { ...tresD, tipoDeDistancia: 'conocida' }, 'tipoDeDistancia'],
+      ['un animal en un campo', { ...campo, animalId: OID }, 'animalId'],
+      ['un animal en 18 m', { ...campo, modality: 'sala', animalId: OID }, 'animalId'],
+    ])('rechaza %s, señalando el campo', (_caso, blanco, campoConError) => {
+      const r = TargetConfigSchema.safeParse(blanco);
+      expect(r.success).toBe(false);
+      expect(r.error?.issues.map((i) => i.path.join('.'))).toContain(campoConError);
+    });
+  });
+});
+
+describe('AnimalInputSchema (`SH-20`)', () => {
+  it('acepta un nombre y le saca los espacios del borde', () => {
+    const r = AnimalInputSchema.safeParse({ nombre: '  Ciervo  ' });
+    expect(r.success && r.data.nombre).toBe('Ciervo');
+  });
+
+  it('rechaza un nombre vacío o de más de 60 caracteres', () => {
+    expect(AnimalInputSchema.safeParse({ nombre: '   ' }).success).toBe(false);
+    expect(AnimalInputSchema.safeParse({ nombre: 'x'.repeat(61) }).success).toBe(false);
+  });
+
+  it('rechaza campos de más y operadores de Mongo', () => {
+    expect(AnimalInputSchema.safeParse({ nombre: 'Ciervo', activo: false }).success).toBe(false);
+    expect(AnimalInputSchema.safeParse({ nombre: { $ne: null } }).success).toBe(false);
+  });
+});
+
+describe('CARAS_DE_CAMPO y TIPOS_DE_DISTANCIA (`SH-20`)', () => {
+  it('cada opción tiene su rótulo para la pantalla', () => {
+    expect(CARAS_DE_CAMPO.map((c) => CARA_DE_CAMPO_INFO[c].label)).toEqual([
+      'Triple spot',
+      '40 cm',
+      '60 cm',
+      '80 cm',
+    ]);
+    expect(TIPOS_DE_DISTANCIA.map((t) => TIPO_DE_DISTANCIA_INFO[t].label)).toEqual([
+      'Distancia conocida',
+      'Distancia desconocida',
+    ]);
   });
 });
 

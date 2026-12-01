@@ -137,6 +137,33 @@ export const SCORING: Readonly<Record<Modality, ModalityConfig>> = {
   },
 };
 
+// ── Datos descriptivos del blanco (`SH-20`, Fase 13) ─────────────────────────
+//
+// Opcionales y sin efecto en el puntaje ni en el máximo: dicen qué hay en el puesto, no cuánto
+// vale una flecha. La cara y la distancia son de los blancos de campo; el animal, de los de 3D
+// (vive en un catálogo del admin, no acá). Ver `docs/DOMAIN_WA.md` §1, «Cara, distancia y animal».
+
+/** La cara de un blanco de campo: triple spot o una de diámetro único. */
+export const CARAS_DE_CAMPO = ['triple', '40', '60', '80'] as const;
+export type CaraDeCampo = (typeof CARAS_DE_CAMPO)[number];
+
+export const CARA_DE_CAMPO_INFO: Readonly<Record<CaraDeCampo, { readonly label: string }>> = {
+  triple: { label: 'Triple spot' },
+  '40': { label: '40 cm' },
+  '60': { label: '60 cm' },
+  '80': { label: '80 cm' },
+};
+
+/** Si el arquero sabe a qué distancia tira (marcada) o la tiene que estimar. */
+export const TIPOS_DE_DISTANCIA = ['conocida', 'desconocida'] as const;
+export type TipoDeDistancia = (typeof TIPOS_DE_DISTANCIA)[number];
+
+export const TIPO_DE_DISTANCIA_INFO: Readonly<Record<TipoDeDistancia, { readonly label: string }>> =
+  {
+    conocida: { label: 'Distancia conocida' },
+    desconocida: { label: 'Distancia desconocida' },
+  };
+
 /** Rango de flechas por blanco que el admin puede configurar. */
 export const MIN_ARROWS_PER_TARGET = 1;
 export const MAX_ARROWS_PER_TARGET = 12;
