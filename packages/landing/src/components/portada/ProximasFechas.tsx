@@ -121,6 +121,11 @@ export function ProximasFechas({
       ) : (
         <RotuloDeSeccion titulo="Próximas fechas" cantidad={todas.length} />
       )}
+      {/* `FE-66`: qué es la sección y qué se puede hacer desde acá. */}
+      <p className={cn('max-w-[640px] text-[var(--ink-muted)]', enPortada && '-mt-3')}>
+        Las fechas que vienen. Si el club abrió la preinscripción, se hace desde la tarjeta de cada
+        una.
+      </p>
 
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {lista.map((t) => (

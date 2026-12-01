@@ -19,6 +19,7 @@ import {
 import type { CSSProperties, ReactNode } from 'react';
 import { fichasDelSet, torneosDeLaPortada } from '../../lib/portada.js';
 import type { Recurso } from '../../lib/useRecurso.js';
+import { MasInfo } from '../MasInfo.js';
 import { Cargando, EnlaceInterno, Fallo } from '../ui.js';
 
 /** Contenedor de cada sección: el ancho del encabezado y del pie. */
@@ -44,24 +45,28 @@ export function TituloDeSeccion({
 
 // ── Cómo se juega ────────────────────────────────────────────────────────────
 
+/**
+ * `FE-66`: cada paso dice lo esencial en una o dos líneas; el detalle va en «Más info». Lo
+ * visible tiene que entrar en dos renglones a 360 px.
+ */
 const PASOS = [
   {
     n: '01',
-    titulo: 'Un recorrido multitarget',
-    texto:
-      'Cada fecha consta de un circuito en el predio que puede contar con blancos a 18 m, aire libre, campo y 3D. Cada blanco puntúa según la modalidad.',
+    titulo: 'Un recorrido, cuatro modalidades',
+    texto: 'Cada fecha es un circuito por el predio con blancos de 18 m, aire libre, campo y 3D.',
+    mas: 'Cada blanco puntúa con la cara de su modalidad: un 10 en 18 m no es lo mismo que en 3D. El puntaje máximo de una fecha es la suma de los máximos de sus blancos, y cambia de una fecha a otra.',
   },
   {
     n: '02',
-    titulo: 'En patrullas con doble planilla',
-    texto:
-      'Grupos de 2 a 4 arqueros. El líder anota los puntajes desde la app, el arquero más novato anota en la planilla física. La planilla física es la fuente de verdad.',
+    titulo: 'En patrullas, con doble planilla',
+    texto: 'Grupos de 2 a 4 arqueros recorren juntos y anotan cada blanco en la app y en papel.',
+    mas: 'El líder de la patrulla carga los puntajes en el celular y el arquero con menos experiencia los anota en la planilla de papel. Si no coinciden, manda la planilla. Al terminar el recorrido, cada arquero firma su tarjeta.',
   },
   {
     n: '03',
     titulo: 'Ranking por categoría',
-    texto:
-      'Suman las mejores fechas de la temporada, normalizadas para comparar recorridos distintos.',
+    texto: 'Cuenta el promedio de tus mejores fechas de la temporada, en porcentaje.',
+    mas: 'Cada fecha se mide en porcentaje —tu puntaje sobre el máximo de esa fecha— porque los recorridos son distintos. Promediar las mejores fechas premia tirar bien seguido más que un solo día bueno.',
   },
 ] as const;
 
@@ -79,6 +84,9 @@ export function ComoSeJuega() {
             <span className="font-mono text-xs text-[var(--ink-muted)]">{p.n}</span>
             <h3 className="mt-2 mb-1 text-h3">{p.titulo}</h3>
             <p className="text-[15px] text-[var(--ink-muted)]">{p.texto}</p>
+            <MasInfo>
+              <p>{p.mas}</p>
+            </MasInfo>
           </li>
         ))}
       </ol>
@@ -109,6 +117,10 @@ export function SeccionTorneos({
         nivel={false}
       />
       <TituloDeSeccion id="torneos">Torneos</TituloDeSeccion>
+      <p className="-mt-3 mb-6 max-w-[640px] text-[var(--ink-muted)]">
+        Las fechas de esta temporada. Entrá a una para ver sus resultados, sus patrullas y sus
+        estadísticas.
+      </p>
 
       {torneos.estado === 'cargando' ? (
         <Cargando texto="Cargando las fechas…" forma="tarjetas" filas={3} />
@@ -172,6 +184,10 @@ export function Modalidades() {
     >
       <RotuloDeSeccion titulo="Modalidades" nivel={false} />
       <TituloDeSeccion id="modalidades">Cuatro escenarios, un recorrido</TituloDeSeccion>
+      <p className="-mt-3 mb-6 max-w-[640px] text-[var(--ink-muted)]">
+        Un mismo torneo mezcla blancos de las cuatro modalidades. Cada una tiene su cara y sus
+        valores de flecha.
+      </p>
 
       <ul className="grid grid-cols-2 gap-4 min-[760px]:grid-cols-4">
         {MODALIDADES.map(({ modality, nombre, texto }) => {
