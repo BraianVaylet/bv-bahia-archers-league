@@ -1004,6 +1004,77 @@ describe('TournamentPage', () => {
     expect(filas[1]?.textContent).toMatch(/Gómez/);
   });
 
+  /**
+   * Pedido del autor, 2026-12-01: una medalla al lado del nombre de los tres primeros de cada
+   * categoría, para ver de un vistazo quién quedó en el podio. Un empate comparte la medalla.
+   */
+  it('los tres primeros de cada categoría llevan su medalla al lado del nombre', async () => {
+    const r = (lastName: string, total: number, category = 'raso') => ({
+      firstName: 'X',
+      lastName,
+      category,
+      total,
+      normalizedPct: total,
+      firstRingCount: 1,
+      secondRingCount: 1,
+      mCount: 0,
+    });
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: {
+          tournament: detalle({
+            results: [
+              r('Cuarto', 30),
+              r('Primero', 50),
+              r('SegundoA', 45),
+              r('SegundoB', 45),
+              r('Quinto', 20),
+              r('Solo', 40, 'longbow'),
+            ],
+          }),
+        },
+      }),
+    });
+    renderDetalle();
+
+    const medallaDe = (podio: HTMLElement, apellido: string) =>
+      within(podio).getByText(new RegExp(apellido)).closest('tr')?.querySelector('[data-medalla]')
+        ?.textContent ?? null;
+
+    const raso = await screen.findByTestId('podio-raso');
+    expect(medallaDe(raso, 'Primero')).toBe('🏅');
+    // Empatados en el 2°: los dos con plata, y el siguiente es el 4°, sin medalla.
+    expect(medallaDe(raso, 'SegundoA')).toBe('🥈');
+    expect(medallaDe(raso, 'SegundoB')).toBe('🥈');
+    expect(medallaDe(raso, 'Cuarto')).toBeNull();
+    expect(medallaDe(raso, 'Quinto')).toBeNull();
+    // Cada categoría tiene su podio.
+    expect(medallaDe(screen.getByTestId('podio-longbow'), 'Solo')).toBe('🏅');
+  });
+
+  it('el bronce va al tercero', async () => {
+    const r = (lastName: string, total: number) => ({
+      firstName: 'X',
+      lastName,
+      category: 'raso',
+      total,
+      normalizedPct: total,
+      firstRingCount: 1,
+      secondRingCount: 1,
+      mCount: 0,
+    });
+    servidor({
+      '/api/public/tournaments/t1': () => ({
+        json: { tournament: detalle({ results: [r('Uno', 50), r('Dos', 40), r('Tres', 30)] }) },
+      }),
+    });
+    renderDetalle();
+
+    const raso = await screen.findByTestId('podio-raso');
+    const medallas = [...raso.querySelectorAll('[data-medalla]')].map((m) => m.textContent);
+    expect(medallas).toEqual(['🏅', '🥈', '🥉']);
+  });
+
   // De los resultados se entra a cada arquero para ver flecha por flecha qué
   // sacó. El enlace usa el id de la participación que manda el servidor.
   it('cada arquero del podio lleva a su tarjeta de puntajes', async () => {
