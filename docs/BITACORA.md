@@ -24,6 +24,9 @@ Cada arquero de la patrulla muestra su letra (`A`, `B`, `C`, `D`) en WAFL (cada 
 **Desvíos:** ver los `[x]` de `FE-78` y `FE-79` en el plan. El detalle público suma `position` a cada arquero (en proceso y publicado; la próxima fecha sigue sin unidad ni lado).
 **Encontrado y arreglado (`FE-81`, aprobado por el autor):** el editor de patrullas de WAFA partía los turnos siempre de a dos. Una patrulla de tres del armado automático (un recurvo y dos compuestos) se abría con un turno mezclado, un aviso `H2` falso y, si se guardaba, con los turnos cambiados. Ahora el borrador respeta los turnos del servidor y, al reacomodar, los recalcula con `cuantosEnElPrimerTurno` (la misma regla del armado: cada turno, una categoría).
 **Tests:** shared +11 (`letras.test.ts`; los de patrullas armadas se vieron fallar rompiendo la función a propósito); app: letras en WAFL (patrulla de tres → `A C D`), letras y turnos en WAFA, la patrulla de tres del armado sin aviso, `H2` real en una patrulla de cuatro; landing: letras ordenadas; API: lista blanca del detalle en proceso con `unit` y `position`.
+
+---
+
 ## 2026-12-01 · Ajuste — Etiquetas cortas en la tarjeta del celular
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado, en la rama `landing/etiquetas-celular`. Pedido del autor, mirando producción en el celular.
