@@ -133,6 +133,8 @@ Desde `FE-62` (2026-11-30): el resumen suma el **promedio de su categoría** en 
 
 Desde `FE-76` (2026-12-01): el gráfico suma una **segunda línea con el promedio de su categoría en cada blanco** —el mismo número de «Cada blanco, por categoría» en «Estadísticas»—, continua y en tinta apagada, cortada en un blanco que nadie de la categoría tiró. La descripción para lector de pantalla dice en cuántos blancos quedó por arriba, y la tabla plegada suma las columnas de la categoría y la «Diferencia» («▲ 6.67 arriba»). La respuesta suma `categoriaPorBlanco`: sólo número de blanco y promedio, nunca el puntaje de otro arquero (`BE-42`). «Ver los datos» se ve como un botón (`FE-75`).
 
+Desde 2026-12-01 (pedido del autor), **cada blanco dice qué se tiró**: el animal del 3D, o la cara y la distancia del campo, y la descripción libre (`queSeTiroEnElBlanco`), para que el arquero asocie el número con lo que recuerda. Va en «Flechas por blanco» de la tarjeta (la respuesta suma `targets`, los mismos datos del detalle público) y, en «Estadísticas», debajo de la modalidad en cada tabla y en el más fácil y el más difícil.
+
 - Cada flecha lleva su token. Si el token no dice lo que vale —`X` vale 10, `M` vale 0— el valor va debajo; si ya lo dice (`9`), no se repite.
 - Un blanco donde al arquero no se le cargó nada dice «Sin puntaje»: **no es un cero**. Un blanco tirado todo a `M` sí vale cero, y muestra sus flechas.
 - Los valores y los totales los deriva el servidor desde los tokens y la modalidad **de cada blanco** (`armarTarjetaDePuntajes`, en `@bal/shared`). La landing no calcula nada.

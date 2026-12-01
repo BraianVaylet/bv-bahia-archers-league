@@ -14,6 +14,17 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · Ajuste — Qué se tiró en cada blanco, en la tarjeta y en las estadísticas
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/blancos-descritos-en-estadisticas`. Pedido del autor: que el arquero pueda asociar el número de blanco con lo que recuerda del recorrido.
+
+En la tarjeta del arquero, cada blanco de «Flechas por blanco» dice qué se tiró —el animal, o la cara y la distancia, y la descripción— en su propio renglón. En «Estadísticas» del torneo, lo mismo debajo de la modalidad en cada tabla y en el más fácil y el más difícil.
+
+**Decisiones:** un solo texto, `queSeTiroEnElBlanco` (`@bal/shared`), que suma la descripción libre a `datosDelBlanco`: en los torneos de antes de `SH-20` el animal iba en la descripción. Si la descripción repite el animal, no se repite. La tarjeta suma `targets` por lista blanca (los mismos datos del detalle público, del animal sólo el nombre); las estadísticas lo toman del detalle, que ya está, por un contexto. Todo texto largo va en su propio renglón y se parte: a 360 px la página no scrollea de costado.
+**Tests:** shared +5, API +1 (lista blanca de `targets`), landing +3 (la tarjeta con y sin el dato; tablas y extremos). Capturas a 360 px con nombres largos y `scrollWidth` ≤ 360 en las dos pantallas.
+
+---
+
 ## 2026-12-01 · Ajuste — Tres accesos en el hero del celular y las explicaciones de la tarjeta juntas
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/hero-y-explicaciones`. Pedido del autor.

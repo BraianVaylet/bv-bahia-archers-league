@@ -20,6 +20,7 @@ import {
   extremosDelRecorrido,
   type Modality,
   type PctDeBlanco,
+  queSeTiroEnElBlanco,
   SCORING,
 } from '@bal/shared';
 import {
@@ -31,7 +32,7 @@ import {
   GraficoDeTorta,
   ICONO_DE_MODALIDAD,
 } from '@bal/ui';
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type CSSProperties, createContext, type ReactNode, useContext, useState } from 'react';
 import {
   BlancoFacilODificil,
   ComoSePromedia,
@@ -51,11 +52,13 @@ export function PanelDeEstadisticas({ torneo }: { readonly torneo: TorneoDetalle
   return (
     <div className="flex flex-col gap-10">
       {publicado ? (
-        <EstadisticasDePuntaje
-          key={intento}
-          torneoId={torneo.id}
-          onReintentar={() => setIntento((n) => n + 1)}
-        />
+        <QueSeTiro.Provider value={queSeTiroPorBlanco(torneo)}>
+          <EstadisticasDePuntaje
+            key={intento}
+            torneoId={torneo.id}
+            onReintentar={() => setIntento((n) => n + 1)}
+          />
+        </QueSeTiro.Provider>
       ) : (
         <p className="rounded-[var(--radius-md)] border p-3 text-sm text-[var(--ink-muted)]">
           Las estadísticas de puntaje se ven cuando el torneo se publica.
@@ -67,6 +70,22 @@ export function PanelDeEstadisticas({ torneo }: { readonly torneo: TorneoDetalle
 }
 
 // ── Estadísticas de puntaje (`FE-60`) ────────────────────────────────────────
+
+/**
+ * Qué se tiró en cada blanco, por número (pedido del autor, 2026-12-01): las estadísticas traen
+ * sólo número y modalidad; el animal, la cara y la descripción salen del detalle, que ya está. En un
+ * contexto para no pasarlo por cada sección.
+ */
+const QueSeTiro = createContext<ReadonlyMap<number, string>>(new Map());
+
+function queSeTiroPorBlanco(torneo: TorneoDetalle): ReadonlyMap<number, string> {
+  return new Map(
+    torneo.targets.flatMap((b) => {
+      const que = queSeTiroEnElBlanco(b);
+      return que ? [[b.index, que] as const] : [];
+    }),
+  );
+}
 
 function EstadisticasDePuntaje({
   torneoId,
@@ -298,6 +317,7 @@ function Extremo({
   readonly b: BlancoTirado;
   readonly testid: string;
 }) {
+  const que = useContext(QueSeTiro).get(b.index);
   return (
     <div className="flex flex-col gap-1" data-testid={testid}>
       <dt className="text-xs text-[var(--ink-muted)]">{rotulo}</dt>
@@ -305,6 +325,12 @@ function Extremo({
         <span className="font-semibold">Blanco {b.index}</span>
         <ChipModalidad modality={b.modality} compacto />
         <span className="font-mono tabular-nums">{b.pct}%</span>
+        {/* Su propio renglón (`basis-full`): un nombre largo no separa el % del blanco. */}
+        {que && (
+          <span className="basis-full min-w-0 break-words text-sm text-[var(--ink-muted)]">
+            {que}
+          </span>
+        )}
       </dd>
     </div>
   );
@@ -335,6 +361,7 @@ function Extremos({
 
 /** La tabla con los datos del gráfico, para quien no lee gráficos. */
 function DatosDeBlancos({ blancos }: { readonly blancos: readonly PctDeBlanco[] }) {
+  const queSeTiro = useContext(QueSeTiro);
   return (
     <VerLosDatos>
       <table className="w-full max-w-sm border-collapse">
@@ -358,7 +385,15 @@ function DatosDeBlancos({ blancos }: { readonly blancos: readonly PctDeBlanco[] 
           {blancos.map((b) => (
             <tr key={b.index} className="border-b">
               <td className="py-1 pr-2 tabular-nums">{b.index}</td>
-              <td className="py-1 pr-2">{SCORING[b.modality].label}</td>
+              <td className="py-1 pr-2">
+                {SCORING[b.modality].label}
+                {/* Qué se tiró, debajo: para asociar el número con lo que se recuerda. */}
+                {queSeTiro.get(b.index) && (
+                  <span className="block break-words text-xs text-[var(--ink-muted)]">
+                    {queSeTiro.get(b.index)}
+                  </span>
+                )}
+              </td>
               <td className="py-1 pr-2 text-right font-mono tabular-nums">
                 {b.pct === null ? '—' : `${b.pct}%`}
               </td>

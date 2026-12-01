@@ -241,6 +241,43 @@ describe('ScorecardPage', () => {
     expect(blancos[1]).toHaveTextContent('Blanco 2');
   });
 
+  /** Pedido del autor, 2026-12-01: qué se tiró en cada blanco, para asociarlo con el recuerdo. */
+  it('cada blanco dice qué se tiró: el animal, o la cara, la distancia y la descripción', async () => {
+    respuestas[RUTA] = {
+      json: tarjeta({
+        targets: [
+          {
+            index: 1,
+            modality: '3d',
+            description: null,
+            cara: null,
+            tipoDeDistancia: null,
+            animal: { nombre: 'Ciervo' },
+          },
+          {
+            index: 2,
+            modality: 'sala',
+            description: 'Bajo el sauce',
+            cara: null,
+            tipoDeDistancia: null,
+            animal: null,
+          },
+        ],
+      }),
+    };
+    renderTarjeta();
+
+    expect(await screen.findByTestId('blanco-1')).toHaveTextContent('Ciervo');
+    expect(screen.getByTestId('blanco-2')).toHaveTextContent('Bajo el sauce');
+  });
+
+  it('una respuesta vieja sin los blancos descritos se ve como antes', async () => {
+    respuestas[RUTA] = { json: tarjeta() };
+    renderTarjeta();
+
+    expect((await screen.findByTestId('blanco-1')).querySelector('[data-que-se-tiro]')).toBeNull();
+  });
+
   it('muestra cada flecha y su valor, y el total del blanco', async () => {
     respuestas[RUTA] = { json: tarjeta() };
     renderTarjeta();

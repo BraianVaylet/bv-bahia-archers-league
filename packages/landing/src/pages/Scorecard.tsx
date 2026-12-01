@@ -13,12 +13,14 @@
  */
 
 import {
+  type BlancoDescrito,
   type BowCategory,
   CATEGORY_INFO,
   type ComparacionConLaCategoria,
   conPromedioDeCategoria,
   formatearFecha,
   type Modality,
+  queSeTiroEnElBlanco,
   type ResumenDeAnillos,
   type ResumenDeTarjeta,
   resumenDeTarjeta,
@@ -76,6 +78,11 @@ interface Tarjeta extends TarjetaDePuntajes {
   readonly categoria?: ComparacionConLaCategoria;
   /** El % de su categoría en cada blanco (`BE-42`): la línea del gráfico. Opcional, como el anterior. */
   readonly categoriaPorBlanco?: readonly { readonly index: number; readonly pct: number | null }[];
+  /** Qué se tiró en cada blanco (animal, cara, descripción). Opcional: una respuesta vieja no lo trae. */
+  readonly targets?: readonly (BlancoDescrito & {
+    readonly index: number;
+    readonly description?: string | null;
+  })[];
 }
 
 /** «▲ 6.67 arriba», «▼ 3 abajo», «igual»: la diferencia en puntos de porcentaje, con palabras. */
@@ -170,7 +177,14 @@ function CajaDeFlecha({ flecha }: { readonly flecha: Flecha }) {
   );
 }
 
-function Blanco({ fila }: { readonly fila: TarjetaDePuntajes['rows'][number] }) {
+function Blanco({
+  fila,
+  queSeTiro,
+}: {
+  readonly fila: TarjetaDePuntajes['rows'][number];
+  /** «Ciervo», «Triple spot · Distancia desconocida»: para asociar el número con el recuerdo. */
+  readonly queSeTiro?: string | null | undefined;
+}) {
   return (
     <li
       className={cn(clasesDeTarjeta(), 'flex flex-col gap-2')}
@@ -187,6 +201,13 @@ function Blanco({ fila }: { readonly fila: TarjetaDePuntajes['rows'][number] }) 
           <span className="text-sm text-[var(--ink-muted)]"> / {fila.maxTotal}</span>
         </span>
       </div>
+
+      {/* Su propio renglón: un nombre largo se parte acá y no empuja el puntaje ni las flechas. */}
+      {queSeTiro && (
+        <p data-que-se-tiro className="-mt-1 break-words text-sm text-[var(--ink-muted)]">
+          {queSeTiro}
+        </p>
+      )}
 
       {fila.arrows ? (
         <ol aria-label="Flechas" className="flex flex-wrap gap-1.5">
@@ -398,6 +419,8 @@ export function ScorecardPage() {
 
   const t = resultado.datos.scorecard;
   const resumen = resumenDeTarjeta(t.rows, t.startTargetIndex);
+  // Qué se tiró en cada blanco, por número. Una respuesta vieja sin `targets` no muestra nada.
+  const queSeTiroDe = new Map((t.targets ?? []).map((b) => [b.index, queSeTiroEnElBlanco(b)]));
   const modalidades = [...new Set(t.rows.map((f) => f.modality))];
   const conX = modalidades.some((m) => SCORING[m].hasX);
 
@@ -469,7 +492,7 @@ export function ScorecardPage() {
 
         <ol className="flex flex-col gap-2">
           {t.rows.map((fila) => (
-            <Blanco key={fila.index} fila={fila} />
+            <Blanco key={fila.index} fila={fila} queSeTiro={queSeTiroDe.get(fila.index)} />
           ))}
         </ol>
       </section>
