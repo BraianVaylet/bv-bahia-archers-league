@@ -99,7 +99,7 @@ export function Hero({
     <section
       data-testid="hero"
       aria-labelledby="titular"
-      className="ribete-club relative overflow-hidden bg-[var(--monte)] text-[var(--monte-ink)]"
+      className="ribete-club relative overflow-clip bg-[var(--monte)] text-[var(--monte-ink)]"
     >
       <AnillosDeFondo className="w-[560px] h-[560px] -right-[260px] -top-[140px] min-[760px]:w-[900px] min-[760px]:h-[900px] min-[760px]:-top-[200px]" />
 
@@ -181,14 +181,24 @@ export function Hero({
               Decorativa: el titular dice de qué se trata. `width`/`height` y `height:auto`: sin
               dimensiones el texto salta cuando la imagen llega, y con señal mala eso pasa siempre.
             */}
-            <img
-              src={foto}
-              alt=""
-              width={1120}
-              height={630}
-              loading="eager"
-              className="block w-full h-auto aspect-[4/3] min-[760px]:aspect-[4/3.2] object-cover object-right rounded-[var(--radius-lg)]"
-            />
+            {/*
+              `parallax-portada` (pedido del autor, 2026-12-01): la foto se desliza más lento que la
+              página. El contenedor recorta y da la proporción; la tarjeta queda afuera, sin recortar.
+              CSS en `styles/index.css`.
+            */}
+            <div
+              className="parallax-portada aspect-[4/3] min-[760px]:aspect-[4/3.2] overflow-clip rounded-[var(--radius-lg)]"
+              data-testid="foto-portada"
+            >
+              <img
+                src={foto}
+                alt=""
+                width={1120}
+                height={630}
+                loading="eager"
+                className="block size-full object-cover object-right"
+              />
+            </div>
             {tarjeta(true)}
           </div>
         ) : null}

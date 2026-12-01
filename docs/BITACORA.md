@@ -14,6 +14,24 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-01 · Ajuste — La foto del hero en parallax
+
+**Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/hero-parallax`. Pedido del autor («img-auto-paralax»).
+
+La foto del hero se mueve más lento que la página al scrollear. Agrandada un 16 %, se desliza ±7 % mientras su contenedor cruza la pantalla, así nunca asoma un borde vacío.
+
+**Decisiones:**
+- **CSS puro y no el web component.** El autor nombró `img-auto-parallax` (antfu). Se descartó por ahora, con su acuerdo, por dos motivos:
+  - Se publicó el 2026-11-30 y ya tenía seis versiones al día siguiente; la regla del proyecto pide dos semanas antes de sumar una dependencia.
+  - Calcula la profundidad con un modelo en el dispositivo (`onnxruntime-web`, 24,8 MB desempaquetado), que cada visitante bajaría para la imagen principal de la landing.
+  - Se puede retomar cuando tenga dos semanas y una versión estable.
+- **Mejora progresiva:** `@supports ((animation-timeline: view()) and (animation-range: entry))` y sin script de respaldo, porque es decorativo. Con movimiento reducido no hay animación: se activa dentro de `prefers-reduced-motion: no-preference`. Solo anima `transform`. La landing queda en 101,6 de 120 KB de JS; el CSS suma unos 0,2 KB.
+- **`overflow-clip` en el hero:** con `overflow-hidden`, el `<section>` del hero pasaba a ser el contenedor de scroll de la `view-timeline`, y la foto no se movía nunca. Recorta igual. Lo vigila `e2e/parallax-portada.spec.ts`.
+
+**Tests:** landing 239. E2E nuevo: la foto se mueve al scrollear, no hay scroll de costado a 360 px y con movimiento reducido queda quieta.
+
+---
+
 ## 2026-12-01 · Ajuste — «Ver resultados y rankings» con la tarjeta de los roles
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `app/puerta-ver-resultados`. Pedido del autor.
@@ -25,6 +43,9 @@ En la puerta `/app`, la salida a la landing deja de ser un enlace verde con flec
 - **Los logins no cambian:** los dos logins siguen con `VolverALaLiga`, porque el pedido era para la puerta.
 
 **Tests:** app 832; el test de la puerta pasó a exigir la piel de tarjeta y el `href` a la landing, y se vio fallar primero. La puerta pesa 90,29 KB de JS, con un tope de 91 KB: queda poco margen. Capturas a 360 px en claro y oscuro.
+
+---
+
 ## 2026-12-01 · Ajuste — «Arena» en la fila de las pestañas del torneo
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/arena-en-pestanas`. Pedido del autor.
