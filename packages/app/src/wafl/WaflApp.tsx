@@ -10,6 +10,7 @@
 
 import { Cargando, useTituloDePagina } from '@bal/ui';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { marcarSesionActiva } from '../components/sesionActiva.js';
 import { useSalidaBloqueada } from '../components/useSalidaBloqueada.js';
 import { A_LA_LANDING } from '../components/VolverALaLiga.js';
 import type { BundleTarget, StoredBundle } from '../offline/db.js';
@@ -65,9 +66,39 @@ function TorneoFinalizado() {
   );
 }
 
+/**
+ * La sesión del líder, **en memoria del módulo** para que sobreviva a que `WaflApp` se desmonte.
+ *
+ * Atrás del sistema puede sacar al líder a la puerta aunque `useSalidaBloqueada` lo intente (ver
+ * `sesionActiva.ts`); la puerta lo manda de vuelta, pero con el `useState` solo el bundle se
+ * perdía y volvía el login. Dura lo que la página: recargar sigue pidiendo entrar de nuevo,
+ * como siempre. `cerrado` recuerda que la patrulla ya cerró el circuito.
+ */
+let sesionEnMemoria: { bundle: StoredBundle; cerrado: boolean } | undefined;
+
+/** Sólo para los tests: la sesión vive en memoria del módulo, o sea entre tests. */
+export function olvidarSesionParaTests(): void {
+  sesionEnMemoria = undefined;
+}
+
 export function WaflApp() {
-  const [bundle, setBundle] = useState<StoredBundle>();
-  const [vista, setVista] = useState<Vista>({ nombre: 'circuito' });
+  const [bundle, setBundle] = useState<StoredBundle | undefined>(() => sesionEnMemoria?.bundle);
+  const [vista, setVista] = useState<Vista>(() =>
+    sesionEnMemoria?.cerrado ? { nombre: 'cerrado' } : { nombre: 'circuito' },
+  );
+
+  /** El líder entró: se recuerda para el resto de la vida de la página. */
+  const entrar = (nuevo: StoredBundle) => {
+    sesionEnMemoria = { bundle: nuevo, cerrado: false };
+    marcarSesionActiva('wafl');
+    setBundle(nuevo);
+  };
+
+  /** La patrulla cerró el circuito: si la app se vuelve a montar, sigue cerrado. */
+  const alCerrarse = () => {
+    if (sesionEnMemoria) sesionEnMemoria = { ...sesionEnMemoria, cerrado: true };
+    setVista({ nombre: 'cerrado' });
+  };
 
   /**
    * Los disparadores de sincronización arrancan con la app.
@@ -94,10 +125,12 @@ export function WaflApp() {
    */
   useSalidaBloqueada(bundle !== undefined);
 
-  if (!bundle) return <LoginPage onEntro={setBundle} />;
+  if (!bundle) return <LoginPage onEntro={entrar} />;
 
   const cerrarSesion = async () => {
     await logout();
+    sesionEnMemoria = undefined;
+    marcarSesionActiva(null);
     setBundle(undefined);
     setVista({ nombre: 'circuito' });
   };
@@ -121,11 +154,7 @@ export function WaflApp() {
     case 'resultados':
       return (
         <Suspense fallback={<Cargando texto="Abriendo los resultados…" />}>
-          <ResultsPage
-            bundle={bundle}
-            onVolver={alCircuito}
-            onCerrado={() => setVista({ nombre: 'cerrado' })}
-          />
+          <ResultsPage bundle={bundle} onVolver={alCircuito} onCerrado={alCerrarse} />
         </Suspense>
       );
 

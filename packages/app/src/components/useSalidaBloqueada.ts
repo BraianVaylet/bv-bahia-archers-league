@@ -14,6 +14,9 @@
  * **No usa `beforeunload`.** Ese aviso lo dispara también recargar la página,
  * que es lo que un líder hace cuando algo se ve raro; un diálogo del navegador
  * ahí asusta más de lo que evita. Y en un celular a veces ni se muestra.
+ *
+ * **No alcanza por sí solo en Android:** Chrome puede saltear la entrada centinela y dejar caer
+ * Atrás en la puerta; ver `sesionActiva.ts`, que es lo que hace inofensivo ese caso.
  */
 
 import { useEffect } from 'react';

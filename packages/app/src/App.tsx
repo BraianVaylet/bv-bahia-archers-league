@@ -18,10 +18,11 @@ import {
   useTituloDePagina,
 } from '@bal/ui';
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { InstalarApp } from './components/InstalarApp.js';
 import { NavegacionAccesible } from './components/NavegacionAccesible.js';
 import { RegistroDeVersion } from './components/registroDeVersion.js';
+import { sesionActiva } from './components/sesionActiva.js';
 import { TarjetaDeRol } from './components/TarjetaDeRol.js';
 import { Screen } from './components/ui.js';
 import { A_LA_LANDING } from './components/VolverALaLiga.js';
@@ -66,6 +67,12 @@ const BASENAME = '/app';
  */
 function Elegir() {
   useTituloDePagina();
+
+  // Atrás del sistema puede caer acá aun con sesión abierta (ver `sesionActiva.ts`): se vuelve a
+  // la app que la tiene, en vez de dejar al líder o al admin frente a una puerta que no pidió.
+  const activa = sesionActiva();
+  if (activa) return <Navigate to={`/${activa}`} replace />;
+
   return (
     <div className="grid min-[760px]:grid-cols-2 min-[760px]:min-h-[calc(100dvh_-_var(--reserva-aviso-de-ambiente))]">
       <aside className="ribete-club relative overflow-hidden bg-[var(--monte)] text-[var(--monte-ink)] flex flex-col justify-between gap-8 px-4 pt-6 pb-8 min-[760px]:p-12">
