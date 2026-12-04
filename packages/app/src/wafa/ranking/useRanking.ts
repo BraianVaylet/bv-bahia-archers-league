@@ -6,11 +6,12 @@
  */
 
 import { useCarga } from '@bal/cliente';
-import { useEffect, useState } from 'react';
+import { esTexto, useFiltroRecordado } from '@bal/ui';
+import { useEffect } from 'react';
 import { conSenal, cuerpo, rpc } from '../../lib/rpc.js';
 
 export function useRanking() {
-  const [elegida, setElegida] = useState('');
+  const [elegida, setElegida] = useFiltroRecordado('wafa:ranking:temporada', '', esTexto);
 
   const cargaTemporadas = useCarga(
     async (signal) => (await cuerpo(rpc.publico.seasons.$get(undefined, conSenal(signal)))).seasons,
@@ -23,8 +24,11 @@ export function useRanking() {
 
   // La primera es la más reciente: el servidor las ordena por fecha.
   useEffect(() => {
-    if (cargaTemporadas.datos) setElegida(cargaTemporadas.datos[0]?.id ?? '');
-  }, [cargaTemporadas.datos]);
+    const lista = cargaTemporadas.datos;
+    if (!lista) return;
+    // Una temporada recordada que sigue en la lista se respeta; si no, la más reciente.
+    if (elegida === '' || !lista.some((t) => t.id === elegida)) setElegida(lista[0]?.id ?? '');
+  }, [cargaTemporadas.datos, elegida, setElegida]);
 
   const cargaRanking = useCarga(
     async (signal) => {

@@ -201,4 +201,20 @@ test('fase 11: anillos en el torneo, tarjeta por modalidad y sección «Arqueros
     }
     expect(listado).not.toContain(nunca);
   });
+
+  await test.step('«Arqueros»: el filtro de categoría sobrevive a abrir una ficha y volver', async () => {
+    await page.goto('/arqueros');
+    await page.getByRole('combobox', { name: 'Categoría' }).selectOption('raso');
+
+    await page.getByRole('link', { name: new RegExp(conSegundo.lastName) }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(conSegundo.lastName);
+    await page.getByRole('link', { name: '← Arqueros' }).click();
+    await expect(page).toHaveURL(/\/arqueros$/);
+
+    await expect(page.getByRole('combobox', { name: 'Categoría' })).toHaveValue('raso');
+    const tarjetas = page.locator('[data-testid^="arquero-"]');
+    await expect(tarjetas.filter({ hasText: conSegundo.lastName })).toHaveCount(1);
+    // Todas las que se listan son de la categoría elegida.
+    await expect(tarjetas.filter({ hasNotText: 'Raso' })).toHaveCount(0);
+  });
 });

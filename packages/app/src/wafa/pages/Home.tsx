@@ -16,6 +16,7 @@ import {
 } from '@bal/shared';
 import {
   Cargando,
+  esBooleano,
   ICONO_DE_MODALIDAD,
   type Icono,
   IconoAgregar,
@@ -24,6 +25,7 @@ import {
   IconoPodio,
   RotuloDeSeccion,
   TarjetaDeTorneo,
+  useFiltroRecordado,
   useTituloDePagina,
 } from '@bal/ui';
 import { useState } from 'react';
@@ -119,7 +121,11 @@ export function HomePage({ onSalir }: { readonly onSalir: () => void }) {
   );
   const torneos = carga.datos;
   const error = carga.error;
-  const [verArchivados, setVerArchivados] = useState(false);
+  const [verArchivados, setVerArchivados] = useFiltroRecordado(
+    'wafa:inicio:archivados',
+    false,
+    esBooleano,
+  );
   const archivados = torneos?.filter((t) => t.archived).length ?? 0;
   const hayArchivados = archivados > 0;
 

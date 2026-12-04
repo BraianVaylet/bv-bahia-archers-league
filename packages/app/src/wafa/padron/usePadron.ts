@@ -7,18 +7,36 @@
  */
 
 import { useCarga } from '@bal/cliente';
-import type { BowCategory } from '@bal/shared';
-import { useState } from 'react';
+import { BOW_CATEGORIES, type BowCategory } from '@bal/shared';
+import { esBooleano, esTexto, esUnoDe, useFiltroRecordado } from '@bal/ui';
 import { conSenal, cuerpo, rpc } from '../../lib/rpc.js';
 import type { ArcherRow } from './tipos.js';
 
+const esCategoriaOVacia = esUnoDe<BowCategory | ''>(['', ...BOW_CATEGORIES]);
+
 export function usePadron() {
-  const [busqueda, setBusqueda] = useState('');
-  const [verArchivados, setVerArchivados] = useState(false);
-  const [verPendientes, setVerPendientes] = useState(false);
-  const [categoria, setCategoria] = useState<BowCategory | ''>('');
+  const [busqueda, setBusqueda] = useFiltroRecordado('wafa:padron:busqueda', '', esTexto);
+  const [verArchivados, setVerArchivados] = useFiltroRecordado(
+    'wafa:padron:archivados',
+    false,
+    esBooleano,
+  );
+  const [verPendientes, setVerPendientes] = useFiltroRecordado(
+    'wafa:padron:pendientes',
+    false,
+    esBooleano,
+  );
+  const [categoria, setCategoria] = useFiltroRecordado<BowCategory | ''>(
+    'wafa:padron:categoria',
+    '',
+    esCategoriaOVacia,
+  );
   /** Del cliente, como la categoría: `profileIncomplete` ya viene en cada fila. */
-  const [soloIncompletos, setSoloIncompletos] = useState(false);
+  const [soloIncompletos, setSoloIncompletos] = useFiltroRecordado(
+    'wafa:padron:incompletos',
+    false,
+    esBooleano,
+  );
 
   const carga = useCarga(
     async (signal) => {

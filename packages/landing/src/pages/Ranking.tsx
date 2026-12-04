@@ -12,8 +12,7 @@
  */
 
 import { type BowCategory, CATEGORY_INFO, etiquetaDeMejorDeN } from '@bal/shared';
-import { Pestañas, useTituloDePagina } from '@bal/ui';
-import { useState } from 'react';
+import { esUnoDe, Pestañas, useFiltroRecordado, useTituloDePagina } from '@bal/ui';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Cabecera,
@@ -66,6 +65,8 @@ const VISTAS = [
 ] as const;
 
 type Vista = (typeof VISTAS)[number]['key'];
+
+const esVista = esUnoDe(VISTAS.map((v) => v.key));
 
 /**
  * Una sola tira de pestañas **arriba de todas las categorías**, no una por
@@ -178,7 +179,7 @@ function FilaDeArquero({
 export function RankingPage() {
   useTituloDePagina('Ranking');
   const [params, setParams] = useSearchParams();
-  const [vista, setVista] = useState<Vista>('general');
+  const [vista, setVista] = useFiltroRecordado<Vista>('landing:ranking:vista', 'general', esVista);
 
   const temporadas = useRecurso<{ seasons: Temporada[] }>('/seasons');
   const elegida =

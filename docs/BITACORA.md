@@ -14,6 +14,24 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-03 · `FE-88` — Los filtros de las listas se recuerdan al volver
+
+**Autor:** Claude Opus 5.5 (diagnóstico, diseño y revisión) y Claude Sonnet 5.5 (implementación) · **Estado:** hecho en la rama `fix/filtros-que-persisten`.
+
+Pedido: en «Arqueros» se elegía una categoría, se abría un arquero y al volver el filtro estaba borrado. Pasaba en ocho lugares, en la landing y en WAFA: todos guardaban el filtro en un `useState`, que muere cuando la pantalla se desmonta.
+
+**Decisiones:**
+- **`sessionStorage` y no la URL.** El «← Arqueros» de la ficha, el `onVolver` de WAFA y el menú empujan una ruta limpia: con el filtro en la URL igual se perdía, salvo que cada enlace de vuelta cargara el query. Por pestaña, sobrevive a cualquier forma de volver (botón, enlace, «atrás» del navegador) y se va con la pestaña: un filtro viejo no aparece al otro día. Además `@bal/ui` no depende del router.
+- **Todo valor recordado se valida al leerlo** (categoría del catálogo, vista conocida, booleano). Sin almacenamiento (modo privado) el filtro anda en memoria, como antes.
+- **Una categoría recordada que ya no está en el listado de la landing no filtra ni se muestra**: si no, la lista quedaría vacía sin que se entienda por qué.
+- **El ranking de WAFA ya no vuelve siempre a la temporada más reciente:** sólo si la recordada no existe más.
+- **La categoría de las estadísticas se recuerda por torneo**: las categorías cambian de un torneo a otro.
+- **Fuera, a propósito:** el buscador de `SelectorDeArqueros` (se abre para elegir y se cierra), el arquero elegido en «Corregir», la modalidad del gráfico de la ficha (no es un filtro de lista) y WAFL, que no tiene listas filtrables.
+
+**Tests:** el hook, primero. Después un test por pantalla que elige el filtro, sale y vuelve. Los seis de integración fallan si el hook deja de leer lo guardado (mutación comprobada). El `test-setup` de ui, landing y app limpia `sessionStorage` después de cada test, para que un filtro no pase de un test al siguiente. El paso E2E usa arqueros que son todos de la misma categoría, así que prueba que el filtro sobrevive, no que excluya.
+
+---
+
 ## 2026-12-01 · Ajuste — «Ver resultados y rankings» con la tarjeta de los roles
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `app/puerta-ver-resultados`. Pedido del autor.

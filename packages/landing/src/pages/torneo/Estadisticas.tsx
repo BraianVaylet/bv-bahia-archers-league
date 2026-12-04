@@ -12,6 +12,7 @@
 
 import {
   type BlancoTirado,
+  BOW_CATEGORIES,
   type BowCategory,
   CATEGORY_INFO,
   distribucionDeCategorias,
@@ -31,6 +32,7 @@ import {
   GraficoDelRecorrido,
   GraficoDeTorta,
   ICONO_DE_MODALIDAD,
+  useFiltroRecordado,
 } from '@bal/ui';
 import { type CSSProperties, createContext, type ReactNode, useContext, useState } from 'react';
 import {
@@ -123,7 +125,7 @@ function EstadisticasDePuntaje({
       <PorModalidad partes={e.porModalidad} />
       {e.porModalidad.length > 1 && <CategoriaPorModalidad estadisticas={e} />}
       <PorBlanco blancos={e.porBlanco} />
-      <PorCategoriaYBlanco grupos={e.porCategoriaYBlanco} />
+      <PorCategoriaYBlanco torneoId={torneoId} grupos={e.porCategoriaYBlanco} />
     </>
   );
 }
@@ -423,13 +425,22 @@ function PorBlanco({ blancos }: { readonly blancos: readonly PctDeBlanco[] }) {
   );
 }
 
+const esCategoriaOVacia = (v: unknown): v is BowCategory | null =>
+  v === null || BOW_CATEGORIES.some((c) => c === v);
+
 /** 4. Lo mismo, por categoría, de a una (decisión 8). */
 function PorCategoriaYBlanco({
+  torneoId,
   grupos,
 }: {
+  readonly torneoId: string;
   readonly grupos: EstadisticasDelTorneo['porCategoriaYBlanco'];
 }) {
-  const [elegida, setElegida] = useState<BowCategory | null>(null);
+  const [elegida, setElegida] = useFiltroRecordado<BowCategory | null>(
+    `landing:torneo:${torneoId}:categoria`,
+    null,
+    esCategoriaOVacia,
+  );
   const grupo = grupos.find((g) => g.category === elegida) ?? grupos[0];
   if (!grupo) return null;
 
