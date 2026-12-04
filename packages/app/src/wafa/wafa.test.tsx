@@ -337,6 +337,20 @@ describe('HomePage', () => {
       expect(tarjeta).toHaveTextContent('Archivado');
     });
 
+    it('al volver al inicio recuerda «Ver archivados»', async () => {
+      conArchivado();
+      renderHome();
+      await screen.findByTestId('torneo-vigente');
+      fireEvent.click(screen.getByLabelText(/Ver archivados/));
+      await screen.findByTestId('torneo-archivado');
+      cleanup();
+
+      renderHome();
+
+      expect(await screen.findByTestId('torneo-archivado')).toBeDefined();
+      expect(screen.getByLabelText(/Ver archivados/)).toBeChecked();
+    });
+
     it('sin archivados, no ofrece el filtro', async () => {
       servidor({
         'GET /api/admin/tournaments': () => ({
@@ -654,6 +668,33 @@ describe('ArchersPage', () => {
     await waitFor(() => {
       expect(llamadas.some((l) => l.url.includes('archived=true'))).toBe(true);
     });
+  });
+
+  it('al volver al padrón recuerda la categoría y «Ver archivados»', async () => {
+    const padron = [
+      arquero({ lastName: 'Pérez', category: 'raso' }),
+      arquero({ id: 'x2', lastName: 'Gómez', category: 'longbow' }),
+    ];
+    listar(padron);
+    // Con «archivados» tildado el pedido lleva `archived=true`: es otra URL.
+    servidor({ 'GET /api/admin/archers?archived=true': () => ({ json: { archers: padron } }) });
+    renderArqueros();
+    await screen.findByTestId('arquero-Pérez');
+    fireEvent.change(screen.getByLabelText('Filtrar por categoría'), {
+      target: { value: 'longbow' },
+    });
+    fireEvent.click(screen.getByLabelText('Ver archivados'));
+    await waitFor(() => {
+      expect(llamadas.some((l) => l.url.includes('archived=true'))).toBe(true);
+    });
+    cleanup();
+
+    renderArqueros();
+
+    expect(await screen.findByTestId('arquero-Gómez')).toBeDefined();
+    expect(screen.queryByTestId('arquero-Pérez')).toBeNull();
+    expect(screen.getByLabelText('Filtrar por categoría')).toHaveValue('longbow');
+    expect(screen.getByLabelText('Ver archivados')).toBeChecked();
   });
 
   it('un padrón vacío lo dice', async () => {

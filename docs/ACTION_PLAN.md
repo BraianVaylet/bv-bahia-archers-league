@@ -1855,6 +1855,15 @@ _(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone 
 - El escudo va en el hero, la puerta y los dos logins, sobre placa blanca y junto al nombre del club. No en el encabezado de la landing (decisión anterior, con test).
 **DoD:** `rojo-del-club.test.ts` y `escudo-cba.test.ts` recorren el código y fallan si el rojo o el escudo aparecen en otro lugar, vistos fallar; pantalla de elegir rol ≤ 90 KB; el escudo se ve sin señal. _(Implementado. El autor confirmó la excepción a la regla 8 el 2026-12-01. Ver `docs/BITACORA.md`.)_
 
+### `[x] FE-88` · Los filtros de las listas se recuerdan al volver · P1
+**Archivos:** `packages/ui/src/filtroRecordado.ts` (nuevo), `packages/landing/src/pages/{Archers,Ranking}.tsx`, `landing/src/components/portada/RankingDeLaPortada.tsx`, `landing/src/pages/torneo/Estadisticas.tsx`, `packages/app/src/wafa/padron/usePadron.ts`, `wafa/pages/{Home,Ranking}.tsx`, `wafa/ranking/useRanking.ts`
+**Pedido:** en una lista (por ejemplo «Arqueros») se elige una categoría, se abre un arquero y al volver el filtro estaba borrado. Tiene que mantenerse, en la landing y en la app, y en cualquier otro lugar donde pase lo mismo.
+- `useFiltroRecordado` en `@bal/ui`: el valor vive en `sessionStorage` (por pestaña) y se valida al leerlo; uno inválido o sin almacenamiento vuelve al inicial.
+- Landing: búsqueda y categoría de «Arqueros», vista del ranking, categoría del ranking de la portada y categoría de «Cada blanco, por categoría» (por torneo). La temporada del ranking ya estaba en la URL.
+- WAFA: los cinco filtros del padrón, «Ver archivados» del inicio, y temporada y vista del ranking. Una temporada recordada que sigue existiendo no se pisa con la más reciente.
+- Fuera, a propósito: el buscador de `SelectorDeArqueros` (un selector, no una lista), el arquero elegido en «Corregir», la modalidad del gráfico de la ficha y WAFL.
+**DoD:** un test por pantalla que remonta la lista y exige el filtro, visto fallar sin el cambio; tests del hook (valor inválido, almacenamiento que tira, claves independientes); paso E2E en `fase-11.spec.ts` (categoría, ficha, «← Arqueros»). _(Hecho.)_
+
 ---
 
 ## Orden recomendado de ejecución

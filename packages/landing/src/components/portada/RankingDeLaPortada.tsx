@@ -6,9 +6,15 @@
  * reservada (regla 8). Las posiciones 1 a 3 van en un círculo sobre `--nock-soft`.
  */
 
-import { type BowCategory, CATEGORY_INFO } from '@bal/shared';
-import { COLOR_DE_CATEGORIA, cn, ICONO_DE_CATEGORIA, RotuloDeSeccion } from '@bal/ui';
-import { type CSSProperties, useState } from 'react';
+import { BOW_CATEGORIES, type BowCategory, CATEGORY_INFO } from '@bal/shared';
+import {
+  COLOR_DE_CATEGORIA,
+  cn,
+  ICONO_DE_CATEGORIA,
+  RotuloDeSeccion,
+  useFiltroRecordado,
+} from '@bal/ui';
+import type { CSSProperties } from 'react';
 import { formatearPuntos } from '../../lib/portada.js';
 import type { Recurso } from '../../lib/useRecurso.js';
 import { ComoSeArmaElRanking } from '../Explicaciones.js';
@@ -32,6 +38,9 @@ export interface RankingDeTemporada {
 }
 
 const TOP = 5;
+
+const esCategoriaOVacia = (v: unknown): v is BowCategory | null =>
+  v === null || BOW_CATEGORIES.some((c) => c === v);
 
 function TablaDelTop({ entradas }: { readonly entradas: readonly Entrada[] }) {
   return (
@@ -99,7 +108,11 @@ export function RankingDeLaPortada({
     ranking.estado === 'listo'
       ? ranking.datos.categories.filter((c) => c.general.ranked.length > 0)
       : [];
-  const [elegida, setElegida] = useState<BowCategory | null>(null);
+  const [elegida, setElegida] = useFiltroRecordado<BowCategory | null>(
+    'landing:portada:categoria',
+    null,
+    esCategoriaOVacia,
+  );
   const actual = categorias.find((c) => c.category === elegida) ?? categorias[0];
   const vacio = sinTemporada || (ranking.estado === 'listo' && categorias.length === 0);
 

@@ -140,6 +140,57 @@ describe('RankingPage de WAFA', () => {
     expect(await screen.findByTestId('fila-Vieja')).toBeDefined();
     expect(screen.queryByTestId('fila-Pérez')).toBeNull();
   });
+  it('al volver a la pantalla recuerda la temporada elegida, no vuelve a la primera', async () => {
+    conRanking([{ category: 'raso', ranked: [arquero()], notYetEligible: [] }]);
+    rutas['GET /api/public/seasons'] = () => ({
+      json: {
+        seasons: [
+          { id: 's1', name: 'Liga 2026', status: 'activa' },
+          { id: 's2', name: 'Liga 2025', status: 'cerrada' },
+        ],
+      },
+    });
+    rutas['GET /api/public/rankings?seasonId=s2'] = () => ({
+      json: {
+        bestN: 2,
+        categories: [
+          {
+            category: 'raso',
+            general: {
+              ranked: [arquero({ archerId: 'a9', lastName: 'Vieja' })],
+              notYetEligible: [],
+            },
+            femenino: { ranked: [], notYetEligible: [] },
+            masculino: { ranked: [], notYetEligible: [] },
+          },
+        ],
+      },
+    });
+    renderRanking();
+    await screen.findByTestId('fila-Pérez');
+    fireEvent.change(screen.getByLabelText('Temporada'), { target: { value: 's2' } });
+    await screen.findByTestId('fila-Vieja');
+    cleanup();
+
+    renderRanking();
+
+    expect(await screen.findByTestId('fila-Vieja')).toBeDefined();
+    await waitFor(() => expect(screen.getByLabelText('Temporada')).toHaveValue('s2'));
+  });
+
+  it('al volver a la pantalla recuerda la vista elegida', async () => {
+    conRanking([{ category: 'raso', ranked: [arquero()], notYetEligible: [] }]);
+    renderRanking();
+    await screen.findByTestId('fila-Pérez');
+    fireEvent.click(screen.getByRole('tab', { name: 'Femenino' }));
+    cleanup();
+
+    renderRanking();
+
+    await screen.findByTestId('cat-raso');
+    expect(screen.getByRole('tab', { name: 'Femenino' })).toHaveAttribute('aria-selected', 'true');
+  });
+
   it('lista el ranking por categoría', async () => {
     conRanking([{ category: 'raso', ranked: [arquero()], notYetEligible: [] }]);
     renderRanking();

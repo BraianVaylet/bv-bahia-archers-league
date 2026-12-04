@@ -67,6 +67,7 @@ export {
 export { EsqueletoDeTabla, EsqueletoDeTarjetas } from './Esqueletos.js';
 export { type ComponenteDeEnlace, EnlaceNativo, type PropsDeEnlace } from './enlace.js';
 export { Footer, type FooterProps } from './Footer.js';
+export { esBooleano, esTexto, esUnoDe, useFiltroRecordado } from './filtroRecordado.js';
 export {
   GraficoDeEvolucion,
   type GraficoDeEvolucionProps,
