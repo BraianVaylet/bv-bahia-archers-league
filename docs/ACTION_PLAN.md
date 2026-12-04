@@ -1864,6 +1864,14 @@ _(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone 
 - Fuera, a propósito: el buscador de `SelectorDeArqueros` (un selector, no una lista), el arquero elegido en «Corregir», la modalidad del gráfico de la ficha y WAFL.
 **DoD:** un test por pantalla que remonta la lista y exige el filtro, visto fallar sin el cambio; tests del hook (valor inválido, almacenamiento que tira, claves independientes); paso E2E en `fase-11.spec.ts` (categoría, ficha, «← Arqueros»). _(Hecho.)_
 
+### `[x] FE-89` · El Atrás del celular no desloguea · P0
+**Archivos:** `packages/app/src/components/sesionActiva.ts` (nuevo), `packages/app/src/App.tsx`, `packages/app/src/wafl/WaflApp.tsx`, `packages/app/src/wafa/WafaApp.tsx`, `packages/app/src/components/useSalidaBloqueada.ts`
+**Referencia:** [`BITACORA.md`](BITACORA.md), «Salir de la app sólo a propósito» (2026-08-17) · [`FUNCTIONAL.md`](FUNCTIONAL.md) §7
+**Pedido:** en el celular, volver atrás con el botón del sistema desloguea.
+- **Causa:** `useSalidaBloqueada` empuja una entrada centinela con `pushState`, pero Chrome marca como salteables las entradas agregadas sin un gesto del usuario: el Atrás del sistema puede caer en la puerta `/app/`. Eso desmonta la app, y WAFL guardaba la sesión del líder sólo en un `useState`: volvía el login. WAFA no pierde la sesión (cookie), pero dejaba al admin en la puerta; además su bloqueo nunca se activaba: comparaba la ruta contra `/`, y montada bajo `/wafa/*` la ruta es `/wafa`.
+- **Arreglo:** salir deja de ser un problema. La puerta, con una sesión abierta en la página, manda de vuelta a esa app (`sesionActiva.ts`, en memoria del módulo), y WAFL conserva la sesión aunque se desmonte. «Cerrar sesión» borra las dos cosas. Recargar o cerrar la app se comporta como antes.
+**DoD:** test de WAFA montada bajo `/wafa/*` que bloquea Atrás en la raíz y no en una pantalla interna; tests de la puerta con y sin sesión, de WAFL que sobrevive a desmontarse y olvida al cerrar sesión, y de WAFA que marca y desmarca, vistos fallar; E2E `atras-del-sistema.spec.ts` (líder y admin), que falla sin la redirección. _(Hecho. No se reprodujo en un Android real.)_
+
 ---
 
 ## Orden recomendado de ejecución

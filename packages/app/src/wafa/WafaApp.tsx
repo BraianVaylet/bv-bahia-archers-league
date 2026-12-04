@@ -9,7 +9,9 @@
  */
 
 import { Cargando } from '@bal/ui';
+import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { marcarSesionActiva } from '../components/sesionActiva.js';
 import { Screen } from '../components/ui.js';
 import { useSalidaBloqueada } from '../components/useSalidaBloqueada.js';
 import { AnimalesPage } from './pages/Animales.js';
@@ -40,7 +42,16 @@ export function WafaApp() {
    * **desde la raíz** a la pantalla de elección — que es donde un toque de más
    * obligaba a loguearse otra vez.
    */
-  useSalidaBloqueada(sesion.estado === 'autenticado' && pathname === '/');
+  // `pathname` es la ruta completa (`/wafa`), no relativa a la de `App.tsx`: con `=== '/'` el
+  // bloqueo no se activaba nunca (`FE-89`).
+  useSalidaBloqueada(sesion.estado === 'autenticado' && /^\/wafa\/?$/.test(pathname));
+
+  // La puerta manda de vuelta acá si Atrás cae en ella con la sesión abierta. Mientras `cargando`
+  // no se marca nada: todavía no se sabe.
+  useEffect(() => {
+    if (sesion.estado === 'autenticado') marcarSesionActiva('wafa');
+    else if (sesion.estado === 'anonimo') marcarSesionActiva(null);
+  }, [sesion.estado]);
 
   // Sin esto la primera pintada mandaría al login a alguien que ya tiene sesión.
   if (sesion.estado === 'cargando') {
