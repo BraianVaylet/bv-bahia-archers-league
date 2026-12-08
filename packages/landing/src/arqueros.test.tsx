@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArchersPage } from './pages/Archers.js';
 
@@ -96,6 +96,41 @@ describe('ArchersPage', () => {
     });
 
     expect(tarjetas().map((t) => t.getAttribute('data-testid'))).toEqual(['arquero-a2']);
+  });
+
+  it('al volver al listado desde la ficha, recuerda la categoría y la búsqueda', async () => {
+    render(
+      <MemoryRouter initialEntries={['/arqueros']}>
+        <Routes>
+          <Route path="/arqueros" element={<ArchersPage />} />
+          <Route path="/arqueros/:id" element={<Link to="/arqueros">Volver al listado</Link>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    await screen.findByTestId('arquero-a1');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Categoría' }), {
+      target: { value: 'recurvo' },
+    });
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Buscar arquero' }), {
+      target: { value: 'gom' },
+    });
+
+    fireEvent.click(within(screen.getByTestId('arquero-a2')).getByRole('link'));
+    fireEvent.click(await screen.findByRole('link', { name: 'Volver al listado' }));
+
+    await screen.findByTestId('arquero-a2');
+    expect(screen.getByRole('combobox', { name: 'Categoría' })).toHaveValue('recurvo');
+    expect(screen.getByRole('searchbox', { name: 'Buscar arquero' })).toHaveValue('gom');
+    expect(tarjetas().map((t) => t.getAttribute('data-testid'))).toEqual(['arquero-a2']);
+  });
+
+  it('una categoría recordada que ya no está en el listado no filtra', async () => {
+    sessionStorage.setItem('bal:filtro:landing:arqueros:categoria', JSON.stringify('longbow'));
+    renderListado();
+
+    await screen.findByTestId('arquero-a1');
+    expect(screen.getByRole('combobox', { name: 'Categoría' })).toHaveValue('');
+    expect(tarjetas()).toHaveLength(2);
   });
 
   it('sin coincidencias lo dice, y sin arqueros también', async () => {

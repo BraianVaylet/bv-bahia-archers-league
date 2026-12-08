@@ -18,8 +18,8 @@ import {
   formatearFecha,
   normalizeText,
 } from '@bal/shared';
-import { ChipCategoria, useTituloDePagina } from '@bal/ui';
-import { useId, useState } from 'react';
+import { ChipCategoria, esTexto, esUnoDe, useFiltroRecordado, useTituloDePagina } from '@bal/ui';
+import { useId } from 'react';
 import { Link } from 'react-router-dom';
 import { Cargando, clasesDeTarjeta, Fallo, Screen } from '../components/ui.js';
 import { useRecurso } from '../lib/useRecurso.js';
@@ -36,13 +36,19 @@ interface ArqueroDelListado {
 const CAMPO =
   'min-h-[44px] px-3 text-base rounded-[var(--radius-md)] border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)]';
 
+const esCategoriaOVacia = esUnoDe<BowCategory | ''>(['', ...BOW_CATEGORIES]);
+
 const torneos = (n: number) => `${n} ${n === 1 ? 'torneo' : 'torneos'}`;
 
 export function ArchersPage() {
   useTituloDePagina('Arqueros');
   const listado = useRecurso<{ archers: readonly ArqueroDelListado[] }>('/archers');
-  const [busqueda, setBusqueda] = useState('');
-  const [categoria, setCategoria] = useState<BowCategory | ''>('');
+  const [busqueda, setBusqueda] = useFiltroRecordado('landing:arqueros:busqueda', '', esTexto);
+  const [categoriaRecordada, setCategoria] = useFiltroRecordado<BowCategory | ''>(
+    'landing:arqueros:categoria',
+    '',
+    esCategoriaOVacia,
+  );
   const idBusqueda = useId();
   const idCategoria = useId();
 
@@ -63,13 +69,15 @@ export function ArchersPage() {
 
   const todos = listado.datos.archers;
   const buscado = normalizeText(busqueda.trim());
+  // Sólo las categorías que alguien tiene: un filtro que no puede dar nada es ruido.
+  const categorias = BOW_CATEGORIES.filter((c) => todos.some((a) => a.category === c));
+  // Una categoría recordada que ya no está en el listado no filtra ni se muestra.
+  const categoria = categorias.some((c) => c === categoriaRecordada) ? categoriaRecordada : '';
   const visibles = todos.filter(
     (a) =>
       (categoria === '' || a.category === categoria) &&
       normalizeText(`${a.lastName} ${a.firstName} ${a.firstName} ${a.lastName}`).includes(buscado),
   );
-  // Sólo las categorías que alguien tiene: un filtro que no puede dar nada es ruido.
-  const categorias = BOW_CATEGORIES.filter((c) => todos.some((a) => a.category === c));
 
   return (
     <Screen>

@@ -29,6 +29,47 @@ La foto del hero se mueve más lento que la página al scrollear. Agrandada un 1
 - **`overflow-clip` en el hero:** con `overflow-hidden`, el `<section>` del hero pasaba a ser el contenedor de scroll de la `view-timeline`, y la foto no se movía nunca. Recorta igual. Lo vigila `e2e/parallax-portada.spec.ts`.
 
 **Tests:** landing 239. E2E nuevo: la foto se mueve al scrollear, no hay scroll de costado a 360 px y con movimiento reducido queda quieta.
+## 2026-12-03 · `FE-89` — El Atrás del celular no desloguea
+
+**Autor:** Claude Opus 5.5 (diagnóstico, diseño y revisión) y Claude Sonnet 5.5 (implementación) · **Estado:** hecho en la rama `fix/atras-no-desloguea`. Falta probarlo en un Android real.
+
+Reporte: en el celular, volver atrás con el botón del sistema desloguea.
+
+**Causa:** `useSalidaBloqueada` («Salir de la app sólo a propósito», 2026-08-17) bloquea Atrás empujando una entrada centinela con `pushState`, y la vuelve a empujar en cada `popstate`. Chrome marca como salteables, para el botón Atrás, las entradas que una página agrega sin un gesto del usuario (la *history manipulation intervention*), así que el Atrás del sistema puede pasar de largo y caer en la puerta `/app/`. Ahí `WaflApp` se desmonta y su sesión, que vivía sólo en un `useState`, se pierde: el líder ve el login. WAFA guarda la sesión en una cookie y no la pierde, pero el admin quedaba en la puerta.
+
+**Y en WAFA el bloqueo no andaba nunca.** `WafaApp` lo activaba con `pathname === '/'`, pero `useLocation` da la ruta completa: montada bajo `/wafa/*` (así está en `App.tsx` desde el primer día), es `/wafa`. El test de `useSalidaBloqueada` probaba el hook suelto, y ningún test montaba WAFA como en la app. Lo encontró el E2E nuevo.
+
+**Decisiones:**
+- **No se pelea con el historial; se hace inofensivo salir.** Ningún truco con `pushState` le gana a la intervención, y depender de cómo la implemente cada versión de Chrome es frágil. La puerta, si hay una sesión abierta en la página, manda de vuelta a esa app con `replace`. `useSalidaBloqueada` se queda: cuando Chrome no saltea, sigue evitando el salto.
+- **La sesión abierta vive en memoria del módulo, no en `sessionStorage`:** dura lo que la página. Recargar o cerrar la app tiene que seguir comportándose como antes («Seguir sin conexión» con el bundle guardado), y eso no se tocó.
+- **WAFL guarda su sesión en memoria del módulo** (bundle y si la patrulla ya cerró el circuito), para que sobreviva a que la app se desmonte. «Cerrar sesión» la borra, junto con la marca de la puerta.
+- **La raíz de WAFA se reconoce como `/wafa` o `/wafa/`.** Un test monta WAFA bajo `/wafa/*`, como `App.tsx`, y exige el bloqueo en la raíz y no en «Arqueros»; se vio fallar.
+- **WAFA marca la sesión cuando `/auth/me` contesta**, y la desmarca cuando queda anónima.
+
+**Tests:** primero, vistos fallar. La puerta con sesión de WAFL y de WAFA vuelve a esa app, y sin sesión se ve como siempre. WAFL, al volver a montarse, muestra el circuito y no el login, y después de «Cerrar sesión» vuelve el login. WAFA marca y desmarca la sesión. El E2E `atras-del-sistema.spec.ts` emula el salteo de Chrome yendo derecho a la entrada de la puerta con `history.go(-N)`: Playwright no tiene el botón Atrás de Android. Sin la redirección fallan los dos casos (mutación comprobada). La primera versión del E2E miraba la URL en un `popstate` para comprobar que había pasado por la puerta, y fallaba con el arreglo puesto: la puerta redirige dentro del mismo evento. Ahora mira que la entrada sea la primera del router (`idx` 0). Corre sólo en Chromium de escritorio: Pixel 7 e iPhone corren una lista fija de specs.
+
+**Deuda:**
+- **No se reprodujo el salteo en un Android real ni en Chrome de escritorio.** Un atajo de teclado mandado por CDP no llega al «atrás» del navegador. Hay que confirmarlo en un celular.
+- **El circuito cerrado que sobrevive a desmontarse no tiene test:** necesita el flujo de firmas completo.
+- **`olvidarSesionParaTests` se exporta desde `WaflApp.tsx`:** la sesión en memoria del módulo pasa de un test al siguiente, y `vi.resetModules()` cargaba una segunda copia de React.
+
+---
+
+## 2026-12-03 · `FE-88` — Los filtros de las listas se recuerdan al volver
+
+**Autor:** Claude Opus 5.5 (diagnóstico, diseño y revisión) y Claude Sonnet 5.5 (implementación) · **Estado:** hecho en la rama `fix/filtros-que-persisten`.
+
+Pedido: en «Arqueros» se elegía una categoría, se abría un arquero y al volver el filtro estaba borrado. Pasaba en ocho lugares, en la landing y en WAFA: todos guardaban el filtro en un `useState`, que muere cuando la pantalla se desmonta.
+
+**Decisiones:**
+- **`sessionStorage` y no la URL.** El «← Arqueros» de la ficha, el `onVolver` de WAFA y el menú empujan una ruta limpia: con el filtro en la URL igual se perdía, salvo que cada enlace de vuelta cargara el query. Por pestaña, sobrevive a cualquier forma de volver (botón, enlace, «atrás» del navegador) y se va con la pestaña: un filtro viejo no aparece al otro día. Además `@bal/ui` no depende del router.
+- **Todo valor recordado se valida al leerlo** (categoría del catálogo, vista conocida, booleano). Sin almacenamiento (modo privado) el filtro anda en memoria, como antes.
+- **Una categoría recordada que ya no está en el listado de la landing no filtra ni se muestra**: si no, la lista quedaría vacía sin que se entienda por qué.
+- **El ranking de WAFA ya no vuelve siempre a la temporada más reciente:** sólo si la recordada no existe más.
+- **La categoría de las estadísticas se recuerda por torneo**: las categorías cambian de un torneo a otro.
+- **Fuera, a propósito:** el buscador de `SelectorDeArqueros` (se abre para elegir y se cierra), el arquero elegido en «Corregir», la modalidad del gráfico de la ficha (no es un filtro de lista) y WAFL, que no tiene listas filtrables.
+
+**Tests:** el hook, primero. Después un test por pantalla que elige el filtro, sale y vuelve. Los seis de integración fallan si el hook deja de leer lo guardado (mutación comprobada). El `test-setup` de ui, landing y app limpia `sessionStorage` después de cada test, para que un filtro no pase de un test al siguiente. El paso E2E usa arqueros que son todos de la misma categoría, así que prueba que el filtro sobrevive, no que excluya.
 
 ---
 

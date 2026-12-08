@@ -717,6 +717,26 @@ describe('RankingPage', () => {
       expect(await screen.findByTestId('cat-raso')).toBeDefined();
     });
 
+    it('al volver a la pantalla recuerda la vista elegida', async () => {
+      conVistas(
+        { ranked: [arquero({ lastName: 'Gral' })], notYetEligible: [] },
+        { ranked: [arquero({ archerId: 'f1', lastName: 'Fem' })], notYetEligible: [] },
+      );
+      renderEn(<RankingPage />, '/ranking', '/ranking');
+      await screen.findByTestId('fila-Gral');
+      fireEvent.click(screen.getByRole('tab', { name: 'Femenino' }));
+      await screen.findByTestId('fila-Fem');
+      cleanup();
+
+      renderEn(<RankingPage />, '/ranking', '/ranking');
+
+      expect(await screen.findByTestId('fila-Fem')).toBeDefined();
+      expect(screen.getByRole('tab', { name: 'Femenino' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+    });
+
     it('una vista sin nadie clasificado lo dice, no deja la tabla vacía', async () => {
       conVistas({ ranked: [arquero({ lastName: 'Gral' })], notYetEligible: [] });
       renderEn(<RankingPage />, '/ranking', '/ranking');

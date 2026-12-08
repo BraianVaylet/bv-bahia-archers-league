@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { marcarSesionActiva, sesionActiva } from '../components/sesionActiva.js';
 import { Pantalla, Screen } from '../components/ui.js';
 import { ArchersPage } from './pages/Archers.js';
 import { ChangePasswordPage, validarPassword } from './pages/ChangePassword.js';
@@ -120,6 +121,68 @@ describe('sesión de admin', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 
     expect(await screen.findByText('Crear torneo')).toBeDefined();
+  });
+
+  /**
+   * La puerta manda de vuelta a la app con la sesión abierta (Atrás del sistema puede caer ahí),
+   * así que WAFA tiene que anotar cuándo la tiene y cuándo no.
+   */
+  describe('marca la sesión activa', () => {
+    afterEach(() => marcarSesionActiva(null));
+
+    it('autenticado es la sesión de WAFA; al salir, ninguna', async () => {
+      servidor({
+        'GET /api/auth/me': () => ({ json: { admin: ADMIN } }),
+        'GET /api/admin/tournaments': () => ({ json: { tournaments: [] } }),
+        'GET /api/auth/csrf': () => ({ json: { csrfToken: 't' } }),
+        'POST /api/auth/logout': () => ({ json: {} }),
+      });
+      renderWafa();
+
+      await screen.findByText('Crear torneo');
+      expect(sesionActiva()).toBe('wafa');
+
+      fireEvent.click(screen.getAllByRole('button', { name: 'Cerrar sesión' })[0] as HTMLElement);
+      fireEvent.click(screen.getByRole('button', { name: 'Sí, cerrar sesión' }));
+
+      await screen.findByRole('button', { name: 'Entrar' });
+      expect(sesionActiva()).toBeNull();
+    });
+
+    /**
+     * Montada bajo `/wafa/*`, como en `App.tsx`, `useLocation` da `/wafa` y no `/`: la condición
+     * comparaba contra `/` y el bloqueo de Atrás en la raíz no se activaba nunca.
+     */
+    it('en la raíz bloquea Atrás; en una pantalla interna, no', async () => {
+      servidor({
+        'GET /api/auth/me': () => ({ json: { admin: ADMIN } }),
+        'GET /api/admin/tournaments': () => ({ json: { tournaments: [] } }),
+        'GET /api/admin/archers': () => ({ json: { archers: [] } }),
+      });
+      // Un test anterior pudo dejar la entrada centinela, y el hook no la repite si ya está.
+      window.history.replaceState(null, '');
+      const push = vi.spyOn(window.history, 'pushState');
+
+      const raiz = renderWafa('/wafa');
+      await screen.findByText('Crear torneo');
+      expect(push).toHaveBeenCalledWith(expect.objectContaining({ 'bal:sin-salida': true }), '');
+      raiz.unmount();
+
+      push.mockClear();
+      window.history.replaceState(null, '');
+      renderWafa('/wafa/arqueros');
+      await screen.findByRole('button', { name: 'Nuevo arquero' });
+      expect(push).not.toHaveBeenCalled();
+      push.mockRestore();
+    });
+
+    it('sin sesión no marca nada', async () => {
+      servidor({ 'GET /api/auth/me': () => error('UNAUTHORIZED', 'Entrá primero.', 401) });
+      renderWafa();
+
+      await screen.findByRole('button', { name: 'Entrar' });
+      expect(sesionActiva()).toBeNull();
+    });
   });
 
   it('muestra el motivo del rechazo tal cual lo manda el servidor', async () => {
@@ -335,6 +398,20 @@ describe('HomePage', () => {
 
       const tarjeta = await screen.findByTestId('torneo-archivado');
       expect(tarjeta).toHaveTextContent('Archivado');
+    });
+
+    it('al volver al inicio recuerda «Ver archivados»', async () => {
+      conArchivado();
+      renderHome();
+      await screen.findByTestId('torneo-vigente');
+      fireEvent.click(screen.getByLabelText(/Ver archivados/));
+      await screen.findByTestId('torneo-archivado');
+      cleanup();
+
+      renderHome();
+
+      expect(await screen.findByTestId('torneo-archivado')).toBeDefined();
+      expect(screen.getByLabelText(/Ver archivados/)).toBeChecked();
     });
 
     it('sin archivados, no ofrece el filtro', async () => {
@@ -654,6 +731,33 @@ describe('ArchersPage', () => {
     await waitFor(() => {
       expect(llamadas.some((l) => l.url.includes('archived=true'))).toBe(true);
     });
+  });
+
+  it('al volver al padrón recuerda la categoría y «Ver archivados»', async () => {
+    const padron = [
+      arquero({ lastName: 'Pérez', category: 'raso' }),
+      arquero({ id: 'x2', lastName: 'Gómez', category: 'longbow' }),
+    ];
+    listar(padron);
+    // Con «archivados» tildado el pedido lleva `archived=true`: es otra URL.
+    servidor({ 'GET /api/admin/archers?archived=true': () => ({ json: { archers: padron } }) });
+    renderArqueros();
+    await screen.findByTestId('arquero-Pérez');
+    fireEvent.change(screen.getByLabelText('Filtrar por categoría'), {
+      target: { value: 'longbow' },
+    });
+    fireEvent.click(screen.getByLabelText('Ver archivados'));
+    await waitFor(() => {
+      expect(llamadas.some((l) => l.url.includes('archived=true'))).toBe(true);
+    });
+    cleanup();
+
+    renderArqueros();
+
+    expect(await screen.findByTestId('arquero-Gómez')).toBeDefined();
+    expect(screen.queryByTestId('arquero-Pérez')).toBeNull();
+    expect(screen.getByLabelText('Filtrar por categoría')).toHaveValue('longbow');
+    expect(screen.getByLabelText('Ver archivados')).toBeChecked();
   });
 
   it('un padrón vacío lo dice', async () => {

@@ -18,7 +18,7 @@
  */
 
 import { textoDeRanking } from '@bal/shared';
-import { Cargando, IconoCompartir, useTituloDePagina } from '@bal/ui';
+import { Cargando, esUnoDe, IconoCompartir, useFiltroRecordado, useTituloDePagina } from '@bal/ui';
 import { useState } from 'react';
 import { Button, Encabezado, Pantalla, Screen } from '../../components/ui.js';
 import { CategoriaDelRanking } from '../ranking/CategoriaDelRanking.js';
@@ -26,12 +26,14 @@ import { Pestañas } from '../ranking/Pestañas.js';
 import { VISTAS, type Vista } from '../ranking/tipos.js';
 import { useRanking } from '../ranking/useRanking.js';
 
+const esVista = esUnoDe(VISTAS.map((v) => v.key));
+
 export function RankingPage({ onVolver }: { readonly onVolver: () => void }) {
   useTituloDePagina('Ranking');
   const { temporadas, elegida, setElegida, bestN, categorias, error } = useRanking();
   const cargandoRanking = elegida !== '' && categorias === undefined && !error;
   const [copiado, setCopiado] = useState(false);
-  const [vista, setVista] = useState<Vista>('general');
+  const [vista, setVista] = useFiltroRecordado<Vista>('wafa:ranking:vista', 'general', esVista);
 
   /**
    * Manda el ranking como texto.

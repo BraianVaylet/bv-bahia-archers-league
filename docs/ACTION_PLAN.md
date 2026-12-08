@@ -1855,6 +1855,23 @@ _(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone 
 - El escudo va en el hero, la puerta y los dos logins, sobre placa blanca y junto al nombre del club. No en el encabezado de la landing (decisión anterior, con test).
 **DoD:** `rojo-del-club.test.ts` y `escudo-cba.test.ts` recorren el código y fallan si el rojo o el escudo aparecen en otro lugar, vistos fallar; pantalla de elegir rol ≤ 90 KB; el escudo se ve sin señal. _(Implementado. El autor confirmó la excepción a la regla 8 el 2026-12-01. Ver `docs/BITACORA.md`.)_
 
+### `[x] FE-88` · Los filtros de las listas se recuerdan al volver · P1
+**Archivos:** `packages/ui/src/filtroRecordado.ts` (nuevo), `packages/landing/src/pages/{Archers,Ranking}.tsx`, `landing/src/components/portada/RankingDeLaPortada.tsx`, `landing/src/pages/torneo/Estadisticas.tsx`, `packages/app/src/wafa/padron/usePadron.ts`, `wafa/pages/{Home,Ranking}.tsx`, `wafa/ranking/useRanking.ts`
+**Pedido:** en una lista (por ejemplo «Arqueros») se elige una categoría, se abre un arquero y al volver el filtro estaba borrado. Tiene que mantenerse, en la landing y en la app, y en cualquier otro lugar donde pase lo mismo.
+- `useFiltroRecordado` en `@bal/ui`: el valor vive en `sessionStorage` (por pestaña) y se valida al leerlo; uno inválido o sin almacenamiento vuelve al inicial.
+- Landing: búsqueda y categoría de «Arqueros», vista del ranking, categoría del ranking de la portada y categoría de «Cada blanco, por categoría» (por torneo). La temporada del ranking ya estaba en la URL.
+- WAFA: los cinco filtros del padrón, «Ver archivados» del inicio, y temporada y vista del ranking. Una temporada recordada que sigue existiendo no se pisa con la más reciente.
+- Fuera, a propósito: el buscador de `SelectorDeArqueros` (un selector, no una lista), el arquero elegido en «Corregir», la modalidad del gráfico de la ficha y WAFL.
+**DoD:** un test por pantalla que remonta la lista y exige el filtro, visto fallar sin el cambio; tests del hook (valor inválido, almacenamiento que tira, claves independientes); paso E2E en `fase-11.spec.ts` (categoría, ficha, «← Arqueros»). _(Hecho.)_
+
+### `[x] FE-89` · El Atrás del celular no desloguea · P0
+**Archivos:** `packages/app/src/components/sesionActiva.ts` (nuevo), `packages/app/src/App.tsx`, `packages/app/src/wafl/WaflApp.tsx`, `packages/app/src/wafa/WafaApp.tsx`, `packages/app/src/components/useSalidaBloqueada.ts`
+**Referencia:** [`BITACORA.md`](BITACORA.md), «Salir de la app sólo a propósito» (2026-08-17) · [`FUNCTIONAL.md`](FUNCTIONAL.md) §7
+**Pedido:** en el celular, volver atrás con el botón del sistema desloguea.
+- **Causa:** `useSalidaBloqueada` empuja una entrada centinela con `pushState`, pero Chrome marca como salteables las entradas agregadas sin un gesto del usuario: el Atrás del sistema puede caer en la puerta `/app/`. Eso desmonta la app, y WAFL guardaba la sesión del líder sólo en un `useState`: volvía el login. WAFA no pierde la sesión (cookie), pero dejaba al admin en la puerta; además su bloqueo nunca se activaba: comparaba la ruta contra `/`, y montada bajo `/wafa/*` la ruta es `/wafa`.
+- **Arreglo:** salir deja de ser un problema. La puerta, con una sesión abierta en la página, manda de vuelta a esa app (`sesionActiva.ts`, en memoria del módulo), y WAFL conserva la sesión aunque se desmonte. «Cerrar sesión» borra las dos cosas. Recargar o cerrar la app se comporta como antes.
+**DoD:** test de WAFA montada bajo `/wafa/*` que bloquea Atrás en la raíz y no en una pantalla interna; tests de la puerta con y sin sesión, de WAFL que sobrevive a desmontarse y olvida al cerrar sesión, y de WAFA que marca y desmarca, vistos fallar; E2E `atras-del-sistema.spec.ts` (líder y admin), que falla sin la redirección. _(Hecho. No se reprodujo en un Android real.)_
+
 ---
 
 ## Orden recomendado de ejecución
