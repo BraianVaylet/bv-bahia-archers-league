@@ -26,3 +26,36 @@ html {
 :where(h1, [data-titulo-de-pagina], main)[tabindex='-1']:focus {
   outline: none;
 }
+
+/*
+ * La foto del hero en parallax (pedido del autor, 2026-12-01). Se mueve más lento que la página:
+ * agrandada un 16 %, se desliza ±7 % mientras su contenedor cruza la pantalla, así nunca asoma un
+ * borde vacío.
+ *
+ * Es decorativa, así que va como mejora progresiva: sin `animation-timeline: view()` (con
+ * `animation-range`, que descarta los soportes a medias) la foto queda quieta, sin script de
+ * respaldo. Con movimiento reducido no hay animación: se activa dentro de `no-preference` en lugar
+ * de apagarla con `animation: none`. Sólo anima `transform`, que corre en el compositor.
+ */
+@keyframes parallax-portada {
+  from {
+    transform: translateY(-7%) scale(1.16);
+  }
+  to {
+    transform: translateY(7%) scale(1.16);
+  }
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .parallax-portada {
+      view-timeline: --portada;
+    }
+    .parallax-portada > img {
+      /* El atajo primero: si no, pisa `animation-timeline`. */
+      animation: parallax-portada linear both;
+      animation-timeline: --portada;
+      animation-range: cover;
+    }
+  }
+}
