@@ -31,6 +31,8 @@ La liga recibió una primera propuesta de hándicap en dos PDF (`docs/handicap/`
 
 **Tests:** shared 628, API 733, landing 265, ui 610, cliente 71, app 846. E2E nuevo, `fase-16.spec.ts`. Landing inicial: 102,1 de 120 KB; la página pesa 6 KB y baja solo al abrirla. Se ensayó el borrado siguiendo `HANDICAP_V1.md`: no quedó ninguna mención y todos los paquetes compilaron.
 
+**CI:** la auditoría de dependencias marcó `mongodb@7.5.0` (`GHSA-qmhq-mh7j-xr7c`, crítica, y `GHSA-77w5-j825-v4qm`, alta), traída por `mongodb-memory-server`, que sólo se usa en los tests. No la trajo este cambio: son avisos sobre una versión que ya estaba. Se fuerza `^7.9.1` en `pnpm.overrides`, sólo para `mongodb-memory-server-core`: es la misma que ya usa la API, así que no entra ninguna versión nueva. Siguen 8 moderadas, que el CI no bloquea. El override se saca al pasar a `mongodb-memory-server` 12, que ya pide `^7.9.0`.
+
 **Falta:** la prueba de lectura con alguien de Escuela y con un adulto que no conozca el hándicap, y prender `HANDICAP_SISTEMAS=v1` cuando el autor lo decida. Hasta entonces, mergear no cambia nada a la vista.
 
 ---
