@@ -19,6 +19,7 @@ import {
 import { avanceAgregado, type TorneoListado } from '../../lib/portada.js';
 import type { Temporada } from '../../lib/temporada.js';
 import type { Recurso } from '../../lib/useRecurso.js';
+import { handicapActivo, RUTA_DE_HANDICAP } from '../../pages/handicap/activo.js';
 import { EnlaceInterno } from '../ui.js';
 
 export interface DetalleEnCurso {
@@ -171,6 +172,21 @@ export function Hero({
               Torneos
             </EnlaceInterno>
           </div>
+          {/*
+            Módulo removible (Fase 16). Sólo donde el menú no lo muestra: el corte de 920px es el
+            mismo que el de `SECCION_DE_HANDICAP`, en `ui.tsx`.
+          */}
+          {handicapActivo() && (
+            <EnlaceInterno
+              href={RUTA_DE_HANDICAP}
+              className={cn(
+                botonClases({ variante: 'sobreMonte', tamaño: 'lg' }),
+                'mt-2 w-full min-[760px]:mt-3 min-[760px]:w-auto min-[920px]:hidden',
+              )}
+            >
+              Conocé el hándicap
+            </EnlaceInterno>
+          )}
 
           {foto ? null : tarjeta(false)}
         </div>

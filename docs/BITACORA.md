@@ -14,6 +14,16 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-22 · Fase 16 — Hándicap v1: el acceso desde el celular
+
+**Autor:** Claude Opus 5.6 · **Estado:** completado en la rama `handicap/acceso-en-el-celular`, sin mergear. Reportado por el autor.
+
+**El problema:** en el celular no hay menú, y la portada ofrecía Torneos, Ranking y Arqueros. Al hándicap sólo se llegaba por el pie o por un enlace dentro del ranking: en la práctica, no se encontraba. Entre 760 y 919 px pasaba lo mismo, porque ahí el menú lo esconde.
+
+**El arreglo** (`FE-95`): un botón en el hero, debajo de los accesos, que se ve por debajo de 920 px. Es el mismo corte que el del menú, así que a cualquier ancho se ve uno de los dos. Apagado, la portada queda como estaba.
+
+---
+
 ## 2026-12-22 · Fase 16 — Hándicap v1: qué le falta a cada uno, la ficha y el documento
 
 **Autor:** Claude Opus 5.6 · **Estado:** completado en la rama `handicap/modalidades-y-ficha`, sin mergear. Pedido del autor.

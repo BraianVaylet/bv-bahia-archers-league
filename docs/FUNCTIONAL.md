@@ -212,7 +212,7 @@ En cada fila queda arriba el que tiene más, salvo en `M`, donde queda arriba el
 
 Puntos de ayuda para que compitan juntos arqueros de distinto nivel y arco (Fase 16). La ruta es `/handicap`. **Está en prueba: no da premios ni cambia el ranking.** Es un módulo removible: aparece solo si `HANDICAP_SISTEMAS` lo prende. Las reglas del cálculo y cómo sacarlo están en [`handicap/HANDICAP_V1.md`](handicap/HANDICAP_V1.md).
 
-**Accesos.** El menú (desde 920 px de ancho), el pie y un enlace en el ranking. Apagado, no hay enlaces y la ruta lleva a la portada.
+**Accesos.** El menú desde 920 px de ancho y, por debajo, un botón en la portada (`FE-95`). A cualquier ancho, el pie y un enlace en el ranking. Apagado, no hay enlaces y la ruta lleva a la portada.
 
 **Qué muestra, en orden:**
 - **Así funciona**, en tres pasos y con un ejemplo. Es para cualquier edad: frases de hasta 15 palabras y ningún término técnico.
