@@ -1834,6 +1834,11 @@ _(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone 
 - `[x] FE-90` · La página, la explicación y los accesos ⭐
 - `[x] FE-91` · Las tablas
 - `[x] TEST-11` · Módulo removible, E2E y documentación
+- `[x] SH-28` · Para tener puesto, haber tirado las modalidades que dan la mitad de los puntos · **TDD**
+- `[x] BE-45` · Ruta del hándicap de un arquero
+- `[x] FE-92` · Qué le falta a cada uno, y «Qué hace falta» en detalle
+- `[x] FE-93` · El hándicap en la ficha del arquero
+- `[x] FE-94` · El documento con todas las cuentas (PDF) y su botón
 
 ---
 

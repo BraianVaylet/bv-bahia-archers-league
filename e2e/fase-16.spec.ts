@@ -203,4 +203,22 @@ test('Hándicap: del ranking a las cuentas, en un celular de 360 px', async ({
   await expect(page.getByTestId(`handicap-${ana}`).getByText('Su nivel').first()).toBeVisible();
   await page.setViewportSize({ width: 320, height: 780 });
   await sinScrollDeCostado(page);
+
+  // 5. El documento con todas las cuentas es un PDF de verdad, y se abre en otra pestaña.
+  const documento = page.getByRole('link', { name: /Ver todas las cuentas \(PDF\)/ }).first();
+  await expect(documento).toHaveAttribute('target', '_blank');
+  const pdf = await request.get((await documento.getAttribute('href')) ?? '');
+  expect(pdf.headers()['content-type']).toBe('application/pdf');
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+
+  // 6. En la ficha: el general, las modalidades que tiró y lo que le falta, con su explicación.
+  await page.goto(`/arqueros/${ana}`);
+  const enLaFicha = page.getByRole('region', { name: 'Hándicap' });
+  await expect(enLaFicha.getByTestId('ficha-general')).toHaveText(/General\s*\d+/);
+  await expect(enLaFicha.getByTestId('ficha-sala')).toHaveText(/18 m\s*\d+$/);
+  await expect(enLaFicha.getByTestId('ficha-campo')).toContainText('Todavía no tiró campo');
+  await sinScrollDeCostado(page);
+  await enLaFicha.getByRole('link', { name: 'Qué le falta' }).click();
+  await expect(page).toHaveURL(/\/handicap#que-hace-falta$/);
+  await expect(page.getByRole('heading', { name: 'Qué hace falta' })).toBeInViewport();
 });
