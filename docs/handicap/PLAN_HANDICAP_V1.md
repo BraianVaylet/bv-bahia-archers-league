@@ -143,7 +143,7 @@ Cierra con «Volver arriba» y el aviso de que es una primera versión y puede c
 - [x] Entrada en `BITACORA.md`: motor elegido (promedio simple) y las tres diferencias ⚑.
 - [x] Commit.
 
-### `[ ] SH-27` · Dominio: el cálculo · **TDD** ⭐
+### `[x] SH-27` · Dominio: el cálculo · **TDD** ⭐
 
 **Archivos:** crear `packages/shared/src/handicap/**`, `packages/shared/tests/handicap-v1.test.ts`; modificar `packages/shared/package.json` (export `./handicap` → `dist/handicap/index`)
 
@@ -227,7 +227,7 @@ export function calcularHandicapV1(
 ): { readonly arqueros: readonly HandicapDeArquero[]; readonly torneos: readonly TorneoConHandicap[] };
 ```
 
-- [ ] **Escribir los tests.** Valores exactos, sacados de una implementación de referencia aparte:
+- [x] **Escribir los tests.** Valores exactos, sacados de una implementación de referencia aparte:
 
 | Test | Entrada | Resultado |
 |---|---|---|
@@ -249,11 +249,11 @@ export function calcularHandicapV1(
 | orden | la misma entrada mezclada; dos torneos el mismo día | resultado idéntico |
 | el pasado no se mueve | agregar una fecha al final | las filas de los torneos anteriores quedan iguales |
 
-- [ ] Correrlos y verlos fallar: `pnpm --filter @bal/shared test -- handicap`.
-- [ ] Implementar recorriendo las fechas en orden y llevando por arquero sus porcentajes y su último nivel. Reusar `cuentaParaEstadisticas`, `asignarPosiciones`, `CATEGORY_INFO` y `MODALITIES`.
-- [ ] Correrlos en verde, con cobertura del paquete ≥ 95 %: `pnpm --filter @bal/shared test:coverage`.
-- [ ] Escribir las reglas de §2 en `docs/handicap/HANDICAP_V1.md`, que pasa a ser la norma.
-- [ ] Commit.
+- [x] Correrlos y verlos fallar: `pnpm --filter @bal/shared test -- handicap`.
+- [x] Implementar recorriendo las fechas en orden y llevando por arquero sus porcentajes y su último nivel. Reusar `cuentaParaEstadisticas`, `asignarPosiciones`, `CATEGORY_INFO` y `MODALITIES`.
+- [x] Correrlos en verde, con cobertura del paquete ≥ 95 %: `pnpm --filter @bal/shared test:coverage`.
+- [x] Escribir las reglas de §2 en `docs/handicap/HANDICAP_V1.md`, que pasa a ser la norma.
+- [x] Commit.
 
 ### `[ ] BE-44` · Ruta pública e interruptor
 
