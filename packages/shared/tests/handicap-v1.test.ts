@@ -349,6 +349,75 @@ describe('la tabla de una fecha', () => {
   });
 });
 
+describe('haber tirado lo que se tira hoy', () => {
+  /** Tres fechas de `antes` y una cuarta con otro recorrido. */
+  const conRecorrido = (
+    antes: FechaDeHandicap['maximos'],
+    hoy: FechaDeHandicap['maximos'],
+    puntos: Puntos,
+  ) =>
+    calcularHandicapV1([
+      ...[1, 2, 3].map((n) => fecha(n, antes, [arquero('a', 'raso', puntos)])),
+      fecha(4, hoy, [arquero('a', 'raso', { campo: 40, '3d': 40, sala: 20 })]),
+    ]);
+
+  it('con 3 fechas de otra modalidad no tiene puesto, y dice cuál le falta', () => {
+    const f = filaDe(conRecorrido({ sala: 100 }, CIEN, { sala: 80 }), 't04', 'a');
+    expect(f).toMatchObject({
+      puesto: null,
+      provisorio: true,
+      falta: { fechas: 0, modalidades: ['campo'] },
+    });
+    // La ayuda no cambia: es la que tendría igual.
+    expect(f.total).toBe(f.hizo + (f.ayuda ?? 0));
+  });
+
+  it('alcanza con haber tirado la mitad justa de los puntos', () => {
+    const f = filaDe(conRecorrido(CIEN, MIXTO, { campo: 50 }), 't04', 'a');
+    expect(f).toMatchObject({ puesto: 1, provisorio: false, falta: null });
+  });
+
+  it('un punto menos que la mitad no alcanza', () => {
+    const f = filaDe(conRecorrido(CIEN, { campo: 99, '3d': 101 }, { campo: 50 }), 't04', 'a');
+    expect(f).toMatchObject({ puesto: null, falta: { fechas: 0, modalidades: ['3d'] } });
+  });
+
+  it('un blanco de sala que nunca tiró no le saca el puesto', () => {
+    const r = conRecorrido(MIXTO, { ...MIXTO, sala: 30 }, { campo: 50, '3d': 50 });
+    expect(filaDe(r, 't04', 'a')).toMatchObject({ puesto: 1, falta: null });
+  });
+
+  it('al que debuta le faltan las fechas y todas las modalidades del día', () => {
+    const r = calcularHandicapV1([
+      fecha(1, MIXTO, [arquero('b', 'raso', { campo: 50, '3d': 50 })]),
+      fecha(2, MIXTO, [arquero('a', 'raso', { campo: 50, '3d': 50 })]),
+    ]);
+    expect(filaDe(r, 't02', 'a').falta).toEqual({ fechas: 3, modalidades: ['campo', '3d'] });
+  });
+
+  it('con pocas fechas pero la modalidad tirada, sólo le faltan fechas', () => {
+    expect(filaDe(soloRaso(50, 50), 't02', 'a').falta).toEqual({ fechas: 2, modalidades: [] });
+  });
+
+  it('lo que tiró con otro arco no cuenta', () => {
+    const r = calcularHandicapV1([
+      fecha(1, CIEN, [arquero('a', 'compuesto', { campo: 80 })]),
+      ...[2, 3, 4].map((n) => fecha(n, { sala: 100 }, [arquero('a', 'raso', { sala: 70 })])),
+      fecha(5, CIEN, [arquero('a', 'raso', { campo: 50 })]),
+    ]);
+    expect(filaDe(r, 't05', 'a').falta).toEqual({ fechas: 0, modalidades: ['campo'] });
+  });
+
+  it('la mitad es un parámetro', () => {
+    const fechas = [
+      ...[1, 2, 3].map((n) => fecha(n, CIEN, [arquero('a', 'raso', { campo: 50 })])),
+      fecha(4, MIXTO, [arquero('a', 'raso', { campo: 50, '3d': 50 })]),
+    ];
+    const r = calcularHandicapV1(fechas, { ...PARAMETROS_V1, minimoDelRecorrido: 60 });
+    expect(filaDe(r, 't04', 'a').puesto).toBeNull();
+  });
+});
+
 describe('el orden y el pasado', () => {
   const temporada = [
     fecha(1, MIXTO, [

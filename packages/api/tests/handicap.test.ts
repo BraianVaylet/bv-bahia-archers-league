@@ -1,4 +1,4 @@
-import type { RespuestaDeHandicapV1 } from '@bal/shared/handicap';
+import type { FichaDeHandicapV1, RespuestaDeHandicapV1 } from '@bal/shared/handicap';
 import { ObjectId } from 'mongodb';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getDb, participants, tournaments } from '../src/db/client.js';
@@ -181,5 +181,42 @@ describe('GET /api/public/handicap/v1', () => {
 
   it('se puede cachear, como el resto de lo público', async () => {
     expect((await pedir()).headers.get('cache-control')).toMatch('max-age=60');
+  });
+});
+
+describe('GET /api/public/handicap/v1/arqueros/:id', () => {
+  const ficha = (id: string) => cliente().get(`/api/public/handicap/v1/arqueros/${id}`);
+  const leerFicha = async (id: ObjectId) =>
+    (await (await ficha(id.toHexString())).json()) as FichaDeHandicapV1;
+
+  it('trae sólo lo de ese arquero, con los parámetros', async () => {
+    const ana = new ObjectId();
+    const mayo = await torneo('2026-05-01');
+    await participa(mayo, ana, 18, 15);
+    await participa(mayo, new ObjectId(), 9, 15);
+
+    const r = await leerFicha(ana);
+    expect(r.handicaps).toHaveLength(1);
+    expect(r.handicaps[0]).toMatchObject({ archerId: ana.toHexString(), fechas: 1 });
+    expect(r.handicaps[0]?.modalidades.map((m) => m.modality)).toEqual(['sala', 'campo']);
+    expect(r.parametros.minimoDeFechas).toBe(3);
+    // Es el mismo número que el de la lista.
+    const enLaLista = (await leer()).arqueros.find((a) => a.archerId === ana.toHexString());
+    expect(r.handicaps[0]).toEqual(enLaLista);
+  });
+
+  it('sin torneos que cuenten, la lista viene vacía: no dice si el arquero existe', async () => {
+    expect((await leerFicha(new ObjectId())).handicaps).toEqual([]);
+  });
+
+  it('un id que no es un id da 404, como en la ficha, y apagado no existe', async () => {
+    expect((await ficha('zz')).status).toBe(404);
+    encender('');
+    expect((await ficha(new ObjectId().toHexString())).status).toBe(404);
+  });
+
+  it('se puede cachear', async () => {
+    const res = await ficha(new ObjectId().toHexString());
+    expect(res.headers.get('cache-control')).toMatch('max-age=60');
   });
 });

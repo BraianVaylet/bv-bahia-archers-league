@@ -8,9 +8,10 @@
 import { ObjectIdSchema } from '@bal/shared';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { toObjectId } from '../lib/ids.js';
 import { publicCache } from '../middleware/cache.js';
 import { consultaValidada } from '../middleware/validate.js';
-import { handicapV1Publico } from '../services/handicap/v1.js';
+import { fichaDeHandicapV1, handicapV1Publico } from '../services/handicap/v1.js';
 
 const HandicapQuery = z.strictObject({ torneo: ObjectIdSchema.optional() });
 
@@ -18,4 +19,7 @@ export const handicap = new Hono()
   .use('*', publicCache({ maxAge: 60 }))
   .get('/v1', consultaValidada(HandicapQuery), async (c) =>
     c.json(await handicapV1Publico(c.req.valid('query').torneo)),
+  )
+  .get('/v1/arqueros/:id', async (c) =>
+    c.json(await fichaDeHandicapV1(toObjectId(c.req.param('id')).toHexString())),
   );
