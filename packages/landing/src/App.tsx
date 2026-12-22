@@ -14,6 +14,7 @@ import { NavegacionAccesible } from './components/NavegacionAccesible.js';
 import { A_LA_APP, Cargando, Encabezado, EnlaceInterno, Screen } from './components/ui.js';
 import { ProveedorDeTemporadas, useTemporadaActiva } from './lib/temporada.js';
 import { HomePage } from './pages/Home.js';
+import { handicapActivo, RUTA_DE_HANDICAP } from './pages/handicap/activo.js';
 import { RankingPage } from './pages/Ranking.js';
 import { TournamentPage, TournamentsPage } from './pages/Tournaments.js';
 
@@ -40,6 +41,11 @@ const ArcherRegisterPage = lazy(() =>
   import('./pages/ArcherRegister.js').then((m) => ({ default: m.ArcherRegisterPage })),
 );
 
+// Módulo removible (Fase 16): si está apagado, este código no baja nunca.
+const HandicapPage = lazy(() =>
+  import('./pages/Handicap.js').then((m) => ({ default: m.HandicapPage })),
+);
+
 /** Mientras baja el código de la página: lo mismo que se ve mientras bajan sus datos. */
 function CargandoPagina() {
   return (
@@ -52,7 +58,14 @@ function CargandoPagina() {
 /** El pie, con la temporada activa que comparte `ProveedorDeTemporadas`. */
 function PieDelSitio() {
   const temporada = useTemporadaActiva();
-  return <Footer enlace={EnlaceInterno} hrefApp={A_LA_APP} temporada={temporada?.name ?? null} />;
+  return (
+    <Footer
+      enlace={EnlaceInterno}
+      hrefApp={A_LA_APP}
+      temporada={temporada?.name ?? null}
+      paginasExtra={handicapActivo() ? [{ texto: 'Hándicap', href: RUTA_DE_HANDICAP }] : []}
+    />
+  );
 }
 
 export function App() {
@@ -103,6 +116,7 @@ export function App() {
                 />
                 <Route path="/arqueros" element={<ArchersPage />} />
                 <Route path="/arqueros/:id" element={<ArcherPage />} />
+                {handicapActivo() && <Route path={RUTA_DE_HANDICAP} element={<HandicapPage />} />}
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
