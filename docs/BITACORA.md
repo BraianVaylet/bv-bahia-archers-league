@@ -14,6 +14,19 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-22 · Fase 16 — Hándicap v1
+
+**Autor:** Claude Opus 5.6 · **Estado:** en curso en la rama `handicap/v1`. Pedido del autor.
+
+La liga recibió una primera propuesta de hándicap en dos PDF (`docs/handicap/`). Se investigó, se simuló y el autor eligió conservar la idea con un motor más simple: el **promedio de las últimas 6 fechas**. En simulación predice igual que el modelo de los PDF (8,8 contra 9,0 puntos de error sobre 240) y se puede rehacer a mano.
+
+**Decisiones que no estaban en la investigación:**
+- **La marca en el HTML.** El servidor escribe `data-handicap` en el `<html>` de la landing, como `data-ambiente`: las demás páginas saben si mostrar el enlace sin pedir nada.
+- **Sin repositorio nuevo.** Alcanzan `listQueSuman` y `listActiveParticipantsOf`.
+- **La ayuda se calcula con el esperado ya redondeado**, el mismo que se ve en pantalla. Así cualquiera la verifica.
+
+---
+
 ## 2026-12-01 · Ajuste — La foto del hero en parallax
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/hero-parallax`. Pedido del autor («img-auto-paralax»).
