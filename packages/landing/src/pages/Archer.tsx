@@ -30,7 +30,7 @@ import {
   ROTULO_DE_ANILLO,
   useTituloDePagina,
 } from '@bal/ui';
-import { useId, useState } from 'react';
+import { lazy, Suspense, useId, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { QueEsElPorcentaje } from '../components/Explicaciones.js';
 import { LeyendaDeAnillos } from '../components/LeyendaDeAnillos.js';
@@ -49,6 +49,12 @@ import {
   Tabla,
 } from '../components/ui.js';
 import { useRecurso } from '../lib/useRecurso.js';
+import { handicapActivo } from './handicap/activo.js';
+
+/** Aparte: con el hándicap apagado, la ficha no lo baja (`FE-93`). */
+const HandicapEnLaFicha = lazy(() =>
+  import('./handicap/HandicapEnLaFicha.js').then((m) => ({ default: m.HandicapEnLaFicha })),
+);
 
 interface TemporadaDelArquero {
   readonly seasonId: string;
@@ -390,6 +396,12 @@ export function ArcherPage() {
           />
         )}
       </dl>
+
+      {handicapActivo() && (
+        <Suspense fallback={null}>
+          <HandicapEnLaFicha archerId={a.id} category={a.category} />
+        </Suspense>
+      )}
 
       <Evolucion ficha={f} />
       <PorModalidad ficha={f} />

@@ -25,6 +25,7 @@ import {
   Tabla,
 } from '../../components/ui.js';
 import { useRecurso } from '../../lib/useRecurso.js';
+import { CLASES_DE_ENLACE, ID_DE_QUE_HACE_FALTA, porQueNoTienePuesto } from './condiciones.js';
 import { conSigno, TABLAS } from './formato.js';
 
 /** Sin historia propia ni de su categoría no hay con qué comparar. */
@@ -67,6 +68,11 @@ function FilaDeResultado({
             {f.lastName}, {f.firstName}
           </span>
           <ChipCategoria category={f.category} compacto />
+          {f.falta && (
+            <span className="w-full text-sm text-[var(--ink-muted)]">
+              {porQueNoTienePuesto(f.falta)}
+            </span>
+          )}
         </span>
       </Celda>
       <Celda etiqueta="Esperábamos" enLinea className={NUMERO}>
@@ -148,6 +154,7 @@ function Resultado({
   }
 
   const conPuesto = torneo.filas.filter((f) => f.puesto !== null);
+  const sinPuesto = torneo.filas.filter((f) => f.puesto === null);
   return (
     <>
       <p className="text-[var(--ink-muted)]">
@@ -155,7 +162,11 @@ function Resultado({
         esperábamos.
       </p>
       {conPuesto.length === 0 && (
-        <p>Todavía nadie llegó a {minimo} fechas. Desde ahí, cada uno tiene su puesto.</p>
+        <p>
+          {sinPuesto.every((f) => f.falta?.fechas)
+            ? `Todavía nadie llegó a ${minimo} fechas.`
+            : 'Todavía nadie cumple las condiciones para tener puesto.'}
+        </p>
       )}
       {TABLAS.map(({ clave, titulo }) => (
         <TablaDeResultados
@@ -166,9 +177,14 @@ function Resultado({
       ))}
       <TablaDeResultados
         titulo="Todavía no entran en la tabla"
-        filas={torneo.filas.filter((f) => f.puesto === null)}
+        filas={sinPuesto}
         conPuesto={false}
       />
+      {sinPuesto.length > 0 && (
+        <a href={`#${ID_DE_QUE_HACE_FALTA}`} className={CLASES_DE_ENLACE}>
+          Qué hace falta para tener puesto
+        </a>
+      )}
     </>
   );
 }

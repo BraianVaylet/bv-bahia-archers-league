@@ -171,6 +171,9 @@ export function montarEstaticos(
   }
   for (const ruta of ['/', '/index.html']) app.get(ruta, (c) => pagina(c, indexLanding));
 
+  // Con el hándicap apagado, su documento tampoco existe: es un archivo del build, y saldría igual.
+  if (sistemasDeHandicap.length === 0) app.get('/handicap-v1.pdf', (c) => c.notFound());
+
   // Los `.br` y `.gz` los deja el build (`scripts/precomprimir.mjs`) junto a cada
   // asset. Se entrega el que el cliente acepta, sin comprimir nada por request.
   app.use(

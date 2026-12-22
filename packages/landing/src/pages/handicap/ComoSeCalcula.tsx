@@ -9,7 +9,9 @@
 import { type ParametrosV1, puntosDeAyuda } from '@bal/shared/handicap';
 import type { ReactNode } from 'react';
 import { clasesDeTarjeta, cn } from '../../components/ui.js';
+import { ID_DE_QUE_HACE_FALTA } from './condiciones.js';
 import { conDecimales } from './formato.js';
+import { VerElDocumento } from './VerElDocumento.js';
 
 export const ID_DE_COMO_SE_CALCULA = 'como-se-calcula';
 
@@ -73,6 +75,58 @@ function EjemploCompleto({ parametros }: { readonly parametros: ParametrosV1 }) 
   );
 }
 
+/** Las condiciones, en detalle: adonde llevan los avisos de lo que falta (`FE-92`). */
+function QueHaceFalta({ parametros: p }: { readonly parametros: ParametrosV1 }) {
+  const { maximo, modalidades } = EJEMPLO;
+  return (
+    <section
+      id={ID_DE_QUE_HACE_FALTA}
+      data-testid="que-hace-falta"
+      aria-labelledby="handicap-que-hace-falta"
+      tabIndex={-1}
+      className="flex flex-col gap-3 focus:outline-none"
+    >
+      <h3 id="handicap-que-hace-falta" className="text-h3">
+        Qué hace falta
+      </h3>
+      <p>
+        <strong>Para tener hándicap en una modalidad:</strong> tirar una fecha que tenga blancos de
+        esa modalidad. Con una alcanza, y se calcula solo cuando se publica el torneo. Hasta
+        entonces usamos la media de tu categoría.
+      </p>
+      <div className="flex flex-col gap-2">
+        <p>
+          <strong>Para tener puesto en una fecha:</strong> las dos cosas.
+        </p>
+        <ul className="flex list-disc flex-col gap-2 pl-5">
+          <li>Haber tirado {p.minimoDeFechas} fechas antes, con la misma categoría.</li>
+          <li>
+            Que las modalidades que ya tiraste sumen al menos el {p.minimoDelRecorrido}&nbsp;% de
+            los puntos de ese día.
+          </li>
+        </ul>
+      </div>
+      <p>
+        Por ejemplo, un torneo de {maximo} puntos:{' '}
+        {modalidades.map((m) => `${m.maximo} de ${m.nombre}`).join(' y ')}.
+      </p>
+      <ul className="flex list-disc flex-col gap-2 pl-5">
+        {[...modalidades].reverse().map((m) => {
+          const parte = (100 * m.maximo) / maximo;
+          return (
+            <li key={m.nombre}>
+              Si antes sólo tiraste {m.nombre}: {m.maximo} de {maximo} puntos, el{' '}
+              {conDecimales(parte)}&nbsp;%.{' '}
+              <strong>{parte >= p.minimoDelRecorrido ? 'Tenés puesto.' : 'Todavía no.'}</strong>
+            </li>
+          );
+        })}
+      </ul>
+      <p>Aunque no tengas puesto, ves tus números igual. Y esa fecha ya cuenta para la próxima.</p>
+    </section>
+  );
+}
+
 function Pregunta({ titulo, children }: { readonly titulo: string; readonly children: ReactNode }) {
   return (
     <div>
@@ -96,8 +150,12 @@ export function ComoSeCalcula({ parametros: p }: { readonly parametros: Parametr
           Cómo se calcula
         </h2>
         <p className="text-[var(--ink-muted)]">
-          Todas las cuentas, paso a paso. Se pueden rehacer con una calculadora.
+          Las cuentas, paso a paso. El documento tiene todas las fórmulas, más ejemplos y cómo se
+          probó.
         </p>
+        <div>
+          <VerElDocumento />
+        </div>
       </div>
 
       <Paso titulo="De dónde salen los datos">
@@ -157,6 +215,8 @@ export function ComoSeCalcula({ parametros: p }: { readonly parametros: Parametr
 
       <EjemploCompleto parametros={p} />
 
+      <QueHaceFalta parametros={p} />
+
       <Paso titulo={`¿Por qué ${p.porcentajeDeAyuda} y no 100?`}>
         <p>
           Con 100 ganarían casi siempre quienes hacen menos puntos, porque sus puntajes cambian más
@@ -167,10 +227,6 @@ export function ComoSeCalcula({ parametros: p }: { readonly parametros: Parametr
 
       <Paso titulo="Para que sea justo">
         <ul className="flex list-disc flex-col gap-2 pl-5">
-          <li>
-            <strong>Provisorio:</strong> hasta tener {p.minimoDeFechas} fechas previas ves tus
-            números, pero no tenés puesto.
-          </li>
           <li>
             <strong>Tope:</strong> desde la fecha {p.minimoDeFechas}, el hándicap de una modalidad
             no sube más de {p.topeDeSuba} puntos por torneo. Tirar mal a propósito no conviene.
@@ -195,7 +251,8 @@ export function ComoSeCalcula({ parametros: p }: { readonly parametros: Parametr
             Tenés un hándicap por cada categoría en la que compitas.
           </Pregunta>
           <Pregunta titulo="¿Y si nunca tiré una modalidad?">
-            Usamos la media de tu categoría en esa modalidad.
+            Usamos la media de tu categoría hasta que la tires. Si ese día casi todo es de esa
+            modalidad, ves tus números, pero no tenés puesto.
           </Pregunta>
           <Pregunta titulo="¿Por qué subió mi hándicap?">
             Porque tus últimas fechas fueron más bajas que las que salieron de la cuenta.

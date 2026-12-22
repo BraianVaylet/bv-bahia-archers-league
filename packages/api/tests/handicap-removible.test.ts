@@ -32,6 +32,7 @@ const ENGANCHES = [
   'api/src/middleware/estaticos.ts',
   'landing/src/App.tsx',
   'landing/src/components/ui.tsx',
+  'landing/src/pages/Archer.tsx',
   'landing/src/pages/Ranking.tsx',
   'landing/vite.config.ts',
 ];
