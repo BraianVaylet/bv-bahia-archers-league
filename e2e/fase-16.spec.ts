@@ -154,6 +154,11 @@ test('Hándicap: del ranking a las cuentas, en un celular de 360 px', async ({
 
   await page.setViewportSize({ width: 360, height: 780 });
 
+  // 0. En el celular no hay menú: se llega desde la portada.
+  await page.goto('/');
+  await page.getByTestId('hero').getByRole('link', { name: 'Conocé el hándicap' }).click();
+  await expect(page).toHaveURL(/\/handicap$/);
+
   // 1. Del ranking a la página.
   await page.goto('/ranking');
   await page

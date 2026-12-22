@@ -1839,6 +1839,7 @@ _(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone 
 - `[x] FE-92` · Qué le falta a cada uno, y «Qué hace falta» en detalle
 - `[x] FE-93` · El hándicap en la ficha del arquero
 - `[x] FE-94` · El documento con todas las cuentas (PDF) y su botón
+- `[x] FE-95` · El acceso desde la portada en el celular
 
 ---
 

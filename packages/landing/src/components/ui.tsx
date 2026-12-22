@@ -103,7 +103,8 @@ const SECCIONES = [
 
 /**
  * Módulo removible (Fase 16). Con seis secciones, el menú se pisa con «Ingresar» entre 760 y 900 px:
- * ahí ésta se esconde, y se llega desde el ranking y desde el pie.
+ * ahí ésta se esconde. Debajo de 920px, con o sin menú, se llega desde la portada (`Hero.tsx`, con
+ * el mismo corte), el ranking y el pie.
  */
 const SECCION_DE_HANDICAP = { texto: 'Hándicap', to: RUTA_DE_HANDICAP, end: false } as const;
 
