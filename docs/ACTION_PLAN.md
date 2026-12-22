@@ -1824,6 +1824,19 @@ _(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone 
 
 ---
 
+# Fase 16 — Hándicap v1 · P1
+
+> Pedido del autor, 2026-12-22. Una página nueva de la landing, `/handicap`, con el hándicap de cada arquero, una explicación para cualquier edad y otra con todas las cuentas. **Módulo removible:** se prende con `HANDICAP_SISTEMAS` y se borra sin migrar datos. Las decisiones, las reglas y el detalle de cada tarea están en [`handicap/PLAN_HANDICAP_V1.md`](handicap/PLAN_HANDICAP_V1.md); el porqué, en [`handicap/INVESTIGACION_HANDICAP_V1.md`](handicap/INVESTIGACION_HANDICAP_V1.md).
+
+- `[x] INF-8` · Rama y registro
+- `[x] SH-27` · Dominio: el cálculo · **TDD** ⭐
+- `[x] BE-44` · Ruta pública e interruptor
+- `[x] FE-90` · La página, la explicación y los accesos ⭐
+- `[x] FE-91` · Las tablas
+- `[x] TEST-11` · Módulo removible, E2E y documentación
+
+---
+
 ## Sueltas
 
 ### `[x] FE-55` · Actualizar la app: progreso a la vista y confirmación al volver · P1

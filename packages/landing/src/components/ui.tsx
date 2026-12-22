@@ -24,6 +24,7 @@ import {
 } from '@bal/ui';
 import type { MouseEvent, ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { handicapActivo, RUTA_DE_HANDICAP } from '../pages/handicap/activo.js';
 
 /**
  * `cn`, `StakeChip` y `BotonTema` **se mudaron a `@bal/ui`**.
@@ -100,6 +101,12 @@ const SECCIONES = [
   { texto: 'Sumate', to: '/alta', end: false },
 ] as const;
 
+/**
+ * Módulo removible (Fase 16). Con seis secciones, el menú se pisa con «Ingresar» entre 760 y 900 px:
+ * ahí ésta se esconde, y se llega desde el ranking y desde el pie.
+ */
+const SECCION_DE_HANDICAP = { texto: 'Hándicap', to: RUTA_DE_HANDICAP, end: false } as const;
+
 /** La sección activa: en tinta, a 600, con una barra verde pegada al borde del encabezado. */
 const SECCION_ACTIVA =
   'text-[var(--ink)] font-semibold after:absolute after:inset-x-3 after:-bottom-2.5 after:h-[3px] after:rounded-t-[3px] after:bg-[var(--nock-text)]';
@@ -139,7 +146,7 @@ export function Encabezado() {
         </Link>
 
         <nav aria-label="Secciones" className="hidden min-[760px]:flex gap-1">
-          {SECCIONES.map((s) => (
+          {[...SECCIONES, ...(handicapActivo() ? [SECCION_DE_HANDICAP] : [])].map((s) => (
             <NavLink
               key={s.to}
               to={s.to}
@@ -148,6 +155,7 @@ export function Encabezado() {
                 cn(
                   'relative inline-flex items-center min-h-[44px] px-3 rounded-[var(--radius-sm)]',
                   isActive ? SECCION_ACTIVA : SECCION,
+                  s === SECCION_DE_HANDICAP && 'max-[920px]:hidden',
                 )
               }
             >
@@ -227,8 +235,11 @@ export function Dato({
 export function Tabla({
   children,
   columnas,
+  etiqueta,
 }: {
   readonly children: ReactNode;
+  /** El nombre de la tabla para un lector de pantalla, cuando hay varias en la página. */
+  readonly etiqueta?: string;
   /**
    * El ancho de cada columna, en orden: una clase por `<col>` (`''` para la que se lleva el resto).
    * Con esto la tabla pasa a `table-layout: fixed` desde `sm` (`FE-67`): varias tablas con las
@@ -241,6 +252,7 @@ export function Tabla({
     <table
       // biome-ignore lint/a11y/noRedundantRoles: en `max-sm` la tabla pasa a `display: block` y el navegador le saca la semántica de tabla al árbol de accesibilidad. El rol deja de ser redundante justo ahí.
       role="table"
+      aria-label={etiqueta}
       className={cn('w-full text-sm border-collapse max-sm:block', columnas && 'sm:table-fixed')}
     >
       {columnas && (

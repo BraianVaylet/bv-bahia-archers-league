@@ -27,6 +27,7 @@ import {
   Tabla,
 } from '../components/ui.js';
 import { useRecurso } from '../lib/useRecurso.js';
+import { handicapActivo, RUTA_DE_HANDICAP } from './handicap/activo.js';
 
 interface Temporada {
   readonly id: string;
@@ -199,6 +200,15 @@ export function RankingPage() {
         <p className="pt-1 max-w-[640px] text-[var(--ink-muted)]">
           Cómo va cada categoría en la temporada que elijas.
         </p>
+        {/* Módulo removible (Fase 16). */}
+        {handicapActivo() && (
+          <Link
+            to={RUTA_DE_HANDICAP}
+            className="inline-flex min-h-[44px] items-center font-medium text-[var(--nock-text)] underline underline-offset-2"
+          >
+            Conocé el hándicap, en prueba
+          </Link>
+        )}
       </div>
 
       {temporadas.estado === 'listo' && temporadas.datos.seasons.length > 0 && (

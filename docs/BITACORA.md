@@ -14,6 +14,29 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-22 · Fase 16 — Hándicap v1
+
+**Autor:** Claude Opus 5.6 · **Estado:** completado en la rama `handicap/v1`, sin mergear. Pedido del autor.
+
+La liga recibió una primera propuesta de hándicap en dos PDF (`docs/handicap/`). Se investigó, se simuló y el autor eligió conservar la idea con un motor más simple: el **promedio de las últimas 6 fechas**. En simulación predice igual que el modelo de los PDF (8,8 contra 9,0 puntos de error sobre 240) y se puede rehacer a mano.
+
+**Decisiones que no estaban en la investigación:**
+- **La marca en el HTML.** El servidor escribe `data-handicap` en el `<html>` de la landing, como `data-ambiente`: las demás páginas saben si mostrar el enlace sin pedir nada.
+- **Sin repositorio nuevo.** Alcanzan `listQueSuman` y `listActiveParticipantsOf`.
+- **La ayuda se calcula con el esperado ya redondeado**, el mismo que se ve en pantalla. Así cualquiera la verifica.
+- **El medio punto redondea para arriba con un margen de 1e-9.** Contra una implementación aparte, 1 de 15.097 filas daba un punto menos por la coma flotante.
+- **El ejemplo de la página es una barra por arquero**, lo que hizo más la ayuda en la misma escala, y no una tabla: se ve por qué gana quien hizo menos puntos.
+- **«Hándicap» aparece en el menú desde 920 px.** Con seis secciones, entre 760 y 900 px se pisaba con «Ingresar». Por debajo se llega desde el ranking y el pie.
+- **El nombre no enlaza a la ficha en la fila que se abre:** un enlace dentro de un `<summary>` compite con el toque que la despliega. El enlace va adentro.
+
+**Tests:** shared 628, API 733, landing 265, ui 610, cliente 71, app 846. E2E nuevo, `fase-16.spec.ts`. Landing inicial: 102,1 de 120 KB; la página pesa 6 KB y baja solo al abrirla. Se ensayó el borrado siguiendo `HANDICAP_V1.md`: no quedó ninguna mención y todos los paquetes compilaron.
+
+**CI:** la auditoría de dependencias marcó `mongodb@7.5.0` (`GHSA-qmhq-mh7j-xr7c`, crítica, y `GHSA-77w5-j825-v4qm`, alta), traída por `mongodb-memory-server`, que sólo se usa en los tests. No la trajo este cambio: son avisos sobre una versión que ya estaba. Se fuerza `^7.9.1` en `pnpm.overrides`, sólo para `mongodb-memory-server-core`: es la misma que ya usa la API, así que no entra ninguna versión nueva. Siguen 8 moderadas, que el CI no bloquea. El override se saca al pasar a `mongodb-memory-server` 12, que ya pide `^7.9.0`.
+
+**Falta:** la prueba de lectura con alguien de Escuela y con un adulto que no conozca el hándicap, y prender `HANDICAP_SISTEMAS=v1` cuando el autor lo decida. Hasta entonces, mergear no cambia nada a la vista.
+
+---
+
 ## 2026-12-01 · Ajuste — La foto del hero en parallax
 
 **Autor:** Claude Opus 5.5 · **Estado:** completado en la rama `landing/hero-parallax`. Pedido del autor («img-auto-paralax»).

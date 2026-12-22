@@ -43,6 +43,8 @@ export interface FooterProps {
   readonly hrefApp?: string;
   /** El nombre de la temporada activa. Si no se sabe, la línea legal no lo inventa. */
   readonly temporada?: string | null;
+  /** Páginas que van después de las fijas: las que cada sitio prende o apaga. */
+  readonly paginasExtra?: readonly { readonly texto: string; readonly href: string }[];
 }
 
 const PAGINAS = [
@@ -61,6 +63,7 @@ export function Footer({
   enlace: Enlace = EnlaceNativo,
   hrefApp = '/app/',
   temporada,
+  paginasExtra = [],
 }: FooterProps) {
   return (
     <footer className={cn('border-t bg-[var(--surface)] print:hidden', className)}>
@@ -100,7 +103,7 @@ export function Footer({
         <nav aria-label="La liga">
           <h2 className={ROTULO}>La liga</h2>
           <ul>
-            {PAGINAS.map((p) => (
+            {[...PAGINAS, ...paginasExtra].map((p) => (
               <li key={p.href}>
                 <Enlace href={p.href} className={ENLACE}>
                   {p.texto}

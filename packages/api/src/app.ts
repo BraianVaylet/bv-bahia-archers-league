@@ -25,6 +25,7 @@ import { clavePorSesion, failedAttemptsLimit, rateLimit } from './middleware/rat
 import { securityHeaders } from './middleware/security.js';
 import { admin } from './routes/admin.js';
 import { auth } from './routes/auth.js';
+import { handicap } from './routes/handicap.js';
 import { health } from './routes/health.js';
 import { publico } from './routes/publico.js';
 import { wafl } from './routes/wafl.js';
@@ -131,13 +132,15 @@ export function createApp(options: AppOptions = {}): Hono {
   app.route('/api/auth', auth);
   app.route('/api/admin', admin);
   app.route('/api/wafl', wafl);
+  // Módulo removible (Fase 16): apagado, la ruta no existe.
+  if (cfg.HANDICAP_SISTEMAS.includes('v1')) app.route('/api/public/handicap', handicap);
   app.route('/api/public', publico);
 
   // En desarrollo cada frontend corre en su Vite y esto no se monta. En tests
   // tampoco: que una suite pase o falle según si alguien corrió `pnpm build`
   // antes es exactamente el tipo de intermitencia que no se puede tener.
   if (options.servirFrontends ?? (cfg.NODE_ENV !== 'test' && hayBuild(RUTAS_POR_DEFECTO))) {
-    montarEstaticos(app, RUTAS_POR_DEFECTO, cfg.NODE_ENV);
+    montarEstaticos(app, RUTAS_POR_DEFECTO, cfg.NODE_ENV, cfg.HANDICAP_SISTEMAS);
   }
 
   app.notFound((c) =>

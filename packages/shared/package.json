@@ -18,6 +18,10 @@
     "./navegador": {
       "types": "./dist/navegador.d.ts",
       "default": "./dist/navegador.js"
+    },
+    "./handicap": {
+      "types": "./dist/handicap/index.d.ts",
+      "default": "./dist/handicap/index.js"
     }
   },
   "files": [

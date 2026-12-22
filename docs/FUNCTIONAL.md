@@ -207,6 +207,20 @@ En cada fila queda arriba el que tiene más, salvo en `M`, donde queda arriba el
 
 **Cómo se ve.** Dos columnas alrededor de un eje: A siempre a la izquierda y B a la derecha. Los identifica el lado, nunca un color. En el eje, una flecha apunta al que quedó arriba y su valor va en negrita. Cada fila tiene una frase para el lector de pantalla («Mejor: Pérez»). Los nombres y el marcador quedan fijos arriba al bajar. Se probó a 320 y 360 px sin scroll de costado.
 
+### 5.7 Hándicap — `2026-12-22`
+
+Puntos de ayuda para que compitan juntos arqueros de distinto nivel y arco (Fase 16). La ruta es `/handicap`. **Está en prueba: no da premios ni cambia el ranking.** Es un módulo removible: aparece solo si `HANDICAP_SISTEMAS` lo prende. Las reglas del cálculo y cómo sacarlo están en [`handicap/HANDICAP_V1.md`](handicap/HANDICAP_V1.md).
+
+**Accesos.** El menú (desde 920 px de ancho), el pie y un enlace en el ranking. Apagado, no hay enlaces y la ruta lleva a la portada.
+
+**Qué muestra, en orden:**
+- **Así funciona**, en tres pasos y con un ejemplo. Es para cualquier edad: frases de hasta 15 palabras y ningún término técnico.
+- **«Más info»**, que baja a «Cómo se calcula» (`#como-se-calcula`): todas las cuentas, un ejemplo completo y preguntas. El link se puede compartir.
+- **Hándicap de cada arquero**, del más bajo al más alto. Al abrir una fila se ven los números de los que sale. Con menos de 3 fechas dice cuántas lleva.
+- **Resultado de cada fecha** (`?torneo=<id>`; sin él, la última): lo que se esperaba, lo que hizo, la diferencia, la ayuda y el total. Quien tiene menos de 3 fechas previas va aparte y sin puesto.
+
+Escuela e Iniciación tienen su propia tabla en las dos secciones. Solo cuentan los torneos publicados y no archivados. Si la API falla, la explicación se ve igual.
+
 ## 6. WAFA — Web App for Admin
 
 Requiere sesión de administrador. Funciona **online**; puede leer datos cacheados sin conexión pero no crear ni editar.
