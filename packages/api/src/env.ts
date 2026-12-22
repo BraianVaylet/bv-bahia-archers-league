@@ -7,6 +7,7 @@
  * Ver `docs/CONFIG.md` §2 y `docs/SECURITY.md` §3.
  */
 
+import { SISTEMAS_DE_HANDICAP } from '@bal/shared/handicap';
 import { z } from 'zod';
 
 /** Valores que sólo son aceptables en desarrollo local. */
@@ -73,6 +74,16 @@ const EnvSchema = z.object({
    * es el mismo número. Ver docs/DOMAIN_WA.md §9.
    */
   LEAGUE_BEST_N: entero(2),
+
+  /**
+   * Los sistemas de hándicap que se muestran, separados por comas. **Vacía por omisión**: el módulo
+   * nace apagado y se saca vaciándola. Ver docs/handicap/HANDICAP_V1.md.
+   */
+  HANDICAP_SISTEMAS: z
+    .string()
+    .default('')
+    .transform((v) => [...new Set(v.split(',').map((s) => s.trim()))].filter((s) => s !== ''))
+    .pipe(z.array(z.enum(SISTEMAS_DE_HANDICAP))),
 
   /**
    * Header donde el proxy de adelante deja la IP real del cliente. Por defecto,

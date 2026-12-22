@@ -255,7 +255,7 @@ export function calcularHandicapV1(
 - [x] Escribir las reglas de §2 en `docs/handicap/HANDICAP_V1.md`, que pasa a ser la norma.
 - [x] Commit.
 
-### `[ ] BE-44` · Ruta pública e interruptor
+### `[x] BE-44` · Ruta pública e interruptor
 
 **Archivos:** crear `packages/api/src/services/handicap/v1.ts`, `routes/handicap.ts`, `packages/api/tests/handicap.test.ts`; modificar `env.ts`, `app.ts`, `middleware/estaticos.ts`, `.env.example`, `docs/{CONFIG,TECHNICAL}.md`
 
@@ -265,10 +265,10 @@ export function calcularHandicapV1(
 - `GET /api/public/handicap/v1?torneo=<id>` → `RespuestaDeHandicapV1 = { parametros, arqueros, torneos: { id, nombre, fecha }[], torneo: TorneoConHandicap | null }`. Sin `torneo`, el último. El tipo se define en `@bal/shared/handicap`.
 - `montarEstaticos(app, rutas, ambiente, sistemasDeHandicap: readonly string[] = [])` escribe `data-handicap="v1"` solo en el `index.html` de la landing.
 
-- [ ] **Tests, vistos fallar:** apagado responde 404 y no hay marca en el HTML · prendido, la landing tiene la marca y `/app/` no · solo cuentan torneos publicados y no archivados · al archivar uno se recalcula sin él y `?torneo=` de ese id da 404 · `?torneo=no-es-un-id` y un parámetro de más dan 400 · la respuesta no contiene `dni`, `sex`, `paid` ni `signature` · sin torneos responde listas vacías y `torneo: null` · `HANDICAP_SISTEMAS=v9` lanza `EnvError`.
-- [ ] Implementar. El servicio usa `tournamentRepo.listQueSuman()` y `listActiveParticipantsOf()`; los máximos salen de `maxTargetScore` sobre `targets`. La ruta se monta en `app.ts` antes que `publico`, con `publicCache({ maxAge: 60 })`.
-- [ ] Verde: `pnpm build:libs && pnpm --filter @bal/api test -- handicap env estaticos capas`.
-- [ ] `/security-review` y commit.
+- [x] **Tests, vistos fallar:** apagado responde 404 y no hay marca en el HTML · prendido, la landing tiene la marca y `/app/` no · solo cuentan torneos publicados y no archivados · al archivar uno se recalcula sin él y `?torneo=` de ese id da 404 · `?torneo=no-es-un-id` y un parámetro de más dan 400 · la respuesta no contiene `dni`, `sex`, `paid` ni `signature` · sin torneos responde listas vacías y `torneo: null` · `HANDICAP_SISTEMAS=v9` lanza `EnvError`.
+- [x] Implementar. El servicio usa `tournamentRepo.listQueSuman()` y `listActiveParticipantsOf()`; los máximos salen de `maxTargetScore` sobre `targets`. La ruta se monta en `app.ts` antes que `publico`, con `publicCache({ maxAge: 60 })`.
+- [x] Verde: `pnpm build:libs && pnpm --filter @bal/api test -- handicap env estaticos capas`.
+- [x] `/security-review` y commit.
 
 ### `[ ] FE-90` · La página, la explicación y los accesos ⭐
 

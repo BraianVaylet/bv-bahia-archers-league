@@ -1830,7 +1830,7 @@ _(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone 
 
 - `[x] INF-8` · Rama y registro
 - `[x] SH-27` · Dominio: el cálculo · **TDD** ⭐
-- `[ ] BE-44` · Ruta pública e interruptor
+- `[x] BE-44` · Ruta pública e interruptor
 - `[ ] FE-90` · La página, la explicación y los accesos ⭐
 - `[ ] FE-91` · Las tablas
 - `[ ] TEST-11` · Módulo removible, E2E y documentación

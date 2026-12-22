@@ -4,6 +4,7 @@ import {
   calcularHandicapV1,
   type FechaDeHandicap,
   type HandicapDeArquero,
+  maximosPorModalidad,
   PARAMETROS_V1,
   type ParticipanteDeHandicap,
   puntosDeAyuda,
@@ -390,5 +391,18 @@ describe('el orden y el pasado', () => {
       fecha(4, CIEN, [arquero('a', 'raso', { campo: 60 }, { lastName: 'Nuevo' })]),
     ]);
     expect(r.arqueros.map((a) => a.lastName)).toEqual(['Nuevo', 'B']);
+  });
+});
+
+describe('maximosPorModalidad', () => {
+  it('suma los blancos de cada modalidad y no nombra las que no están', () => {
+    expect(
+      maximosPorModalidad([
+        { modality: 'campo', arrows: 3 },
+        { modality: 'sala', arrows: 3 },
+        { modality: 'campo', arrows: 2 },
+      ]),
+    ).toEqual({ campo: 30, sala: 30 });
+    expect(maximosPorModalidad([])).toEqual({});
   });
 });

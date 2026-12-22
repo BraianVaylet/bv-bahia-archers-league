@@ -8,6 +8,7 @@
  */
 
 import type { BowCategory, Modality } from '../domain.js';
+import { maxTargetScore } from '../scoring.js';
 
 /** Los sistemas que existen. Cuáles se muestran lo decide `HANDICAP_SISTEMAS`. */
 export const SISTEMAS_DE_HANDICAP = ['v1'] as const;
@@ -35,4 +36,15 @@ export interface FechaDeHandicap {
   /** El máximo posible de cada modalidad. Sólo las del recorrido. */
   readonly maximos: Readonly<Partial<Record<Modality, number>>>;
   readonly participantes: readonly ParticipanteDeHandicap[];
+}
+
+/** El máximo de cada modalidad de un recorrido. Sólo las que tiene. */
+export function maximosPorModalidad(
+  blancos: readonly { readonly modality: Modality; readonly arrows: number }[],
+): Partial<Record<Modality, number>> {
+  const maximos: Partial<Record<Modality, number>> = {};
+  for (const { modality, arrows } of blancos) {
+    maximos[modality] = (maximos[modality] ?? 0) + maxTargetScore(modality, arrows);
+  }
+  return maximos;
 }

@@ -456,6 +456,7 @@ Van bajo `/admin` y no en el endpoint público: quién pagó y quién no es info
 | `GET` | `/api/public/tournaments/:id` | Detalle. Sin puntajes si no está publicado |
 | `GET` | `/api/public/tournaments/:id/participants/:participantId` | Tarjeta de puntajes: cada flecha de cada blanco, con su valor. Sólo torneos **publicados**; 404 en cualquier otro caso (sin distinguir). Lista blanca: sin firma, pago, DNI ni `archerId`. `participantId` es el `id` de cada fila de `results` en el detalle del torneo |
 | `GET` | `/api/public/archers/:id` | Ficha histórica |
+| `GET` | `/api/public/handicap/v1?torneo=` | Hándicap de cada arquero y resultado de un torneo con hándicap (`BE-44`). Sin `torneo`, el último. Se calcula al leer, sólo con torneos publicados y no archivados. **Existe sólo si `HANDICAP_SISTEMAS` incluye `v1`**; si no, 404 |
 
 ### 3.7 Salud
 
