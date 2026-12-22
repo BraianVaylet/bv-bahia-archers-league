@@ -50,18 +50,19 @@ function EjemploCompleto({ parametros }: { readonly parametros: ParametrosV1 }) 
       <ol className="flex list-decimal flex-col gap-2 pl-5">
         {modalidades.map((m) => (
           <li key={m.nombre}>
-            <strong>Nivel de {m.nombre}:</strong> la media de su categoría es {m.media} y él hizo{' '}
-            {m.fechas.join(', ')}. ({[m.media, ...m.fechas].join(' + ')}) ÷ {m.fechas.length + 1} ={' '}
-            <strong>{conDecimales(m.nivel)}</strong>.
+            <strong>Nivel de {m.nombre}:</strong> la media de su categoría es {m.media}&nbsp;% y en
+            sus fechas hizo {m.fechas.map((f) => `${f}\u00a0%`).join(', ')}. (
+            {[m.media, ...m.fechas].join(' + ')}) ÷ {m.fechas.length + 1} ={' '}
+            <strong>{conDecimales(m.nivel)}&nbsp;%</strong>.
           </li>
         ))}
         <li>
           <strong>Esperamos:</strong>{' '}
-          {modalidades.map((m) => `${conDecimales(m.nivel)} % de ${m.maximo}`).join(' + ')} ={' '}
+          {modalidades.map((m) => `${conDecimales(m.nivel)}\u00a0% de ${m.maximo}`).join(' + ')} ={' '}
           <strong>{esperado}</strong>.
         </li>
         <li>
-          <strong>Ayuda:</strong> {parametros.porcentajeDeAyuda} % de ({maximo} − {esperado}) ={' '}
+          <strong>Ayuda:</strong> {parametros.porcentajeDeAyuda}&nbsp;% de ({maximo} − {esperado}) ={' '}
           <strong>{ayuda}</strong>.
         </li>
         <li>
@@ -88,7 +89,7 @@ export function ComoSeCalcula({ parametros: p }: { readonly parametros: Parametr
       data-testid="como-se-calcula"
       aria-labelledby="handicap-como-se-calcula"
       tabIndex={-1}
-      className="flex max-w-[680px] scroll-mt-20 flex-col gap-6 border-t pt-8 focus:outline-none"
+      className="flex max-w-[680px] flex-col gap-6 border-t pt-8 focus:outline-none"
     >
       <div className="flex flex-col gap-2">
         <h2 id="handicap-como-se-calcula" className="text-h2">
@@ -110,7 +111,7 @@ export function ComoSeCalcula({ parametros: p }: { readonly parametros: Parametr
       <Paso titulo="1. Tu nivel">
         <p>
           El nivel es el porcentaje de los puntos posibles que solés hacer. Tenés uno por modalidad:
-          18 m, aire libre, campo y 3D.
+          18&nbsp;m, aire libre, campo y 3D.
         </p>
         <p>
           Es el promedio de tus últimas {p.ventana} fechas y una «fecha extra»: la media de tu

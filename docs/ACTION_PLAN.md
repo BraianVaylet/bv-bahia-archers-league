@@ -1832,7 +1832,7 @@ _(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone 
 - `[x] SH-27` · Dominio: el cálculo · **TDD** ⭐
 - `[x] BE-44` · Ruta pública e interruptor
 - `[x] FE-90` · La página, la explicación y los accesos ⭐
-- `[ ] FE-91` · Las tablas
+- `[x] FE-91` · Las tablas
 - `[ ] TEST-11` · Módulo removible, E2E y documentación
 
 ---

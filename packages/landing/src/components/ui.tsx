@@ -235,8 +235,11 @@ export function Dato({
 export function Tabla({
   children,
   columnas,
+  etiqueta,
 }: {
   readonly children: ReactNode;
+  /** El nombre de la tabla para un lector de pantalla, cuando hay varias en la página. */
+  readonly etiqueta?: string;
   /**
    * El ancho de cada columna, en orden: una clase por `<col>` (`''` para la que se lleva el resto).
    * Con esto la tabla pasa a `table-layout: fixed` desde `sm` (`FE-67`): varias tablas con las
@@ -249,6 +252,7 @@ export function Tabla({
     <table
       // biome-ignore lint/a11y/noRedundantRoles: en `max-sm` la tabla pasa a `display: block` y el navegador le saca la semántica de tabla al árbol de accesibilidad. El rol deja de ser redundante justo ahí.
       role="table"
+      aria-label={etiqueta}
       className={cn('w-full text-sm border-collapse max-sm:block', columnas && 'sm:table-fixed')}
     >
       {columnas && (

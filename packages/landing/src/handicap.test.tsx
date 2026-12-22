@@ -4,7 +4,7 @@ import {
   PARAMETROS_V1,
   type RespuestaDeHandicapV1,
 } from '@bal/shared/handicap';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App.js';
 import { ComoSeCalcula } from './pages/handicap/ComoSeCalcula.js';
@@ -218,5 +218,131 @@ describe('/handicap', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(screen.getByTestId('ejemplo-Sofi')).toBeInTheDocument();
     expect(screen.getByTestId('como-se-calcula')).toBeInTheDocument();
+  });
+});
+
+describe('el hándicap de cada arquero', () => {
+  const abierto = async () => {
+    abrir('/handicap');
+    return screen.findByRole('region', { name: 'Hándicap de cada arquero' });
+  };
+
+  it('del más bajo al más alto, con la tabla de Escuela e Iniciación aparte', async () => {
+    const seccion = await abierto();
+    const general = within(seccion).getByRole('list', { name: 'Tabla general' });
+    const formativas = within(seccion).getByRole('list', { name: 'Escuela e Iniciación' });
+
+    expect(
+      within(general)
+        .getAllByTestId(/^handicap-/)
+        .map((f) => f.dataset.testid),
+    ).toEqual(['handicap-b', 'handicap-a', 'handicap-nuevo']);
+    expect(within(formativas).getAllByTestId(/^handicap-/)).toHaveLength(1);
+  });
+
+  it('sin decimales, y al provisorio le dice cuántas fechas lleva', async () => {
+    const seccion = await abierto();
+    const nuevo = within(seccion).getByTestId('handicap-nuevo');
+    expect(nuevo).toHaveTextContent('2 de 3 fechas');
+    expect(within(seccion).getByTestId('handicap-a')).not.toHaveTextContent('de 3 fechas');
+    const resumen = nuevo.querySelector('summary');
+    expect(resumen?.textContent).toMatch(/\d+$/);
+    expect(resumen?.textContent).not.toMatch(/,\d/);
+  });
+
+  it('al abrir la fila: su ficha y los números de su cuenta', async () => {
+    const seccion = await abierto();
+    const a = within(seccion).getByTestId('handicap-a');
+    expect(within(a).getByRole('link', { name: /ficha/i, hidden: true })).toHaveAttribute(
+      'href',
+      '/arqueros/a',
+    );
+    expect(a).toHaveTextContent('Campo');
+    expect(a).toHaveTextContent('Media de su categoría');
+    expect(a).toHaveTextContent('Sus últimas fechas');
+    expect(a).toHaveTextContent('Su nivel');
+  });
+});
+
+describe('el resultado de cada fecha', () => {
+  const abierto = async (ruta = '/handicap') => {
+    abrir(ruta);
+    return screen.findByRole('region', { name: 'Resultado de cada fecha' });
+  };
+
+  it('sin torneos publicados lo dice, y no hay selector', async () => {
+    cuantas = 0;
+    abrir('/handicap');
+    expect(await screen.findByText('Todavía no hay fechas publicadas.')).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Fecha' })).not.toBeInTheDocument();
+  });
+
+  it('con una sola fecha explica qué se va a ver, y no una tabla vacía', async () => {
+    cuantas = 1;
+    const seccion = await abierto();
+    expect(seccion).toHaveTextContent(
+      'Esta fue la primera fecha. Desde la próxima vas a ver acá cómo le fue a cada uno con su hándicap.',
+    );
+    expect(within(seccion).queryByRole('table')).not.toBeInTheDocument();
+    // Los hándicaps, provisorios, ya se ven.
+    expect(screen.getByTestId('handicap-a')).toHaveTextContent('1 de 3 fechas');
+  });
+
+  it('cada tabla numera desde 1, y el provisorio no tiene puesto', async () => {
+    const seccion = await abierto();
+    const general = within(seccion).getByRole('table', { name: 'Tabla general' });
+    const formativas = within(seccion).getByRole('table', { name: 'Escuela e Iniciación' });
+    const puesto = (id: string) => within(seccion).getByTestId(`puesto-${id}`).textContent;
+
+    expect(within(general).getAllByRole('row').length).toBeGreaterThan(1);
+    expect(puesto('p-b')).toBe('1');
+    expect(puesto('p-a')).toBe('2');
+    expect(puesto('p-e')).toBe('1');
+    expect(within(formativas).getByText(/Apellido e/)).toBeInTheDocument();
+
+    const provisorios = within(seccion).getByRole('table', {
+      name: 'Todavía no entran en la tabla',
+    });
+    expect(within(provisorios).getByText(/Apellido nuevo/)).toBeInTheDocument();
+    expect(within(provisorios).queryByTestId('puesto-p-nuevo')).not.toBeInTheDocument();
+  });
+
+  it('la diferencia lleva signo, y hizo + ayuda = total en cada fila', async () => {
+    const seccion = await abierto();
+    const numero = (fila: HTMLElement, nombre: string) =>
+      Number(
+        fila
+          .querySelector(`[data-etiqueta="${nombre}"]`)
+          ?.textContent?.replace('−', '-')
+          .replace('+', ''),
+      );
+    const filas = within(seccion).getAllByTestId(/^resultado-/);
+    expect(filas).toHaveLength(4);
+    for (const f of filas) {
+      expect(numero(f, 'Hizo') + numero(f, 'Ayuda')).toBe(numero(f, 'Total'));
+      expect(numero(f, 'Hizo') - numero(f, 'Esperábamos')).toBe(numero(f, 'Diferencia'));
+    }
+    const a = within(seccion).getByTestId('resultado-p-a');
+    expect(a.querySelector('[data-etiqueta="Diferencia"]')?.textContent).toMatch(/^\+\d+$/);
+  });
+
+  it('elegir otra fecha cambia la dirección y pide esa', async () => {
+    const seccion = await abierto();
+    fireEvent.change(within(seccion).getByRole('combobox', { name: 'Fecha' }), {
+      target: { value: 't2' },
+    });
+    await waitFor(() => expect(pedidos).toContain(`${RUTA}?torneo=t2`));
+    expect(window.location.search).toBe('?torneo=t2');
+    // En la segunda fecha nadie tiene tres previas.
+    expect(await within(seccion).findByText(/Todavía nadie llegó a 3 fechas/)).toBeInTheDocument();
+  });
+
+  it('una fecha que no existe avisa, y el resto de la página sigue', async () => {
+    const seccion = await abierto('/handicap?torneo=zz');
+    expect(await within(seccion).findByRole('alert')).toHaveTextContent(
+      'No encontramos esa fecha. Elegí otra de la lista.',
+    );
+    expect(within(seccion).getByRole('combobox', { name: 'Fecha' })).toBeInTheDocument();
+    expect(screen.getByTestId('handicap-a')).toBeInTheDocument();
   });
 });

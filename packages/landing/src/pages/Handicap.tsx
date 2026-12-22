@@ -17,6 +17,8 @@ import { Cargando, Fallo, Screen } from '../components/ui.js';
 import { useRecurso } from '../lib/useRecurso.js';
 import { ComoSeCalcula, ID_DE_COMO_SE_CALCULA } from './handicap/ComoSeCalcula.js';
 import { ExplicacionSimple } from './handicap/ExplicacionSimple.js';
+import { HandicapDeCadaArquero } from './handicap/HandicapDeCadaArquero.js';
+import { ResultadoDeLaFecha } from './handicap/ResultadoDeLaFecha.js';
 
 /**
  * Con `#como-se-calcula` en la dirección, baja a la sección **cuando las tablas ya están**: antes,
@@ -58,6 +60,12 @@ export function HandicapPage() {
         <Cargando texto="Cargando los hándicaps…" forma="tabla" filas={8} />
       )}
       {recurso.estado === 'error' && <Fallo mensaje={recurso.mensaje} />}
+      {recurso.estado === 'listo' && (
+        <>
+          <HandicapDeCadaArquero datos={recurso.datos} />
+          <ResultadoDeLaFecha datos={recurso.datos} />
+        </>
+      )}
 
       <ComoSeCalcula parametros={parametros} />
     </Screen>
