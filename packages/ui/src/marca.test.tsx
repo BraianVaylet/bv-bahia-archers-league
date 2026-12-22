@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Footer, REPOSITORIO } from './Footer.js';
@@ -187,6 +187,15 @@ describe('Footer', () => {
   it('el escudo del club se anuncia', () => {
     render(<Footer />);
     expect(screen.getByAltText('Círculo Bahiense de Arquería')).toBeInTheDocument();
+  });
+
+  it('suma las páginas extra que le pasen, sin saber de qué son', () => {
+    render(<Footer paginasExtra={[{ texto: 'Otra página', href: '/otra' }]} />);
+    const laLiga = screen.getByRole('navigation', { name: 'La liga' });
+    expect(within(laLiga).getByRole('link', { name: 'Otra página' })).toHaveAttribute(
+      'href',
+      '/otra',
+    );
   });
 
   /** El de la liga sí es decorativo: el nombre de la liga está en la descripción. */

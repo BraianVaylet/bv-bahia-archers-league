@@ -44,6 +44,7 @@ Todo lo necesario para levantar el proyecto de cero, en local y en producción, 
 | `RATE_LIMIT_SYNC` | no | `300` | Requests de sync por minuto **y por sesión** (cada uno trae hasta 50 ops). El tope por IP es 20 veces este valor. **Generoso a propósito** |
 | `RATE_LIMIT_PUBLIC` | no | `120` | Requests públicos por minuto e IP |
 | `LEAGUE_BEST_N` | no | `2` | Cuántos mejores porcentajes entran en el promedio de «mejor de N». También el mínimo de torneos para figurar en el ranking. Ver `DOMAIN_WA.md` §9 |
+| `HANDICAP_SISTEMAS` | no | *(vacía)* | Sistemas de hándicap que se muestran en la web, separados por comas. Hoy existe sólo `v1`. Vacía, el módulo está apagado: no hay ruta, enlace ni página. Un nombre desconocido no deja arrancar. Ver `handicap/HANDICAP_V1.md` |
 | `LOG_LEVEL` | no | `info` | `debug` · `info` · `warn` · `error`. Filtra el logger estructurado (`lib/logger.ts`): una línea JSON por evento, con `t`, `nivel` y `evento` |
 
 ### Frontend (build-time, prefijo `VITE_`)

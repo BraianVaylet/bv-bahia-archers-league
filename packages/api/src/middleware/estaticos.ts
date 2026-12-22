@@ -107,6 +107,18 @@ export function marcarAmbiente(html: string, ambiente: Ambiente): string {
 }
 
 /**
+ * Escribe en el `<html>` de la landing qué sistemas de hándicap están prendidos (Fase 16):
+ * `<html data-handicap="v1" …>`. Sin ninguno, no escribe nada.
+ *
+ * Igual que el ambiente, viaja en el documento: la landing sabe si mostrar el enlace sin pedir
+ * nada. Los valores salen de `env.ts`, validados contra un enum.
+ */
+function marcarHandicap(html: string, sistemas: Env['HANDICAP_SISTEMAS']): string {
+  if (sistemas.length === 0) return html;
+  return html.replace(/<html(?=[\s>])/, `<html data-handicap="${sistemas.join(' ')}"`);
+}
+
+/**
  * Cabeceras de todo archivo servido desde disco.
  *
  * `Vary` va **siempre**, también cuando se entrega el original: `serveStatic` sólo
@@ -137,14 +149,15 @@ export function montarEstaticos(
   rutas: RutasDeFrontend = RUTAS_POR_DEFECTO,
   // Por omisión, producción: que la barra de desarrollo aparezca tiene que ser una decisión.
   ambiente: Ambiente = 'production',
+  sistemasDeHandicap: Env['HANDICAP_SISTEMAS'] = [],
 ): void {
   // Se lee una vez, acá. El fallback de SPA es el request que hace cada líder al
   // reabrir el navegador en la ruta donde estaba, y leía de disco en cada uno.
   // El `dist` de un contenedor no cambia mientras corre.
   const indexApp = marcarAmbiente(readFileSync(join(rutas.app, 'index.html'), 'utf8'), ambiente);
-  const indexLanding = marcarAmbiente(
-    readFileSync(join(rutas.landing, 'index.html'), 'utf8'),
-    ambiente,
+  const indexLanding = marcarHandicap(
+    marcarAmbiente(readFileSync(join(rutas.landing, 'index.html'), 'utf8'), ambiente),
+    sistemasDeHandicap,
   );
 
   const pagina = (c: Context, contenido: string) =>
@@ -157,6 +170,9 @@ export function montarEstaticos(
     app.get(ruta, (c) => pagina(c, indexApp));
   }
   for (const ruta of ['/', '/index.html']) app.get(ruta, (c) => pagina(c, indexLanding));
+
+  // Con el hándicap apagado, su documento tampoco existe: es un archivo del build, y saldría igual.
+  if (sistemasDeHandicap.length === 0) app.get('/handicap-v1.pdf', (c) => c.notFound());
 
   // Los `.br` y `.gz` los deja el build (`scripts/precomprimir.mjs`) junto a cada
   // asset. Se entrega el que el cliente acepta, sin comprimir nada por request.

@@ -146,6 +146,7 @@ Desde 2026-12-01 (pedido del autor), **cada blanco dice qué se tiró**: el anim
 
 **La ficha** (`/arqueros/:id`, `FE-53`) es **toda la carrera, no una temporada**. Es la misma página a la que lleva el ranking:
 - Arriba: temporadas y torneos disputados, **podios** (1º, 2º o 3º en su categoría; un puesto compartido cuenta), el mejor `%` y el mejor puntaje bruto, cada uno con el torneo donde salió.
+- **Hándicap** (`FE-93`, sólo si está prendido; §5.7): el general y el de cada modalidad. La que no tiró dice «Todavía no tiró campo», qué se usa mientras tanto y un enlace a qué le falta. Con más de una categoría, primero la actual. Si no carga, el resto de la ficha se ve igual.
 - **Evolución**: el `%` de cada torneo y, con un selector si tiró más de una, el `%` de cada modalidad.
 - **Por modalidad**: blancos tirados, `%` de toda la carrera, mejor `%` en un torneo, 1er anillo, 2do anillo, `X` (sólo 18 m y aire libre) y `M`.
 - **Torneos**, del más nuevo al más viejo, con el puesto y un enlace a su tarjeta.
@@ -206,6 +207,22 @@ Un parámetro que no sirve (otra categoría, un id que no es del torneo) se desc
 En cada fila queda arriba el que tiene más, salvo en `M`, donde queda arriba el que tiene menos. En el más difícil gana el `%` más alto: al que menos se le complicó. Un empate no marca a nadie. Arriba de todo va un marcador: cuántas filas ganó cada uno. No hay un «ganador» general, porque el puntaje ya dice quién quedó adelante.
 
 **Cómo se ve.** Dos columnas alrededor de un eje: A siempre a la izquierda y B a la derecha. Los identifica el lado, nunca un color. En el eje, una flecha apunta al que quedó arriba y su valor va en negrita. Cada fila tiene una frase para el lector de pantalla («Mejor: Pérez»). Los nombres y el marcador quedan fijos arriba al bajar. Se probó a 320 y 360 px sin scroll de costado.
+
+### 5.7 Hándicap — `2026-12-22`
+
+Puntos de ayuda para que compitan juntos arqueros de distinto nivel y arco (Fase 16). La ruta es `/handicap`. **Está en prueba: no da premios ni cambia el ranking.** Es un módulo removible: aparece solo si `HANDICAP_SISTEMAS` lo prende. Las reglas del cálculo y cómo sacarlo están en [`handicap/HANDICAP_V1.md`](handicap/HANDICAP_V1.md).
+
+**Accesos.** El menú (desde 920 px de ancho), el pie y un enlace en el ranking. Apagado, no hay enlaces y la ruta lleva a la portada.
+
+**Qué muestra, en orden:**
+- **Así funciona**, en tres pasos y con un ejemplo. Es para cualquier edad: frases de hasta 15 palabras y ningún término técnico.
+- **«Más info»**, que baja a «Cómo se calcula» (`#como-se-calcula`): todas las cuentas, un ejemplo completo y preguntas. El link se puede compartir.
+- **«Ver todas las cuentas (PDF)»**, que abre en otra pestaña el documento con las fórmulas, situaciones típicas y cómo se probó (`FE-94`).
+- **«Qué hace falta»** (`#que-hace-falta`), dentro de «Cómo se calcula»: las condiciones para tener hándicap en una modalidad y para tener puesto. Ahí llevan todos los avisos de lo que falta (`FE-92`).
+- **Hándicap de cada arquero**, del más bajo al más alto. Al abrir una fila se ven los números de los que sale. Con menos de 3 fechas dice cuántas lleva. La modalidad que nunca tiró no muestra números como propios: dice que todavía no la tiró y qué se usa mientras tanto.
+- **Resultado de cada fecha** (`?torneo=<id>`; sin él, la última): lo que se esperaba, lo que hizo, la diferencia, la ayuda y el total. Para tener puesto hacen falta 3 fechas previas y haber tirado antes las modalidades que dan al menos la mitad de los puntos de ese torneo. Quien no llega va aparte, sin puesto y con lo que le falta: «Le faltan 2 fechas», «Todavía no tiró campo».
+
+Escuela e Iniciación tienen su propia tabla en las dos secciones. Solo cuentan los torneos publicados y no archivados. Si la API falla, la explicación se ve igual.
 
 ## 6. WAFA — Web App for Admin
 

@@ -361,4 +361,42 @@ describe('ambiente en el index.html', () => {
       'data-ambiente="production"',
     );
   });
+
+  // Módulo removible (Fase 16): la landing sabe qué sistemas mostrar sin pedir nada.
+  describe('hándicap', () => {
+    const htmlDe = async (ruta: string, sistemas?: 'v1'[]) => {
+      const app = new Hono();
+      montarEstaticos(app, RUTAS_AMB, 'production', sistemas);
+      return (await app.request(`http://localhost${ruta}`)).text();
+    };
+
+    it('apagado, el HTML no lo nombra', async () => {
+      expect(await htmlDe('/')).not.toMatch('data-handicap');
+      expect(await htmlDe('/', [])).not.toMatch('data-handicap');
+    });
+
+    it.each(['/', '/index.html', '/handicap'])('prendido, %s lleva la marca', async (ruta) => {
+      expect(await htmlDe(ruta, ['v1'])).toMatch(
+        '<html data-handicap="v1" data-ambiente="production" lang="es-AR">',
+      );
+    });
+
+    it('apagado, el documento con las cuentas no existe', async () => {
+      await writeFile(join(RUTAS_AMB.landing, 'handicap-v1.pdf'), '%PDF-1.4');
+      const pedir = (sistemas: 'v1'[]) => {
+        const app = new Hono();
+        montarEstaticos(app, RUTAS_AMB, 'production', sistemas);
+        return app.request('http://localhost/handicap-v1.pdf');
+      };
+
+      expect((await pedir([])).status).toBe(404);
+      const prendido = await pedir(['v1']);
+      expect(prendido.status).toBe(200);
+      expect(prendido.headers.get('content-type')).toBe('application/pdf');
+    });
+
+    it('la PWA nunca la lleva', async () => {
+      expect(await htmlDe('/app/', ['v1'])).not.toMatch('data-handicap');
+    });
+  });
 });

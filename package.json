@@ -43,7 +43,8 @@
   "pnpm": {
     "overrides": {
       "shell-quote": "^1.11.0",
-      "cross-spawn": "^7.1.0"
+      "cross-spawn": "^7.1.0",
+      "mongodb-memory-server-core>mongodb": "^7.9.1"
     },
     "auditConfig": {
       "ignoreGhsas": [
