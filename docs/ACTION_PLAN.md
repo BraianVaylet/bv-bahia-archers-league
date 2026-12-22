@@ -1833,7 +1833,7 @@ _(Hecho en Chromium a 360 y 320 px, en claro y oscuro. Falta correrlo en iPhone 
 - `[x] BE-44` · Ruta pública e interruptor
 - `[x] FE-90` · La página, la explicación y los accesos ⭐
 - `[x] FE-91` · Las tablas
-- `[ ] TEST-11` · Módulo removible, E2E y documentación
+- `[x] TEST-11` · Módulo removible, E2E y documentación
 
 ---
 

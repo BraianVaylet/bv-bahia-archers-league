@@ -40,3 +40,15 @@ Longbow con 3 fechas, en un torneo de 108 puntos de campo y 132 de 3D. La media 
 - Esperado: 39,75 % de 108 + 49,5 % de 132 = 108,27 → **108**.
 - Ayuda: 90 % de (240 − 108) = 118,8 → **118**.
 - Si hace 122: diferencia **+14**, total **240**.
+
+## Cómo sacarlo
+
+**Apagarlo:** vaciar `HANDICAP_SISTEMAS` y reiniciar el servicio. Desaparecen la página, los enlaces y la ruta de la API. Un link guardado lleva a la portada.
+
+**Borrarlo del código:**
+
+1. Borrar `packages/shared/src/handicap/`, `packages/api/src/services/handicap/`, `packages/api/src/routes/handicap.ts`, `packages/landing/src/pages/handicap/` y `packages/landing/src/pages/Handicap.tsx`.
+2. Borrar los tests: `packages/shared/tests/handicap-v1.test.ts`, `packages/api/tests/handicap.test.ts`, `packages/api/tests/handicap-removible.test.ts`, `packages/landing/src/handicap.test.tsx`, `e2e/fase-16.spec.ts` y el bloque «hándicap» de `packages/api/tests/estaticos.test.ts`.
+3. Borrar las líneas que lo enganchan en `packages/shared/package.json`, `packages/api/src/{env,app}.ts`, `packages/api/src/middleware/estaticos.ts`, `packages/landing/src/{App.tsx,components/ui.tsx,pages/Ranking.tsx}`, `packages/landing/vite.config.ts`, `e2e/servidor.ts` y `.env.example`.
+
+**No hay datos que migrar.** `handicap-removible.test.ts` vigila que ningún otro archivo del código lo nombre.

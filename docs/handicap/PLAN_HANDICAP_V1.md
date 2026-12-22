@@ -270,14 +270,14 @@ export function calcularHandicapV1(
 - [x] Verde: `pnpm build:libs && pnpm --filter @bal/api test -- handicap env estaticos capas`.
 - [x] `/security-review` y commit.
 
-### `[ ] FE-90` · La página, la explicación y los accesos ⭐
+### `[x] FE-90` · La página, la explicación y los accesos ⭐
 
 **Archivos:** crear `pages/Handicap.tsx`, `pages/handicap/{activo.ts,ExplicacionSimple.tsx,ComoSeCalcula.tsx}`, `src/handicap.test.tsx` en `packages/landing`; modificar `App.tsx`, `components/ui.tsx`, `pages/Ranking.tsx`, `vite.config.ts` y `packages/ui/src/Footer.tsx`
 **Skills:** `frontend-design` antes, `web-design-guidelines` después.
 
 **Produce:** `handicapActivo(): boolean` (lee `data-handicap`), `HandicapPage`, `ExplicacionSimple({ parametros })`, `ComoSeCalcula({ parametros })`; `Footer` recibe `paginasExtra?: readonly { texto: string; href: string }[]`, sin saber qué es el hándicap.
 
-- [ ] **Tests, vistos fallar:**
+- [x] **Tests, vistos fallar:**
   - Apagado: no hay enlaces en menú, pie ni Ranking, y `/handicap` lleva a la portada.
   - Prendido: los tres enlaces llevan a `/handicap`; el del menú tiene `min-[920px]`.
   - El ejemplo muestra 241 y 236, calculados con `puntosDeAyuda`.
@@ -286,12 +286,12 @@ export function calcularHandicapV1(
   - Al abrir con el hash puesto, la sección recibe el foco y `scrollIntoView` se llama una vez que cargó.
   - Con otros `parametros` (`porcentajeDeAyuda: 85`), los textos dicen 85.
   - Si la API falla, la explicación se ve igual y el error aparece solo donde van las tablas.
-- [ ] Implementar con los textos de §3.1 y §3.2. La ruta existe solo si `handicapActivo()`, con `lazy`. La sección lleva `scroll-mt-20` por el encabezado fijo y `tabIndex={-1}`. En `pnpm dev`, un plugin `apply: 'serve'` pone la marca.
-- [ ] Verde: `pnpm --filter @bal/landing test`, `pnpm --filter @bal/ui test`, `pnpm build && pnpm budget`.
-- [ ] Capturas a 320, 360, 768, 920 y 1280 px, en claro y oscuro. Commit.
+- [x] Implementar con los textos de §3.1 y §3.2. La ruta existe solo si `handicapActivo()`, con `lazy`. La sección lleva `scroll-mt-20` por el encabezado fijo y `tabIndex={-1}`. En `pnpm dev`, un plugin `apply: 'serve'` pone la marca.
+- [x] Verde: `pnpm --filter @bal/landing test`, `pnpm --filter @bal/ui test`, `pnpm build && pnpm budget`.
+- [x] Capturas a 320, 360, 768, 920 y 1280 px, en claro y oscuro. Commit.
 - [ ] **Prueba de lectura (la hace el autor):** que la lean alguien de Escuela y un adulto que no conozca el hándicap, y cuenten con sus palabras cómo funciona. Si no pueden, se corrige el texto.
 
-### `[ ] FE-91` · Las tablas
+### `[x] FE-91` · Las tablas
 
 **Archivos:** crear `pages/handicap/{HandicapDeCadaArquero,ResultadoDeLaFecha}.tsx`; modificar `pages/Handicap.tsx`, `src/handicap.test.tsx`
 **Consume:** `RespuestaDeHandicapV1`.
@@ -300,17 +300,17 @@ export function calcularHandicapV1(
 - **Resultado de cada fecha:** selector de torneo que escribe `?torneo=`, y por fila puesto, arquero, esperábamos, hizo, diferencia con signo, ayuda y total. Los provisorios van abajo, bajo «Todavía no entran en la tabla».
 - Las dos secciones separan **Tabla general** y **Escuela e Iniciación**. En el celular, tarjetas (`Tabla` de `components/ui.tsx`).
 
-- [ ] **Tests, vistos fallar:** con un solo torneo, «Esta fue la primera fecha. Desde la próxima vas a ver acá cómo le fue a cada uno con su hándicap.» · sin torneos, «Todavía no hay fechas publicadas.» · las dos tablas numeran por separado · un provisorio no tiene puesto · la diferencia dice «+14» o «−3», con texto y no solo color · elegir otra fecha cambia la URL y pide ese torneo · `?torneo=` inválido muestra un aviso y el resto de la página sigue · la suma `hizo + ayuda = total` se cumple en pantalla.
-- [ ] Implementar, verde y capturas a 320 y 360 px con apellidos largos. Commit.
+- [x] **Tests, vistos fallar:** con un solo torneo, «Esta fue la primera fecha. Desde la próxima vas a ver acá cómo le fue a cada uno con su hándicap.» · sin torneos, «Todavía no hay fechas publicadas.» · las dos tablas numeran por separado · un provisorio no tiene puesto · la diferencia dice «+14» o «−3», con texto y no solo color · elegir otra fecha cambia la URL y pide ese torneo · `?torneo=` inválido muestra un aviso y el resto de la página sigue · la suma `hizo + ayuda = total` se cumple en pantalla.
+- [x] Implementar, verde y capturas a 320 y 360 px con apellidos largos. Commit.
 
-### `[ ] TEST-11` · Módulo removible, E2E y documentación
+### `[x] TEST-11` · Módulo removible, E2E y documentación
 
 **Archivos:** crear `packages/api/tests/handicap-removible.test.ts`, `e2e/fase-16.spec.ts`; modificar `e2e/servidor.ts` (`HANDICAP_SISTEMAS: 'v1'`), `docs/FUNCTIONAL.md` (§5.7), `docs/handicap/HANDICAP_V1.md`
 
-- [ ] **Test de encierro:** recorre `packages/*/src` y `packages/shared/package.json`, y falla si un archivo fuera del módulo y de los puntos de enganche de §5 menciona `handicap`. Probarlo con una infracción de mentira para verlo fallar.
-- [ ] **E2E a 360 px:** Ranking → Hándicap → «Más info» deja «Cómo se calcula» a la vista → recargar con el hash llega al mismo lugar → con dos torneos publicados, esperado, ayuda y total coinciden con `calcularHandicapV1` → sin scroll de costado. Correr con `E2E_PORT=8799`.
-- [ ] `HANDICAP_V1.md` suma «Cómo sacarlo»: vaciar la variable; borrar las carpetas del módulo, sus tests y los puntos de enganche. No hay datos que migrar.
-- [ ] `npx biome check packages scripts e2e`, `pnpm typecheck`, `pnpm test`, `pnpm capas`, `node scripts/verificar-docs.mjs`, `aikido:scan`. Commit y un solo PR.
+- [x] **Test de encierro:** recorre `packages/*/src` y `packages/shared/package.json`, y falla si un archivo fuera del módulo y de los puntos de enganche de §5 menciona `handicap`. Probarlo con una infracción de mentira para verlo fallar.
+- [x] **E2E a 360 px:** Ranking → Hándicap → «Más info» deja «Cómo se calcula» a la vista → recargar con el hash llega al mismo lugar → con dos torneos publicados, esperado, ayuda y total coinciden con `calcularHandicapV1` → sin scroll de costado. Correr con `E2E_PORT=8799`.
+- [x] `HANDICAP_V1.md` suma «Cómo sacarlo»: vaciar la variable; borrar las carpetas del módulo, sus tests y los puntos de enganche. No hay datos que migrar.
+- [x] `npx biome check packages scripts e2e`, `pnpm typecheck`, `pnpm test`, `pnpm capas`, `node scripts/verificar-docs.mjs`, `aikido:scan`. Commit y un solo PR.
 
 ---
 

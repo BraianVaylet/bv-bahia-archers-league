@@ -41,6 +41,8 @@ async function main(): Promise<void> {
     // chocarían con el límite mientras el test las manda de golpe.
     RATE_LIMIT_SYNC: '10000',
     RATE_LIMIT_PUBLIC: '10000',
+    // Módulo removible (Fase 16): prendido, para probarlo entero.
+    HANDICAP_SISTEMAS: 'v1',
     // **El login NO se relaja, a propósito.** Se subía a 100 y eso escondía que
     // el límite real dejaba afuera a la undécima patrulla del wifi del club: el
     // E2E nunca corría con la configuración que corre el día del torneo. Ahora
