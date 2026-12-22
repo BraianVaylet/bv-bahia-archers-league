@@ -8,6 +8,7 @@
 import { type ParametrosV1, puntosDeAyuda } from '@bal/shared/handicap';
 import { botonClases } from '@bal/ui';
 import { clasesDeTarjeta, cn } from '../../components/ui.js';
+import { VerElDocumento } from './VerElDocumento.js';
 
 const MAXIMO_DEL_EJEMPLO = 240;
 const EJEMPLO = [
@@ -146,16 +147,20 @@ export function ExplicacionSimple({ parametros }: { readonly parametros: Paramet
           ¿Qué tengo que hacer yo?
         </h2>
         <p className="max-w-[640px]">
-          Nada: vení a tirar y se calcula solo. Después de {parametros.minimoDeFechas} fechas,
-          entrás en la tabla. Escuela e Iniciación tienen su propia tabla.
+          Nada: vení a tirar y se calcula solo. Después de {parametros.minimoDeFechas} fechas, podés
+          entrar en la tabla. También hace falta haber tirado antes ese tipo de blancos. Escuela e
+          Iniciación tienen su propia tabla.
         </p>
         {/* Un enlace y no un botón: lleva a otra parte de la página y se puede compartir. */}
-        <a
-          href="#como-se-calcula"
-          className={cn(botonClases({ variante: 'primario' }), 'min-h-[52px]')}
-        >
-          Más info
-        </a>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href="#como-se-calcula"
+            className={cn(botonClases({ variante: 'primario' }), 'min-h-[52px]')}
+          >
+            Más info
+          </a>
+          <VerElDocumento />
+        </div>
         <p className="text-sm text-[var(--ink-muted)]">
           Está en prueba: todavía no da premios y no cambia el ranking.
         </p>

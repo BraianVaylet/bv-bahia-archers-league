@@ -45,6 +45,14 @@ export interface HandicapDeArquero {
   readonly modalidades: readonly NivelPorModalidad[];
 }
 
+/** Lo que le falta a un arquero para tener puesto en una fecha (`SH-28`). */
+export interface LoQueFalta {
+  /** Cuántas fechas más tiene que disputar. 0 si ya llegó. */
+  readonly fechas: number;
+  /** Las del recorrido que nunca tiró. Vacía si ya tiró las que dan la mitad de los puntos. */
+  readonly modalidades: readonly Modality[];
+}
+
 export interface FilaDeHandicap {
   readonly participantId: string;
   readonly archerId: string;
@@ -59,6 +67,8 @@ export interface FilaDeHandicap {
   readonly ayuda: number | null;
   readonly total: number | null;
   readonly provisorio: boolean;
+  /** `null` si cumple las condiciones para tener puesto. */
+  readonly falta: LoQueFalta | null;
   /** `null` mientras es provisorio. */
   readonly puesto: number | null;
   readonly empate: boolean;
@@ -88,6 +98,13 @@ export interface RespuestaDeHandicapV1 {
   readonly torneos: readonly Pick<TorneoConHandicap, 'id' | 'nombre' | 'fecha'>[];
   /** El pedido, o el último. `null` si no hay ninguno publicado. */
   readonly torneo: TorneoConHandicap | null;
+}
+
+/** Lo que responde `GET /api/public/handicap/v1/arqueros/:id`: lo que muestra la ficha. */
+export interface FichaDeHandicapV1 {
+  readonly parametros: ParametrosV1;
+  /** Uno por categoría en la que compitió. Vacía si no tiene torneos que cuenten. */
+  readonly handicaps: readonly HandicapDeArquero[];
 }
 
 type Niveles = Readonly<Partial<Record<Modality, NivelPorModalidad>>>;
@@ -301,6 +318,27 @@ function conPuestos(filas: readonly FilaDeHandicap[]): FilaDeHandicap[] {
   return [...compiten, ...filas.filter((f) => f.provisorio).sort(porTotal)];
 }
 
+/**
+ * Las dos condiciones para tener puesto: las fechas, y haber tirado antes las modalidades que dan
+ * la mitad de los puntos de hoy. Sin la segunda, quien sólo tiró sala competiría en campo con la
+ * media de su categoría y nada suyo. Es la mitad y no todas para que un blanco suelto de una
+ * modalidad rara no deje a nadie afuera.
+ */
+function loQueFalta(
+  h: Historia | undefined,
+  maximos: FechaDeHandicap['maximos'],
+  p: ParametrosV1,
+): LoQueFalta | null {
+  const delRecorrido = MODALITIES.filter((m) => maximos[m]);
+  const sinTirar = delRecorrido.filter((m) => !h?.porcentajes[m]);
+  const tirados = maximoDe(maximos) - sumar(sinTirar.map((m) => maximos[m] ?? 0));
+  const leAlcanza = 100 * tirados >= p.minimoDelRecorrido * maximoDe(maximos);
+
+  const fechas = Math.max(0, p.minimoDeFechas - (h?.fechas ?? 0));
+  const modalidades = leAlcanza ? [] : sinTirar;
+  return fechas > 0 || modalidades.length > 0 ? { fechas, modalidades } : null;
+}
+
 function filasDe(
   fecha: FechaDeHandicap,
   participantes: readonly ParticipanteDeHandicap[],
@@ -316,6 +354,7 @@ function filasDe(
       const crudo = esperadoEn(h?.niveles ?? nivelesDe(x.category, {}, medias, p), fecha.maximos);
       const esperado = crudo === null ? null : redondear(crudo);
       const ayuda = esperado === null ? null : puntosDeAyuda(maximo, esperado, p);
+      const falta = loQueFalta(h, fecha.maximos, p);
       return {
         participantId: x.participantId,
         archerId: x.archerId,
@@ -328,7 +367,8 @@ function filasDe(
         diferencia: esperado === null ? null : x.total - esperado,
         ayuda,
         total: ayuda === null ? null : x.total + ayuda,
-        provisorio: (h?.fechas ?? 0) < p.minimoDeFechas,
+        provisorio: falta !== null,
+        falta,
         puesto: null,
         empate: false,
       };

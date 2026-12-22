@@ -16,19 +16,23 @@ import { useLocation } from 'react-router-dom';
 import { Cargando, Fallo, Screen } from '../components/ui.js';
 import { useRecurso } from '../lib/useRecurso.js';
 import { ComoSeCalcula, ID_DE_COMO_SE_CALCULA } from './handicap/ComoSeCalcula.js';
+import { ID_DE_QUE_HACE_FALTA } from './handicap/condiciones.js';
 import { ExplicacionSimple } from './handicap/ExplicacionSimple.js';
 import { HandicapDeCadaArquero } from './handicap/HandicapDeCadaArquero.js';
 import { ResultadoDeLaFecha } from './handicap/ResultadoDeLaFecha.js';
 
+const SECCIONES: readonly string[] = [ID_DE_COMO_SE_CALCULA, ID_DE_QUE_HACE_FALTA];
+
 /**
- * Con `#como-se-calcula` en la dirección, baja a la sección **cuando las tablas ya están**: antes,
- * lo que llega después la empujaría fuera de la vista.
+ * Con el `#` de una de esas secciones en la dirección, baja **cuando las tablas ya están**:
+ * antes, lo que llega después la empujaría fuera de la vista.
  */
 function useBajarALaSeccion(listo: boolean) {
   const { hash } = useLocation();
   useEffect(() => {
-    if (!listo || hash !== `#${ID_DE_COMO_SE_CALCULA}`) return;
-    const seccion = document.getElementById(ID_DE_COMO_SE_CALCULA);
+    const id = hash.slice(1);
+    if (!listo || !SECCIONES.includes(id)) return;
+    const seccion = document.getElementById(id);
     seccion?.focus({ preventScroll: true });
     seccion?.scrollIntoView();
   }, [listo, hash]);

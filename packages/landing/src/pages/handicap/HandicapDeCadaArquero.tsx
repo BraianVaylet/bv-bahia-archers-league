@@ -12,6 +12,13 @@ import type {
 import { ChipCategoria, IconoChevron } from '@bal/ui';
 import { Link } from 'react-router-dom';
 import { clasesDeTarjeta, cn } from '../../components/ui.js';
+import {
+  CLASES_DE_ENLACE,
+  ID_DE_QUE_HACE_FALTA,
+  mientrasTanto,
+  noTiro,
+  yaLaTiro,
+} from './condiciones.js';
 import { conUnDecimal, TABLAS } from './formato.js';
 
 function Dato({ etiqueta, valor }: { readonly etiqueta: string; readonly valor: string }) {
@@ -24,19 +31,24 @@ function Dato({ etiqueta, valor }: { readonly etiqueta: string; readonly valor: 
 }
 
 function Modalidad({ m }: { readonly m: NivelPorModalidad }) {
+  const titulo = <h4 className="font-semibold">{SCORING[m.modality].label}</h4>;
+  // Sin fechas propias, los números son de su categoría: mostrarlos como suyos confundiría.
+  if (!yaLaTiro(m)) {
+    return (
+      <section data-testid={`modalidad-${m.modality}`} className="flex flex-col gap-1">
+        {titulo}
+        <p className="text-[var(--ink-muted)]">
+          {noTiro([m.modality])}. {mientrasTanto(m)}
+        </p>
+      </section>
+    );
+  }
   return (
-    <section className="flex flex-col gap-1">
-      <h4 className="font-semibold">{SCORING[m.modality].label}</h4>
+    <section data-testid={`modalidad-${m.modality}`} className="flex flex-col gap-1">
+      {titulo}
       <dl className="flex flex-col gap-1">
         <Dato etiqueta="Media de su categoría" valor={conUnDecimal(m.mediaDeCategoria)} />
-        <Dato
-          etiqueta="Sus últimas fechas"
-          valor={
-            m.porcentajes.length > 0
-              ? m.porcentajes.map(conUnDecimal).join(' · ')
-              : 'todavía no la tiró'
-          }
-        />
+        <Dato etiqueta="Sus últimas fechas" valor={m.porcentajes.map(conUnDecimal).join(' · ')} />
         <Dato etiqueta="Su nivel" valor={conUnDecimal(m.nivel)} />
         <Dato etiqueta="Su hándicap" valor={conUnDecimal(m.handicap)} />
       </dl>
@@ -77,13 +89,15 @@ function Arquero({ a, minimo }: { readonly a: HandicapDeArquero; readonly minimo
           {a.modalidades.map((m) => (
             <Modalidad key={m.modality} m={m} />
           ))}
+          {!a.modalidades.every(yaLaTiro) && (
+            <a href={`#${ID_DE_QUE_HACE_FALTA}`} className={CLASES_DE_ENLACE}>
+              Qué le falta para tener su hándicap
+            </a>
+          )}
           <p className="text-[var(--ink-muted)]">
             Son porcentajes de los puntos posibles, con el ajuste del día ya hecho.
           </p>
-          <Link
-            to={`/arqueros/${a.archerId}`}
-            className="inline-flex min-h-[44px] items-center self-start font-medium text-[var(--nock-text)] underline underline-offset-2"
-          >
+          <Link to={`/arqueros/${a.archerId}`} className={CLASES_DE_ENLACE}>
             Ver la ficha de {a.firstName}
           </Link>
         </div>

@@ -9,6 +9,8 @@ export interface ParametrosV1 {
   readonly ventana: number;
   /** Fechas previas para dejar de ser provisorio. También desde cuándo rige el tope. */
   readonly minimoDeFechas: number;
+  /** Qué parte de los puntos del día, de 0 a 100, tiene que ser de modalidades que ya tiró. */
+  readonly minimoDelRecorrido: number;
   /** Qué parte de lo que falta para el máximo se da como ayuda, de 0 a 100. */
   readonly porcentajeDeAyuda: number;
   /** Cuánto puede subir el hándicap de una modalidad por torneo. */
@@ -22,6 +24,7 @@ export interface ParametrosV1 {
 export const PARAMETROS_V1: ParametrosV1 = {
   ventana: 6,
   minimoDeFechas: 3,
+  minimoDelRecorrido: 50,
   porcentajeDeAyuda: 90,
   topeDeSuba: 3,
   minimoParaAjuste: 8,

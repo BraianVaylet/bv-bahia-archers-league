@@ -381,6 +381,20 @@ describe('ambiente en el index.html', () => {
       );
     });
 
+    it('apagado, el documento con las cuentas no existe', async () => {
+      await writeFile(join(RUTAS_AMB.landing, 'handicap-v1.pdf'), '%PDF-1.4');
+      const pedir = (sistemas: 'v1'[]) => {
+        const app = new Hono();
+        montarEstaticos(app, RUTAS_AMB, 'production', sistemas);
+        return app.request('http://localhost/handicap-v1.pdf');
+      };
+
+      expect((await pedir([])).status).toBe(404);
+      const prendido = await pedir(['v1']);
+      expect(prendido.status).toBe(200);
+      expect(prendido.headers.get('content-type')).toBe('application/pdf');
+    });
+
     it('la PWA nunca la lleva', async () => {
       expect(await htmlDe('/app/', ['v1'])).not.toMatch('data-handicap');
     });

@@ -9,6 +9,7 @@
 import {
   calcularHandicapV1,
   type FechaDeHandicap,
+  type FichaDeHandicapV1,
   maximosPorModalidad,
   PARAMETROS_V1,
   type ParticipanteDeHandicap,
@@ -66,5 +67,17 @@ export async function handicapV1Publico(torneoId?: string): Promise<RespuestaDeH
     arqueros,
     torneos: torneos.map(({ id, nombre, fecha }) => ({ id, nombre, fecha })),
     torneo: torneo ?? null,
+  };
+}
+
+/**
+ * El hándicap de un arquero, para su ficha (`BE-45`). Hacen falta los torneos de todos: el nivel
+ * parte de la media de su categoría. Lo que se ahorra es mandar los demás al celular.
+ */
+export async function fichaDeHandicapV1(archerId: string): Promise<FichaDeHandicapV1> {
+  const { arqueros } = calcularHandicapV1(await fechasVisibles());
+  return {
+    parametros: PARAMETROS_V1,
+    handicaps: arqueros.filter((a) => a.archerId === archerId),
   };
 }

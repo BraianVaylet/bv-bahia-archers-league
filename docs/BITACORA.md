@@ -14,6 +14,28 @@ Formato: entradas nuevas **arriba**.
 
 ---
 
+## 2026-12-22 · Fase 16 — Hándicap v1: qué le falta a cada uno, la ficha y el documento
+
+**Autor:** Claude Opus 5.6 · **Estado:** completado en la rama `handicap/modalidades-y-ficha`, sin mergear. Pedido del autor.
+
+- **Una condición más para tener puesto** (`SH-28`): además de las 3 fechas, las modalidades que el arquero ya tiró tienen que sumar al menos la mitad de los puntos de ese torneo. Sin eso, quien sólo tiró sala competía en campo con la media de su categoría y nada suyo. **No cambia la ayuda de nadie.**
+- **Los avisos** (`FE-92`): «Le faltan 2 fechas», «Todavía no tiró campo», con un enlace a «Qué hace falta», que lo explica con un ejemplo. La modalidad que nunca tiró ya no muestra los números de su categoría como si fueran propios.
+- **La ficha** (`BE-45`, `FE-93`): el general y las cuatro modalidades, con su propia ruta.
+- **El documento** (`FE-94`): `handicap-v1.pdf`, 13 páginas, con la paleta y las fuentes de la app.
+
+**Decisiones:**
+- **No se agregó el porcentaje de confianza del primer PDF.** Decía lo mismo que «cuántas fechas tiene», pero no se puede comprobar a mano. Multiplicar la ayuda por la confianza dejaba a los nuevos casi sin chances.
+- **La mitad de los puntos y no todas las modalidades.** Un blanco suelto de sala dejaría sin puesto a casi todos: es el problema que tenía el primer PDF.
+- **Los ejemplos del PDF los calcula el motor**, y el archivo lleva anotados sus parámetros: si cambian y no se rehace, falla un test.
+- **El PDF va en `public/` y no como asset con hash**, para que un link compartido siga sirviendo después de otro deploy. Con el hándicap apagado da 404.
+- **Se abre bien con la CSP de producción** (`object-src 'none'`): comprobado en el visor de Chrome.
+
+**Tests:** shared 636, API 738, landing 279, ui 610, cliente 71. `fase-16.spec.ts` ahora recorre también la ficha y el PDF. Landing inicial: 102,16 de 120 KB.
+
+**Falta:** abrir el PDF en un celular real.
+
+---
+
 ## 2026-12-22 · Fase 16 — Hándicap v1
 
 **Autor:** Claude Opus 5.6 · **Estado:** completado en la rama `handicap/v1`, sin mergear. Pedido del autor.
