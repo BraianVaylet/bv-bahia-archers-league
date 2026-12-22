@@ -60,7 +60,7 @@ Hay que volver a correrlo si cambia un parámetro o una regla. Si cambia un par�
 
 1. Borrar `packages/shared/src/handicap/`, `packages/api/src/services/handicap/`, `packages/api/src/routes/handicap.ts`, `packages/landing/src/pages/handicap/` y `packages/landing/src/pages/Handicap.tsx`.
 2. Borrar los tests: `packages/shared/tests/handicap-v1.test.ts`, `packages/api/tests/handicap.test.ts`, `packages/api/tests/handicap-removible.test.ts`, `packages/landing/src/handicap.test.tsx`, `e2e/fase-16.spec.ts` y el bloque «hándicap» de `packages/api/tests/estaticos.test.ts`.
-3. Borrar las líneas que lo enganchan en `packages/shared/package.json`, `packages/api/src/{env,app}.ts`, `packages/api/src/middleware/estaticos.ts`, `packages/landing/src/{App.tsx,components/ui.tsx,pages/Ranking.tsx,pages/Archer.tsx}`, `packages/landing/vite.config.ts`, `e2e/servidor.ts` y `.env.example`.
+3. Borrar las líneas que lo enganchan en `packages/shared/package.json`, `packages/api/src/{env,app}.ts`, `packages/api/src/middleware/estaticos.ts`, `packages/landing/src/{App.tsx,components/ui.tsx,components/portada/Hero.tsx,pages/Ranking.tsx,pages/Archer.tsx}`, `packages/landing/vite.config.ts`, `e2e/servidor.ts` y `.env.example`.
 
 4. Borrar el documento: `packages/landing/public/handicap-v1.pdf` y `scripts/handicap-pdf.mjs`.
 

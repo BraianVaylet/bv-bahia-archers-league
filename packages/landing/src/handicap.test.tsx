@@ -196,6 +196,23 @@ describe('el interruptor', () => {
     expect(enMenu.className).toContain('max-[920px]:hidden');
     expect(enRanking.className).toContain('min-h-[44px]');
   });
+
+  /**
+   * En el celular no hay menú: sin esto, desde la portada sólo se llegaba por el pie. El corte es el
+   * mismo que el del menú: a cualquier ancho se ve uno de los dos.
+   */
+  it('prendido: la portada lo ofrece donde el menú no lo muestra', () => {
+    abrir('/');
+    const enElHero = within(screen.getByTestId('hero')).getByRole('link', { name: /hándicap/i });
+    expect(enElHero).toHaveAttribute('href', '/handicap');
+    expect(enElHero.className).toContain('min-[920px]:hidden');
+  });
+
+  it('apagado: la portada no lo nombra', () => {
+    delete document.documentElement.dataset.handicap;
+    abrir('/');
+    expect(enlaces(/hándicap/i)).toHaveLength(0);
+  });
 });
 
 describe('la explicación simple', () => {
